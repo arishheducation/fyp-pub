@@ -288,14 +288,20 @@ class PUBSystemTest extends TestCase
         $response->assertSee('Belajar &gt;', false);
         $response->assertDontSee('Pinjam / Butiran');
 
-        // Verify 6 items per page limit and centered pagination
+        // Verify 9 items per page limit, mobile full-card layout, horizontal category pills, and safe overlays
+        $this->assertCount(9, $response->viewData('equipments'));
         $response->assertDontSee('Gelongsor:');
         $response->assertDontSee('type="range"', false);
         $response->assertSee('Navigasi Halaman');
+        $response->assertSee('grid-cols-1', false);
+        $response->assertSee('flex-nowrap', false);
+        $response->assertSee('whitespace-nowrap', false);
+        $response->assertSee('hidden pointer-events-none', false);
 
         // Check page 2 navigation
         $responsePage2 = $this->actingAs($student)->get('/cari-alat?page=2');
         $responsePage2->assertStatus(200);
+        $this->assertCount(9, $responsePage2->viewData('equipments'));
     }
 
     public function test_cari_alat_default_relevan_prioritizes_ammeter_voltmeter_function_generator_first(): void
@@ -332,8 +338,8 @@ class PUBSystemTest extends TestCase
     {
         $student = User::where('role', 'student')->first();
 
-        // Pages 1..4 (24 items) must ALL have real equipment photos
-        for ($page = 1; $page <= 4; $page++) {
+        // Pages 1..3 (27 items with paginate(9)) must ALL have real equipment photos
+        for ($page = 1; $page <= 3; $page++) {
             $res = $this->actingAs($student)->get("/cari-alat?page={$page}");
             $res->assertStatus(200);
             foreach ($res->viewData('equipments') as $item) {
@@ -341,13 +347,11 @@ class PUBSystemTest extends TestCase
             }
         }
 
-        // Pages 6..7 (back pages) must contain placeholder-template items
-        for ($page = 6; $page <= 7; $page++) {
-            $res = $this->actingAs($student)->get("/cari-alat?page={$page}");
-            $res->assertStatus(200);
-            foreach ($res->viewData('equipments') as $item) {
-                $this->assertFalse($item->hasRealImage(), "Expected placeholder item on back page {$page}, got real image {$item->name_en}");
-            }
+        // Last page (page 5 with 41 items at 9/page) must contain only placeholder-template items
+        $resLast = $this->actingAs($student)->get('/cari-alat?page=5');
+        $resLast->assertStatus(200);
+        foreach ($resLast->viewData('equipments') as $item) {
+            $this->assertFalse($item->hasRealImage(), "Expected placeholder item on last page, got real image {$item->name_en}");
         }
 
         // Direct search still finds placeholder items cleanly

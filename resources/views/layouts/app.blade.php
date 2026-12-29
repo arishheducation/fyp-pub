@@ -21,23 +21,24 @@
         .coral-border { border-color: #FF6B4A; }
     </style>
 </head>
-<body class="h-full bg-[#F8FAFC] text-slate-800 antialiased flex flex-col font-serif" 
-      x-data="{ 
-          sidebarOpen: localStorage.getItem('pub_sidebar_open') !== 'false',
-          mobileMenuOpen: false, 
-          searchModalOpen: false, 
+<body class="min-h-dvh lg:h-full bg-[#F8FAFC] text-slate-800 antialiased flex flex-col font-serif"
+      x-data="{
+          sidebarOpen: (() => { try { return localStorage.getItem('pub_sidebar_open') !== 'false'; } catch (e) { return true; } })(),
+          mobileMenuOpen: false,
+          searchModalOpen: false,
           helpModalOpen: false,
           toggleSidebar() {
               if (window.innerWidth >= 1024) {
                   this.sidebarOpen = !this.sidebarOpen;
-                  localStorage.setItem('pub_sidebar_open', this.sidebarOpen);
+                  try { localStorage.setItem('pub_sidebar_open', this.sidebarOpen); } catch (e) {}
               } else {
                   this.mobileMenuOpen = !this.mobileMenuOpen;
               }
           }
-      }">
+      }"
+      @keydown.escape.window="mobileMenuOpen = false; helpModalOpen = false">
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex min-h-dvh lg:h-screen lg:overflow-hidden">
         <!-- SIDEBAR (DESKTOP) -->
         <aside :class="sidebarOpen ? 'w-64 translate-x-0' : 'w-0 -translate-x-full overflow-hidden pointer-events-none'" 
                class="hidden lg:flex lg:flex-col sidebar-bg text-white shrink-0 justify-between select-none shadow-xl z-20 transition-all duration-300 ease-in-out">
@@ -218,9 +219,9 @@
         </aside>
 
         <!-- MAIN LAYOUT AREA -->
-        <div class="flex-1 flex flex-col h-screen overflow-hidden min-w-0 transition-all duration-300">
+        <div class="flex-1 flex flex-col min-h-dvh lg:h-screen lg:overflow-hidden min-w-0 transition-all duration-300">
             <!-- TOP HEADER (matching screenshots) -->
-            <header class="min-h-18 bg-white border-b border-slate-200/80 px-4 sm:px-8 py-2 flex items-center justify-between gap-4 shrink-0 z-10 shadow-xs">
+            <header class="sticky top-0 lg:static min-h-16 sm:min-h-18 bg-white border-b border-slate-200/80 px-4 sm:px-8 py-2 flex items-center justify-between gap-4 shrink-0 z-30 shadow-xs">
                 <!-- Left: Toggle Sidebar, Official Logos (on Dashboard) & Global Search Bar -->
                 <div class="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
                     <!-- Toggle Sidebar Button (Desktop & Mobile) -->
@@ -261,8 +262,8 @@
                 <div class="flex items-center gap-4">
                     <!-- Notification Bell Button -->
                     <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" 
-                                class="w-10 h-10 rounded-xl border border-slate-200/90 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors relative">
+                        <button type="button" @click="open = !open"
+                                class="w-10 h-10 rounded-xl border border-slate-200/90 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors relative touch-manipulation">
                             <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                             </svg>
@@ -271,8 +272,9 @@
                         </button>
 
                         <!-- Notification Dropdown Menu -->
-                        <div x-show="open" @click.away="open = false" x-cloak
-                             class="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-100 py-3 z-50">
+                        <div x-show="open" @click.away="open = false" x-cloak style="display: none;"
+                             :class="open ? 'pointer-events-auto' : 'hidden pointer-events-none'"
+                             class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-slate-100 py-3 z-50">
                             <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
                                 <span class="font-bold text-xs text-slate-900">Notifikasi Terkini</span>
                                 <span class="text-[10px] bg-coral-light text-[#FF6B4A] px-2 py-0.5 rounded-full font-semibold">2 Baru</span>
@@ -294,8 +296,8 @@
 
                     <!-- Profile Dropdown (matching screenshot "DH Dr. Haslinda Pentadbir Makmal · Pensyarah >") -->
                     <div class="relative" x-data="{ userMenuOpen: false }">
-                        <button @click="userMenuOpen = !userMenuOpen" 
-                                class="flex items-center gap-3 p-1.5 pr-2.5 rounded-xl hover:bg-slate-50 transition-colors text-left border border-transparent hover:border-slate-200">
+                        <button type="button" @click="userMenuOpen = !userMenuOpen"
+                                class="flex items-center gap-3 p-1.5 pr-2.5 rounded-xl hover:bg-slate-50 transition-colors text-left border border-transparent hover:border-slate-200 touch-manipulation">
                             <!-- Initials Avatar / Profile Image -->
                             @if(auth()->user()->profile_photo)
                                 <img src="{{ asset(auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shadow-2xs">
@@ -326,8 +328,9 @@
                         </button>
 
                         <!-- User Popup Menu -->
-                        <div x-show="userMenuOpen" @click.away="userMenuOpen = false" x-cloak
-                             class="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 divide-y divide-slate-100">
+                        <div x-show="userMenuOpen" @click.away="userMenuOpen = false" x-cloak style="display: none;"
+                             :class="userMenuOpen ? 'pointer-events-auto' : 'hidden pointer-events-none'"
+                             class="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 divide-y divide-slate-100">
                             <div class="px-4 py-3">
                                 <div class="text-xs font-bold text-slate-800">{{ Auth::user()->name }}</div>
                                 <div class="text-[11px] text-slate-500">{{ Auth::user()->email }}</div>
@@ -416,28 +419,35 @@
             @endif
 
             <!-- SCROLLABLE PAGE CONTENT CONTAINER -->
-            <main class="flex-1 min-h-0 overflow-y-auto px-6 sm:px-8 py-4 sm:py-5 flex flex-col">
+            <main class="flex-1 min-h-0 lg:overflow-y-auto px-4 sm:px-8 py-4 sm:py-5 flex flex-col">
                 {{ $slot }}
             </main>
         </div>
     </div>
 
     <!-- MOBILE DRAWER MENU -->
-    <div x-show="mobileMenuOpen" x-cloak class="relative z-50 lg:hidden">
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" @click="mobileMenuOpen = false"></div>
-        <div class="fixed inset-y-0 left-0 w-72 sidebar-bg p-6 flex flex-col justify-between text-white shadow-2xl">
+    <div x-show="mobileMenuOpen"
+         x-cloak
+         style="display: none;"
+         :class="mobileMenuOpen ? 'pointer-events-auto' : 'hidden pointer-events-none'"
+         :aria-hidden="(!mobileMenuOpen).toString()"
+         class="fixed inset-0 z-50 lg:hidden">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+             :class="mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'"
+             @click="mobileMenuOpen = false"></div>
+        <div class="fixed inset-y-0 left-0 w-72 max-w-[85vw] sidebar-bg p-6 flex flex-col justify-between text-white shadow-2xl overflow-y-auto z-10">
             <div>
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <img src="{{ asset('images/logo_upsi.png') }}" 
-                             alt="Logo Rasmi UPSI" 
+                        <img src="{{ asset('images/logo_upsi.png') }}"
+                             alt="Logo Rasmi UPSI"
                              class="w-9 h-9 object-contain rounded-lg shrink-0 drop-shadow-sm">
                         <div>
                             <div class="font-extrabold text-white text-base">PUB</div>
                             <div class="text-[10px] text-slate-300 font-semibold">PINJAM UNTUK BELAJAR</div>
                         </div>
                     </div>
-                    <button @click="mobileMenuOpen = false" class="text-slate-300 hover:text-white">
+                    <button type="button" @click="mobileMenuOpen = false" aria-label="Tutup Menu" class="p-1.5 text-slate-300 hover:text-white rounded-lg touch-manipulation">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -447,8 +457,8 @@
                 <!-- Mini Profil Pelajar (Mobile Drawer) -->
                 <div class="mt-4 p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
                     @if(auth()->user()->profile_photo)
-                        <img src="{{ asset(auth()->user()->profile_photo) }}" 
-                             alt="{{ auth()->user()->name }}" 
+                        <img src="{{ asset(auth()->user()->profile_photo) }}"
+                             alt="{{ auth()->user()->name }}"
                              class="w-12 h-12 rounded-full border-2 border-white/20 object-cover shrink-0 shadow-md">
                     @else
                         <div class="w-12 h-12 rounded-full border-2 border-white/20 bg-[#24365D] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-md">
@@ -462,17 +472,17 @@
                 </div>
 
                 <nav class="mt-6 space-y-2">
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-white text-slate-800' : 'text-slate-100' }}">{{ __('Dashboard') }}</a>
-                    <a href="{{ route('equipments.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('equipments.*') ? 'bg-white text-slate-800' : 'text-slate-100' }}">{{ __('Cari Alat') }}</a>
-                    <a href="{{ route('tutorials.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('tutorials.*') ? 'bg-white text-slate-800' : 'text-slate-100' }}">{{ __('Sudut Ilmu') }}</a>
-                    <a href="{{ route('scan.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('scan.*') ? 'bg-white text-slate-800' : 'text-slate-100' }}">{{ __('Imbas QR') }}</a>
-                    <a href="{{ route('appointments.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('appointments.*') ? 'bg-white text-slate-800' : 'text-slate-100' }}">{{ __('Isi Borang') }}</a>
-                    <a href="{{ route('loans.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('loans.*') ? 'bg-white text-slate-800' : 'text-slate-100' }}">{{ __('Sejarah Pinjam') }}</a>
-                    <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('settings.*') ? 'bg-white text-slate-800' : 'text-slate-100' }}">{{ __('Tetapan') }}</a>
+                    <a href="{{ route('dashboard') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Dashboard') }}</a>
+                    <a href="{{ route('equipments.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('equipments.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Cari Alat') }}</a>
+                    <a href="{{ route('tutorials.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('tutorials.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Sudut Ilmu') }}</a>
+                    <a href="{{ route('scan.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('scan.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Imbas QR') }}</a>
+                    <a href="{{ route('appointments.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('appointments.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Isi Borang') }}</a>
+                    <a href="{{ route('loans.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('loans.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Sejarah Pinjam') }}</a>
+                    <a href="{{ route('settings.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('settings.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Tetapan') }}</a>
                 </nav>
             </div>
 
-            <form action="{{ route('logout') }}" method="POST">
+            <form action="{{ route('logout') }}" method="POST" class="mt-6">
                 @csrf
                 <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white">Log Keluar</button>
             </form>
@@ -480,8 +490,15 @@
     </div>
 
     <!-- MODAL HUBUNGI KAMI -->
-    <div x-show="helpModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" @click="helpModalOpen = false"></div>
+    <div x-show="helpModalOpen"
+         x-cloak
+         style="display: none;"
+         :class="helpModalOpen ? 'pointer-events-auto' : 'hidden pointer-events-none'"
+         :aria-hidden="(!helpModalOpen).toString()"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+             :class="helpModalOpen ? 'pointer-events-auto' : 'pointer-events-none'"
+             @click="helpModalOpen = false"></div>
         <div class="relative bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2.5">
