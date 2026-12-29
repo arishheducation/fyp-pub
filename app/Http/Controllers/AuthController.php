@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -19,6 +20,69 @@ class AuthController extends Controller
         }
 
         return view('auth.login');
+    }
+
+    public function showRegisterForm(): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return Auth::user()->isAdmin()
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('dashboard');
+        }
+
+        return view('auth.register');
+    }
+
+    public function register(Request $request): RedirectResponse
+    {
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+            'username' => strtoupper(trim((string) $request->input('username'))),
+            'email' => strtolower(trim((string) $request->input('email'))),
+        ]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:120'],
+            'username' => ['required', 'string', 'max:30', 'unique:users,username'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:150',
+                'unique:users,email',
+                'regex:/^[A-Za-z0-9._%+\-]+@siswa\.upsi\.edu\.my$/i',
+            ],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'name.required' => 'Sila masukkan nama penuh anda.',
+            'name.min' => 'Nama penuh mestilah sekurang-kurangnya 3 aksara.',
+            'username.required' => 'Sila masukkan nombor matrik anda.',
+            'username.unique' => 'Nombor matrik ini telah berdaftar dalam sistem PUB.',
+            'email.required' => 'Sila masukkan e-mel rasmi siswa UPSI anda.',
+            'email.email' => 'Format alamat e-mel tidak sah.',
+            'email.unique' => 'Alamat e-mel ini telah berdaftar dalam sistem PUB.',
+            'email.regex' => 'Hanya e-mel rasmi siswa UPSI (@siswa.upsi.edu.my) dibenarkan. E-mel peribadi ditolak.',
+            'password.required' => 'Sila masukkan kata laluan.',
+            'password.min' => 'Kata laluan mestilah sekurang-kurangnya 6 aksara.',
+            'password.confirmed' => 'Pengesahan kata laluan tidak sepadan.',
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'username' => $validated['username'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'student',
+            'credit_score' => 100,
+            'department' => 'Jabatan Fizik, Fakulti Sains & Matematik (FSM)',
+            'locale' => 'ms',
+        ]);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Pendaftaran akaun berjaya! Selamat datang ke PUB, ' . $user->name . '.');
     }
 
     public function login(Request $request): RedirectResponse

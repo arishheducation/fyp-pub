@@ -34,6 +34,8 @@ Route::get('/pub', function () {
 // Authentication Routes
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::get('/auth/mydigital-id/redirect', [AuthController::class, 'redirectToMyDigitalId'])->name('login.mydigitalid.redirect');
 Route::post('/auth/mydigital-id/authenticate', [AuthController::class, 'loginWithMyDigitalId'])->name('login.mydigitalid');
 Route::get('/quick-login/{userKey}', [AuthController::class, 'quickLogin'])->name('login.quick');

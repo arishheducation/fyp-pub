@@ -157,8 +157,8 @@
       }"
       x-init="initSlider()">
 
-    <!-- Container Card (Split Screen on Desktop, Clean Centered Card on Mobile) -->
-    <div class="w-full max-w-md lg:max-w-6xl h-auto lg:min-h-[640px] bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-all">
+    <!-- Container Card (Split Screen on Desktop [+~4cm height], Clean Centered Card on Mobile unchanged) -->
+    <div class="w-full max-w-md lg:max-w-6xl h-auto lg:min-h-[790px] bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-all">
         
         <!-- SISI KIRI: Banner Visual Laboratorium UPSI (Desktop Sahaja) -->
         <div class="hidden lg:flex lg:col-span-6 relative overflow-hidden flex-col justify-between p-8 sm:p-12 text-white">
@@ -228,7 +228,7 @@
         </div>
 
         <!-- SISI KANAN: Form Login -->
-        <div class="lg:col-span-6 px-6 pt-7 pb-7 sm:px-10 sm:pt-8 sm:pb-8 lg:px-12 lg:pt-10 lg:pb-8 flex flex-col justify-between bg-white">
+        <div class="lg:col-span-6 px-6 pt-7 pb-7 sm:px-10 sm:pt-8 sm:pb-8 lg:px-12 lg:pt-16 lg:pb-12 flex flex-col justify-between bg-white">
             
             <div class="my-auto">
                 <!-- Logo Penuh Rasmi UPSI (Paparan Telefon / Tablet Sahaja) -->
@@ -253,6 +253,12 @@
                 @if($errors->any())
                     <div class="mb-4 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium">
                         {{ $errors->first() }}
+                    </div>
+                @endif
+
+                @if(session('success'))
+                    <div class="mb-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-medium">
+                        {{ session('success') }}
                     </div>
                 @endif
 
@@ -336,8 +342,7 @@
 
                 <!-- Pautan Daftar Akaun (Teks Sahaja, Warna Oren, Jajar Kanan) -->
                 <div class="flex justify-end mt-2">
-                    <a href="{{ \Illuminate\Support\Facades\Route::has('register') ? route('register') : '#daftar-akaun' }}"
-                       @if(!\Illuminate\Support\Facades\Route::has('register')) @click.prevent="helpModalOpen = true" @endif
+                    <a href="{{ route('register') }}"
                        class="text-[11px] font-semibold text-[#FF6B4A] hover:text-[#E04A2A] hover:underline tracking-wide transition-colors cursor-pointer touch-manipulation">
                         Daftar akaun
                     </a>

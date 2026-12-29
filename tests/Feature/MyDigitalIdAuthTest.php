@@ -119,4 +119,61 @@ class MyDigitalIdAuthTest extends TestCase
         $response->assertSessionHasErrors('mydigital_identity');
         $this->assertGuest();
     }
+
+    public function test_login_desktop_height_is_increased_and_register_link_points_to_register_route(): void
+    {
+        $response = $this->get('/login');
+        $response->assertStatus(200);
+        $response->assertSee('lg:min-h-[790px]', false);
+        $response->assertSee('href="' . route('register') . '"', false);
+    }
+
+    public function test_register_page_renders_and_validates_siswa_upsi_domain_only(): void
+    {
+        $response = $this->get('/register');
+        $response->assertStatus(200);
+        $response->assertSee('Daftar Akaun Pelajar');
+        $response->assertSee('placeholder="D20231106XXX"', false);
+        $response->assertSee('@siswa.upsi.edu.my');
+        $response->assertSee('Sudah mempunyai akaun?');
+        $response->assertSee(route('login'));
+
+        // Reject personal email domain (e.g. gmail.com)
+        $badEmailRes = $this->from('/register')->post('/register', [
+            'name' => 'Ahmad Danial',
+            'username' => 'D20269990001',
+            'email' => 'ahmad.danial@gmail.com',
+            'password' => 'rahsia123',
+            'password_confirmation' => 'rahsia123',
+        ]);
+        $badEmailRes->assertRedirect('/register');
+        $badEmailRes->assertSessionHasErrors('email');
+        $this->assertDatabaseMissing('users', ['username' => 'D20269990001']);
+
+        // Accept valid @siswa.upsi.edu.my registration, hash password, and allow login
+        $goodRes = $this->post('/register', [
+            'name' => 'Ahmad Danial',
+            'username' => 'd20269990002',
+            'email' => 'D20269990002@siswa.upsi.edu.my',
+            'password' => 'rahsia123',
+            'password_confirmation' => 'rahsia123',
+        ]);
+        $goodRes->assertRedirect(route('dashboard'));
+        $goodRes->assertSessionHas('success');
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'username' => 'D20269990002',
+            'email' => 'd20269990002@siswa.upsi.edu.my',
+            'role' => 'student',
+        ]);
+
+        // Log out and verify password works cleanly on /login
+        $this->post('/logout');
+        $loginRes = $this->post('/login', [
+            'username' => 'D20269990002',
+            'password' => 'rahsia123',
+        ]);
+        $loginRes->assertRedirect(route('dashboard'));
+        $this->assertAuthenticated();
+    }
 }
