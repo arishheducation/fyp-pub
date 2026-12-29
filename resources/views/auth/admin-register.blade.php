@@ -110,13 +110,27 @@
                 <input type="password"
                        id="password"
                        name="password"
-                       placeholder="Masukkan kata laluan"
+                       placeholder="Minimum 6 aksara, simbol dan nombor"
                        autocomplete="new-password"
                        required
                        class="w-full px-3.5 py-2.5 sm:py-3 bg-white border {{ $errors->has('password') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-[#6B1D2F] focus:ring-[#6B1D2F]/20' }} rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all">
                 @error('password')
                     <p class="mt-1 text-[11px] text-rose-600 font-medium">{{ $message }}</p>
                 @enderror
+            </div>
+
+            <!-- 5. Sahkan Kata Laluan -->
+            <div>
+                <label for="password_confirmation" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Sahkan Kata Laluan <span class="text-rose-600">*</span>
+                </label>
+                <input type="password"
+                       id="password_confirmation"
+                       name="password_confirmation"
+                       placeholder="Masukkan semula kata laluan"
+                       autocomplete="new-password"
+                       required
+                       class="w-full px-3.5 py-2.5 sm:py-3 bg-white border {{ $errors->has('password') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-[#6B1D2F] focus:ring-[#6B1D2F]/20' }} rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all">
             </div>
 
             <!-- Butang Daftar -->

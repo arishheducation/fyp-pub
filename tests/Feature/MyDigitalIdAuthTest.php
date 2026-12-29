@@ -306,18 +306,44 @@ class MyDigitalIdAuthTest extends TestCase
         $getRes = $this->get('/admin/register');
         $getRes->assertStatus(200);
         $getRes->assertSee('Daftar Akaun Pentadbir');
-        $getRes->assertSeeInOrder(['Nama', 'Email', 'Jawatan', 'Kata Laluan']);
+        $getRes->assertSeeInOrder(['Nama', 'Email', 'Jawatan', 'Kata Laluan', 'Sahkan Kata Laluan']);
         $getRes->assertSee('placeholder="XXXXXX@fsmt.upsi.edu.my"', false);
         $getRes->assertSee('placeholder="Ketua Jabatan Matematik"', false);
+        $getRes->assertSee('placeholder="Minimum 6 aksara, simbol dan nombor"', false);
+        $getRes->assertSee('placeholder="Masukkan semula kata laluan"', false);
+        $getRes->assertSee('name="password_confirmation"', false);
         $getRes->assertDontSee('<select', false);
         $getRes->assertSee('href="' . route('admin.login') . '"', false);
 
-        // Register a new admin account
+        // Reject weak password (missing symbol)
+        $weakRes = $this->from('/admin/register')->post('/admin/register', [
+            'name' => 'Dr. Hafiz Bin Rahman',
+            'email' => 'hafiz.rahman@fsmt.upsi.edu.my',
+            'position' => 'Ketua Jabatan Matematik',
+            'password' => 'admin2026',
+            'password_confirmation' => 'admin2026',
+        ]);
+        $weakRes->assertRedirect('/admin/register');
+        $weakRes->assertSessionHasErrors('password');
+
+        // Reject mismatched password confirmation
+        $mismatchRes = $this->from('/admin/register')->post('/admin/register', [
+            'name' => 'Dr. Hafiz Bin Rahman',
+            'email' => 'hafiz.rahman@fsmt.upsi.edu.my',
+            'position' => 'Ketua Jabatan Matematik',
+            'password' => 'Admin@2026',
+            'password_confirmation' => 'Admin@2027',
+        ]);
+        $mismatchRes->assertRedirect('/admin/register');
+        $mismatchRes->assertSessionHasErrors('password');
+
+        // Register a new admin account with valid password + confirmation
         $registerRes = $this->post('/admin/register', [
             'name' => 'Dr. Hafiz Bin Rahman',
             'email' => 'hafiz.rahman@fsmt.upsi.edu.my',
             'position' => 'Ketua Jabatan Matematik',
             'password' => 'Admin@2026',
+            'password_confirmation' => 'Admin@2026',
         ]);
         $registerRes->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticated();

@@ -170,7 +170,14 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'min:3', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email', 'unique:users,username'],
             'position' => ['required', 'string', 'max:150'],
-            'password' => ['required', 'string', 'min:6'],
+            'password' => [
+                'required',
+                'string',
+                'min:6',
+                'regex:/[0-9]/',
+                'regex:/[^A-Za-z0-9]/',
+                'confirmed',
+            ],
         ], [
             'name.required' => 'Sila masukkan nama penuh anda.',
             'name.min' => 'Nama penuh mestilah sekurang-kurangnya 3 aksara.',
@@ -179,7 +186,9 @@ class AuthController extends Controller
             'email.unique' => 'Alamat e-mel ini telah berdaftar dalam sistem PUB.',
             'position.required' => 'Sila masukkan jawatan anda (contoh: Ketua Jabatan Matematik).',
             'password.required' => 'Sila masukkan kata laluan.',
-            'password.min' => 'Kata laluan mestilah sekurang-kurangnya 6 aksara.',
+            'password.min' => 'Kata laluan mestilah sekurang-kurangnya 6 aksara, mengandungi nombor dan simbol.',
+            'password.regex' => 'Kata laluan mestilah mengandungi sekurang-kurangnya satu nombor dan satu simbol (cth: @, #, !, $).',
+            'password.confirmed' => 'Pengesahan kata laluan tidak sepadan.',
         ]);
 
         $user = User::create([
