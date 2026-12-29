@@ -18,9 +18,7 @@ class AuthController extends Controller
                 : redirect()->route('dashboard');
         }
 
-        $demoUsers = User::orderByRaw("CASE role WHEN 'admin' THEN 0 WHEN 'student' THEN 1 ELSE 2 END, id ASC")->get();
-
-        return view('auth.login', compact('demoUsers'));
+        return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse

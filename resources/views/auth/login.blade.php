@@ -16,10 +16,29 @@
         .hero-banner-overlay {
             background: linear-gradient(135deg, rgba(27, 42, 74, 0.90) 0%, rgba(107, 29, 47, 0.85) 100%);
         }
+        @keyframes typewriterBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            margin-left: 2px;
+            vertical-align: -0.15em;
+            background-color: currentColor;
+            animation: typewriterBlink 0.85s step-end infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .typewriter-cursor {
+                animation: none;
+                opacity: 1;
+            }
+        }
     </style>
 </head>
-<body class="h-full flex items-center justify-center p-4 sm:p-6 lg:p-8 font-serif bg-slate-100/90 antialiased" 
-      x-data="{ 
+<body class="min-h-dvh flex items-center justify-center p-4 sm:p-6 lg:p-8 font-serif bg-slate-100/90 antialiased"
+      x-data="{
         showPassword: false,
         helpModalOpen: false,
         mydigitalModalOpen: {{ request()->boolean('mydigitalid') || $errors->has('mydigital_identity') ? 'true' : 'false' }},
@@ -29,6 +48,39 @@
         qrSecondsLeft: 120,
         qrTimer: null,
         qrNonce: Date.now(),
+        welcomeFullText: 'Welcome to MyPUB upsi',
+        welcomeDisplayText: '',
+        welcomeTimer: null,
+        startWelcomeTypewriter() {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                this.welcomeDisplayText = this.welcomeFullText;
+                return;
+            }
+            let i = 0;
+            let deleting = false;
+            const tick = () => {
+                if (!deleting) {
+                    i++;
+                    this.welcomeDisplayText = this.welcomeFullText.slice(0, i);
+                    if (i >= this.welcomeFullText.length) {
+                        deleting = true;
+                        this.welcomeTimer = setTimeout(tick, 2400);
+                        return;
+                    }
+                    this.welcomeTimer = setTimeout(tick, 85);
+                } else {
+                    i--;
+                    this.welcomeDisplayText = this.welcomeFullText.slice(0, i);
+                    if (i <= 0) {
+                        deleting = false;
+                        this.welcomeTimer = setTimeout(tick, 500);
+                        return;
+                    }
+                    this.welcomeTimer = setTimeout(tick, 45);
+                }
+            };
+            tick();
+        },
         get formattedQrCountdown() {
             const mins = String(Math.floor(this.qrSecondsLeft / 60)).padStart(2, '0');
             const secs = String(this.qrSecondsLeft % 60).padStart(2, '0');
@@ -67,10 +119,6 @@
         },
         username: '{{ old('username', '') }}',
         password: '',
-        fillCredentials(user, pass) {
-            this.username = user;
-            this.password = pass;
-        },
         authenticateMyDigital(identityVal) {
             if (!identityVal || !identityVal.trim() || this.qrSecondsLeft <= 0) return;
             this.mydigitalIdentity = identityVal.trim();
@@ -89,6 +137,7 @@
         totalSlides: 3,
         slideTimer: null,
         initSlider() {
+            this.startWelcomeTypewriter();
             this.slideTimer = setInterval(() => {
                 this.currentSlide = (this.currentSlide + 1) % this.totalSlides;
             }, 4500);
@@ -101,16 +150,18 @@
             if (this.slideTimer) {
                 clearInterval(this.slideTimer);
             }
-            this.initSlider();
+            this.slideTimer = setInterval(() => {
+                this.currentSlide = (this.currentSlide + 1) % this.totalSlides;
+            }, 4500);
         }
       }"
       x-init="initSlider()">
 
-    <!-- Container Card (Split Screen - matches screenshot) -->
-    <div class="w-full max-w-6xl h-auto min-h-[640px] bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-all">
+    <!-- Container Card (Split Screen on Desktop, Clean Centered Card on Mobile) -->
+    <div class="w-full max-w-md lg:max-w-6xl h-auto lg:min-h-[640px] bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-all">
         
-        <!-- SISI KIRI: Banner Visual Laboratorium UPSI -->
-        <div class="lg:col-span-6 relative overflow-hidden flex flex-col justify-between p-8 sm:p-12 text-white">
+        <!-- SISI KIRI: Banner Visual Laboratorium UPSI (Desktop Sahaja) -->
+        <div class="hidden lg:flex lg:col-span-6 relative overflow-hidden flex-col justify-between p-8 sm:p-12 text-white">
             <!-- Background Image Slideshow (3 Different Physics Lab Photos with Smooth Crossfade) -->
             <div class="absolute inset-0 overflow-hidden pointer-events-none">
                 <img src="/images/banners/upsi_lab_1.jpg" 
@@ -177,20 +228,25 @@
         </div>
 
         <!-- SISI KANAN: Form Login -->
-        <div class="lg:col-span-6 px-8 pt-6 pb-7 sm:px-11 sm:pt-8 sm:pb-8 lg:px-12 lg:pt-9 lg:pb-8 flex flex-col justify-between bg-white">
+        <div class="lg:col-span-6 px-6 pt-7 pb-7 sm:px-10 sm:pt-8 sm:pb-8 lg:px-12 lg:pt-10 lg:pb-8 flex flex-col justify-between bg-white">
             
-            <div>
-                <!-- Subtitle / Title -->
-                <div class="space-y-1 mb-5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#FF6B4A]">
-                        Selamat Datang
+            <div class="my-auto">
+                <!-- Logo Rasmi UPSI (Paparan Telefon / Tablet Sahaja) -->
+                <div class="lg:hidden flex justify-center pb-4">
+                    <img src="{{ asset('images/logo_upsi.png') }}"
+                         alt="Logo Rasmi UPSI"
+                         class="h-16 sm:h-20 w-auto mx-auto object-contain drop-shadow-sm">
+                </div>
+
+                <!-- Typewriter Welcome & Title -->
+                <div class="space-y-1.5 mb-6 text-center lg:text-left">
+                    <div class="min-h-[1.5rem] flex items-center justify-center lg:justify-start text-sm sm:text-[15px] font-bold tracking-wide text-[#FF6B4A]"
+                         aria-label="Welcome to MyPUB upsi">
+                        <span x-text="welcomeDisplayText">Welcome to MyPUB upsi</span><span class="typewriter-cursor" aria-hidden="true"></span>
                     </div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
                         Sistem Pengurusan Makmal Fizik
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-500">
-                        Log masuk menggunakan akaun UPSI anda.
-                    </p>
                 </div>
 
                 <!-- Flash Errors / Messages -->
@@ -225,7 +281,7 @@
                                    id="username" 
                                    name="username" 
                                    x-model="username" 
-                                   placeholder="D20231106469" 
+                                   placeholder="D20231106XXX" 
                                    required 
                                    class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all">
                         </div>
@@ -290,91 +346,16 @@
                 <button type="button"
                         @click="openMyDigitalModal()"
                         aria-label="Log Masuk dengan MyDigital ID"
-                        class="w-full py-2.5 px-4 bg-white hover:bg-slate-50/90 border border-slate-200/90 hover:border-[#1B2A4A]/35 rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 flex items-center justify-center group cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1B2A4A]/20">
+                        class="w-full py-2.5 px-4 bg-white hover:bg-slate-50/90 border border-slate-200/90 hover:border-[#1B2A4A]/35 rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 flex items-center justify-center group cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1B2A4A]/20 touch-manipulation">
                     <img src="{{ asset('images/mydigital-id.png') }}"
                          alt="Log Masuk dengan MyDigital ID"
                          class="h-11 sm:h-12 w-auto object-contain mix-blend-multiply group-hover:scale-[1.03] transition-transform duration-200">
                 </button>
-
-                <!-- AKAUN DEMO BOX -->
-                @php
-                    $demoUsers = $demoUsers ?? \App\Models\User::orderByRaw("CASE role WHEN 'admin' THEN 0 WHEN 'student' THEN 1 ELSE 2 END, id ASC")->get();
-                @endphp
-                <div class="mt-5 pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            Akaun Demo <span class="text-slate-400 font-normal lowercase">(klik untuk isi pantas)</span>
-                        </div>
-                        <span class="text-[10px] text-slate-400 font-medium font-mono">
-                            {{ $demoUsers->count() }} Akaun
-                        </span>
-                    </div>
-
-                    <!-- Grid Layout Demo Cards (Scrollable container to prevent vertical overflow) -->
-                    <div class="max-h-56 overflow-y-auto pr-1">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            @foreach($demoUsers as $demoUser)
-                                <button type="button" 
-                                        @click="fillCredentials('{{ $demoUser->username }}', '1')"
-                                        :class="(username === '{{ $demoUser->username }}') ? 'ring-2 ring-[#6B1D2F] bg-rose-50/50 border-[#6B1D2F]/60 shadow-xs' : 'bg-slate-50 hover:bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-2xs'"
-                                        class="col-span-1 p-2.5 rounded-xl border text-left transition-all duration-150 flex flex-col justify-between group cursor-pointer">
-                                    
-                                    <div class="flex items-center justify-between gap-1.5 w-full">
-                                        <!-- User Info: Avatar + Name -->
-                                        <div class="flex items-center gap-2 min-w-0">
-                                            <div class="w-6 h-6 rounded-lg {{ $demoUser->isAdmin() ? 'bg-[#1B2A4A]' : 'bg-[#24365D]' }} text-white flex items-center justify-center font-bold text-[10px] shrink-0 shadow-2xs overflow-hidden">
-                                                @if($demoUser->profile_photo)
-                                                    <img src="{{ asset($demoUser->profile_photo) }}" alt="{{ $demoUser->name }}" class="w-full h-full object-cover object-top">
-                                                @else
-                                                    {{ $demoUser->initials }}
-                                                @endif
-                                            </div>
-                                            <div class="min-w-0">
-                                                <div class="text-xs font-bold text-slate-900 truncate group-hover:text-[#6B1D2F] flex items-center gap-1.5">
-                                                    <span>{{ $demoUser->name }}</span>
-                                                    @if($demoUser->isAdmin())
-                                                        <span class="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-[#1B2A4A] text-white shrink-0">
-                                                            Admin
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Badge Role / Credit Score -->
-                                        @if($demoUser->isAdmin())
-                                            <span class="text-[9px] text-slate-400 hidden xl:inline shrink-0 font-medium truncate max-w-[90px]" title="{{ $demoUser->department }}">
-                                                {{ $demoUser->username === 'cikmazlan' ? 'PPS C5' : 'Penyelaras' }}
-                                            </span>
-                                        @else
-                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono shrink-0 {{ $demoUser->credit_status['bg'] }}">
-                                                Skor {{ $demoUser->credit_score }}
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <!-- Bottom Row: Credentials & Action Hint -->
-                                    <div class="flex items-center justify-between mt-1.5 pt-1 border-t border-slate-200/50 text-[10px] w-full">
-                                        <span class="font-mono text-slate-600 font-medium">
-                                            {{ $demoUser->username }} / 1
-                                        </span>
-                                        <span class="text-[9px] text-[#6B1D2F] font-semibold opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5">
-                                            <span>Pilih</span>
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                            </svg>
-                                        </span>
-                                    </div>
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <!-- Bottom: Perlukan bantuan? Hubungi penyelaras makmal (Buka Modal Pegawai) -->
-            <div class="mt-5 text-center text-xs text-slate-500">
-                Perlukan bantuan? <button type="button" @click="helpModalOpen = true" class="font-semibold text-slate-800 hover:text-[#6B1D2F] hover:underline cursor-pointer">Hubungi penyelaras makmal</button>
+            <div class="mt-6 text-center text-xs text-slate-500">
+                Perlukan bantuan? <button type="button" @click="helpModalOpen = true" class="font-semibold text-slate-800 hover:text-[#6B1D2F] hover:underline cursor-pointer touch-manipulation">Hubungi penyelaras makmal</button>
             </div>
 
         </div>
@@ -382,9 +363,17 @@
     </div>
 
     <!-- MODAL PROFIL PEGAWAI MAKMAL (SAMA PERSIS DENGAN KAD RUJUKAN) -->
-    <div x-show="helpModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div x-show="helpModalOpen"
+         x-cloak
+         style="display: none;"
+         :class="helpModalOpen ? 'pointer-events-auto' : 'hidden pointer-events-none'"
+         :aria-hidden="(!helpModalOpen).toString()"
+         @keydown.escape.window="helpModalOpen = false"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4">
         <!-- Backdrop Blur -->
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" @click="helpModalOpen = false"></div>
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+             :class="helpModalOpen ? 'pointer-events-auto' : 'pointer-events-none'"
+             @click="helpModalOpen = false"></div>
         
         <!-- Kad Profil Modal Container -->
         <div class="relative bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200/80 overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150">
@@ -463,10 +452,14 @@
     <!-- MODAL LOG MASUK MYDIGITAL ID (SUSUN ATUR RUJUKAN RASMI UPSI + FON SISTEM PUB) -->
     <div x-show="mydigitalModalOpen"
          x-cloak
+         style="display: none;"
+         :class="mydigitalModalOpen ? 'pointer-events-auto' : 'hidden pointer-events-none'"
+         :aria-hidden="(!mydigitalModalOpen).toString()"
          @keydown.escape.window="closeMyDigitalModal()"
          class="fixed inset-0 z-50 flex items-center justify-center p-4 font-serif">
         <!-- Latar Belakang Kabur Separa Telus -->
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+             :class="mydigitalModalOpen ? 'pointer-events-auto' : 'pointer-events-none'"
              @click="closeMyDigitalModal()"></div>
 
         <!-- Kotak Modal Terapung (Floating Modal) -->

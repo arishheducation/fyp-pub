@@ -10,7 +10,7 @@ class MyDigitalIdAuthTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_login_page_displays_mydigital_id_option_between_login_button_and_demo_accounts(): void
+    public function test_login_page_displays_mydigital_id_option_with_mobile_logo_typewriter_and_no_demo_accounts(): void
     {
         $this->assertFileExists(public_path('images/mydigital-id.png'));
 
@@ -22,20 +22,30 @@ class MyDigitalIdAuthTest extends TestCase
         $loginBtnPos = strpos($html, '<span>Log Masuk</span>');
         $dividerPos = strpos($html, 'atau');
         $mydigitalPos = strpos($html, 'images/mydigital-id.png');
-        $demoBoxPos = strpos($html, 'Akaun Demo');
 
         $this->assertNotFalse($loginBtnPos);
         $this->assertNotFalse($dividerPos);
         $this->assertNotFalse($mydigitalPos);
-        $this->assertNotFalse($demoBoxPos);
 
         $this->assertLessThan($dividerPos, $loginBtnPos);
         $this->assertLessThan($mydigitalPos, $dividerPos);
-        $this->assertLessThan($demoBoxPos, $mydigitalPos);
 
-        // Enlarged left UPSI logo & removed duplicate right-panel PUB logo
+        // Mobile centered UPSI logo, left banner hidden on mobile, typewriter welcome, updated placeholder, no demo box
+        $response->assertSee('hidden lg:flex lg:col-span-6', false);
+        $response->assertSee('h-16 sm:h-20 w-auto mx-auto object-contain', false);
+        $response->assertSee('Welcome to MyPUB upsi');
+        $response->assertSee('typewriter-cursor', false);
+        $response->assertSee('placeholder="D20231106XXX"', false);
+        $response->assertDontSee('Selamat Datang');
+        $response->assertDontSee('Log masuk menggunakan akaun UPSI anda.');
+        $response->assertDontSee('placeholder="D20231106469"', false);
+        $response->assertDontSee('Akaun Demo');
+        $response->assertDontSee('fillCredentials');
+
+        // Enlarged left UPSI logo & preserved elements
         $response->assertSee('w-16 h-16', false);
-        $response->assertDontSee('PINJAM UNTUK BELAJAR');
+        $response->assertSee('Sistem Pengurusan Makmal Fizik');
+        $response->assertSee('Lupa kata laluan?');
         $response->assertSee('Log Masuk dengan MyDigital ID');
         $response->assertSee(route('login.mydigitalid'));
 
