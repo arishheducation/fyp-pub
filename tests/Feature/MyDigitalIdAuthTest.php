@@ -20,19 +20,26 @@ class MyDigitalIdAuthTest extends TestCase
         $html = $response->getContent();
 
         $loginBtnPos = strpos($html, '<span>Log Masuk</span>');
+        $registerPos = strpos($html, 'Daftar akaun');
         $dividerPos = strpos($html, 'atau');
         $mydigitalPos = strpos($html, 'images/mydigital-id.png');
 
         $this->assertNotFalse($loginBtnPos);
+        $this->assertNotFalse($registerPos);
         $this->assertNotFalse($dividerPos);
         $this->assertNotFalse($mydigitalPos);
 
-        $this->assertLessThan($dividerPos, $loginBtnPos);
+        $this->assertLessThan($registerPos, $loginBtnPos);
+        $this->assertLessThan($dividerPos, $registerPos);
         $this->assertLessThan($mydigitalPos, $dividerPos);
 
-        // Mobile centered UPSI logo, left banner hidden on mobile, typewriter welcome, updated placeholder, no demo box
+        // Mobile centered full UPSI logo (+~0.5cm), left banner hidden on mobile, typewriter welcome, centered divider, orange Daftar akaun, no demo box
+        $this->assertFileExists(public_path('images/logos/logo-upsi-full.png'));
         $response->assertSee('hidden lg:flex lg:col-span-6', false);
-        $response->assertSee('h-16 sm:h-20 w-auto mx-auto object-contain', false);
+        $response->assertSee('images/logos/logo-upsi-full.png', false);
+        $response->assertSee('h-[84px] sm:h-[100px] w-auto max-w-full mx-auto object-contain', false);
+        $response->assertSee('text-[11px] font-semibold text-[#FF6B4A]', false);
+        $response->assertSee('flex-1 border-t border-slate-200/90', false);
         $response->assertSee('Welcome to MyPUB upsi');
         $response->assertSee('typewriter-cursor', false);
         $response->assertSee('placeholder="D20231106XXX"', false);

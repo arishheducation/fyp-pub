@@ -231,11 +231,11 @@
         <div class="lg:col-span-6 px-6 pt-7 pb-7 sm:px-10 sm:pt-8 sm:pb-8 lg:px-12 lg:pt-10 lg:pb-8 flex flex-col justify-between bg-white">
             
             <div class="my-auto">
-                <!-- Logo Rasmi UPSI (Paparan Telefon / Tablet Sahaja) -->
-                <div class="lg:hidden flex justify-center pb-4">
-                    <img src="{{ asset('images/logo_upsi.png') }}"
-                         alt="Logo Rasmi UPSI"
-                         class="h-16 sm:h-20 w-auto mx-auto object-contain drop-shadow-sm">
+                <!-- Logo Penuh Rasmi UPSI (Paparan Telefon / Tablet Sahaja) -->
+                <div class="lg:hidden flex justify-center pt-1 pb-4">
+                    <img src="{{ asset('images/logos/logo-upsi-full.png') }}"
+                         alt="Logo Rasmi Universiti Pendidikan Sultan Idris (UPSI)"
+                         class="h-[84px] sm:h-[100px] w-auto max-w-full mx-auto object-contain mix-blend-multiply">
                 </div>
 
                 <!-- Typewriter Welcome & Title -->
@@ -334,12 +334,22 @@
                     </button>
                 </form>
 
-                <!-- Pemisah Ringkas "atau" -->
-                <div class="relative flex items-center justify-center my-3.5">
-                    <div class="w-full border-t border-slate-200/90"></div>
-                    <span class="bg-white px-3 text-[11px] font-medium text-slate-400 tracking-wide">
+                <!-- Pautan Daftar Akaun (Teks Sahaja, Warna Oren, Jajar Kanan) -->
+                <div class="flex justify-end mt-2">
+                    <a href="{{ \Illuminate\Support\Facades\Route::has('register') ? route('register') : '#daftar-akaun' }}"
+                       @if(!\Illuminate\Support\Facades\Route::has('register')) @click.prevent="helpModalOpen = true" @endif
+                       class="text-[11px] font-semibold text-[#FF6B4A] hover:text-[#E04A2A] hover:underline tracking-wide transition-colors cursor-pointer touch-manipulation">
+                        Daftar akaun
+                    </a>
+                </div>
+
+                <!-- Pemisah Ringkas "atau" (Tepat di Tengah) -->
+                <div class="w-full flex items-center gap-3 my-3.5">
+                    <div class="flex-1 border-t border-slate-200/90"></div>
+                    <span class="text-[11px] font-medium text-slate-400 tracking-wide text-center shrink-0">
                         atau
                     </span>
+                    <div class="flex-1 border-t border-slate-200/90"></div>
                 </div>
 
                 <!-- Butang Log Masuk dengan MyDigital ID (Menggunakan Gambar Rasmi Tempatan) -->
