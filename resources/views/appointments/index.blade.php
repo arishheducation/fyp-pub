@@ -14,17 +14,7 @@
 
     <div class="w-full max-w-7xl mx-auto space-y-5 pb-10">
 
-        <!-- TAJUK HALAMAN RINGKAS -->
-        <div>
-            <div class="text-[11px] font-bold uppercase tracking-widest text-[#6B1D2F]">
-                Makmal Fizik FSM UPSI · Tempahan Slot
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight mt-0.5">
-                Isi Borang Temu Janji Makmal
-            </h1>
-        </div>
-
-        <!-- SUSUN ATUR 2 KOLUM: BORANG UTAMA (KIRI) & KAD AMARAN WAKTU OPERASI YANG BESAR & JELAS (KANAN) -->
+        <!-- SUSUN ATUR 2 KOLUM: BORANG UTAMA (KIRI) & KAD WAKTU OPERASI (KANAN) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             <!-- KIRI (7 Kolum): Borang Permohonan Temu Janji -->

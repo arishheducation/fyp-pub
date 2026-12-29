@@ -1,58 +1,11 @@
 @php
     $isAdminView = $user->isAdmin();
-    $homeRoute = $isAdminView ? route('admin.dashboard') : route('dashboard');
-    $homeLabel = $isAdminView ? 'Dashboard Pentadbir' : __('Dashboard');
     $langAction = $isAdminView ? route('admin.settings.language.update') : route('settings.language.update');
     $profileAction = $isAdminView ? route('admin.settings.profile.update') : route('settings.profile.update');
     $passwordAction = $isAdminView ? route('admin.settings.password.update') : route('settings.password.update');
 @endphp
 
-<div class="space-y-8 max-w-5xl mx-auto pb-12" x-data="settingsManager()">
-
-    <!-- HEADER & BREADCRUMB -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200/80 pb-6">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                <a href="{{ $homeRoute }}" class="hover:text-slate-600 transition-colors">{{ $homeLabel }}</a>
-                <span>/</span>
-                <span class="text-[#6B1D2F]">{{ __('Tetapan') }}</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-                <span class="p-2 rounded-xl bg-[#6B1D2F]/10 text-[#6B1D2F]">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                </span>
-                <span>{{ $isAdminView ? 'Tetapan Pentadbir & Profil' : __('Tetapan Sistem & Profil') }}</span>
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                {{ $isAdminView
-                    ? 'Uruskan maklumat profil pentadbir, pilihan bahasa Konsol Pentadbir, dan keselamatan akaun anda.'
-                    : __('Uruskan maklumat peribadi, pilihan bahasa antara muka, dan keselamatan akaun makmal anda.') }}
-            </p>
-        </div>
-
-        <!-- User Quick Status Badge -->
-        <div class="flex items-center gap-3 bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-2xs self-start md:self-auto">
-            <div class="text-right hidden sm:block">
-                <div class="text-xs font-bold text-slate-900">{{ $user->name }}</div>
-                <div class="text-[11px] text-slate-500">
-                    @if($isAdminView)
-                        <span class="font-bold text-[#6B1D2F]">Pentadbir</span> ·
-                    @endif
-                    ID: <span class="font-mono text-slate-700">{{ $user->username }}</span>
-                </div>
-            </div>
-            @if($user->profile_photo)
-                <img src="{{ asset($user->profile_photo) }}" alt="{{ $user->name }}" class="w-10 h-10 rounded-xl object-cover object-top border border-slate-200 shadow-xs">
-            @else
-                <div class="w-10 h-10 rounded-xl {{ $isAdminView ? 'bg-[#FF6B4A]' : 'bg-[#1B2A4A]' }} text-white flex items-center justify-center font-bold text-sm shadow-xs">
-                    {{ $user->initials ?? 'NA' }}
-                </div>
-            @endif
-        </div>
-    </div>
+<div class="space-y-6 max-w-5xl w-full mx-auto pb-12" x-data="settingsManager()">
 
     <!-- NOTIFICATIONS (GLOBAL FLASH) -->
     @if(session('success_profile') || session('success_language') || session('success_password'))

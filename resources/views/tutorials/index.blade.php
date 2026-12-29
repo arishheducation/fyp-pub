@@ -1,60 +1,11 @@
 <x-app-layout>
-    <div class="space-y-4 sm:space-y-6 max-w-7xl w-full mx-auto pb-6"
+    <div class="space-y-3 sm:space-y-4 max-w-7xl w-full mx-auto pb-6"
          x-data="{ filterDrawerOpen: false }"
          @keydown.escape.window="filterDrawerOpen = false">
 
-        <!-- HEADER -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-            <div class="flex items-start justify-between gap-3 sm:block">
-                <div class="min-w-0">
-                    <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        Sudut Ilmu
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                        Panduan mikro dan tutorial interaktif untuk memahami fungsi, spesifikasi, dan teknik radas makmal fizik.
-                    </p>
-                </div>
-
-                <!-- Butang Tapis (Mobile Header) -->
-                <button @click="filterDrawerOpen = true"
-                        type="button"
-                        class="sm:hidden inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl shadow-2xs transition-colors cursor-pointer touch-manipulation shrink-0">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
-                    <span>Tapis</span>
-                    @if(request('difficulty'))
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B4A]"></span>
-                    @endif
-                </button>
-            </div>
-
-            <div class="hidden sm:flex items-center gap-2.5 self-start sm:self-auto shrink-0">
-                <button @click="filterDrawerOpen = true"
-                        type="button"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold shadow-2xs hover:bg-slate-50 transition-colors cursor-pointer touch-manipulation">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
-                    <span>Tapis</span>
-                    @if(request('difficulty'))
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B4A]"></span>
-                    @endif
-                </button>
-
-                <a href="{{ route('equipments.index') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold shadow-2xs hover:bg-slate-50 transition-colors touch-manipulation">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    <span>Cari Semua Peralatan</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- SEARCH BAR & SORT -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
-            <form action="{{ route('tutorials.index') }}" method="GET" class="md:col-span-9 relative">
+        <!-- BARIS 1: BAR CARIAN & BUTANG TAPIS (SEBARIS DI KANAN) -->
+        <div class="flex items-stretch gap-2.5 shrink-0">
+            <form action="{{ route('tutorials.index') }}" method="GET" class="flex-1 min-w-0 relative">
                 @if(request('category'))
                     <input type="hidden" name="category" value="{{ request('category') }}">
                 @endif
@@ -65,9 +16,9 @@
                     <input type="hidden" name="sort" value="{{ request('sort') }}">
                 @endif
 
-                <div class="relative flex items-center">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 sm:pl-4 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="relative flex items-center h-full">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
@@ -75,49 +26,62 @@
                            name="q"
                            value="{{ $search }}"
                            placeholder="Cari topik tutorial, nama modul atau peralatan..."
-                           class="w-full pl-10 sm:pl-12 pr-24 sm:pr-28 py-2.5 sm:py-3.5 bg-white border border-slate-200/90 rounded-xl sm:rounded-2xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] shadow-xs transition-all">
+                           class="w-full pl-10 pr-20 py-2.5 bg-white border border-slate-200/90 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] shadow-2xs transition-all">
 
-                    <div class="absolute right-1.5 sm:right-2 inset-y-1.5 sm:inset-y-2 flex items-center">
+                    <div class="absolute right-1.5 inset-y-1.5 flex items-center">
                         <button type="submit"
-                                class="px-4 sm:px-5 py-1.5 sm:py-2 bg-[#FF6B4A] hover:bg-[#FF5733] active:bg-[#E04A2A] text-white text-xs font-bold rounded-lg sm:rounded-xl shadow-xs transition-colors cursor-pointer touch-manipulation">
+                                class="px-3.5 py-1.5 bg-[#FF6B4A] hover:bg-[#FF5733] active:bg-[#E04A2A] text-white text-xs font-bold rounded-lg shadow-2xs transition-colors cursor-pointer touch-manipulation">
                             Cari
                         </button>
                     </div>
                 </div>
             </form>
 
-            <!-- Sort Dropdown -->
-            <div class="md:col-span-3 flex items-center justify-end">
-                <form action="{{ route('tutorials.index') }}" method="GET" class="w-full">
-                    @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
-                    @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
-                    @if(request('difficulty')) <input type="hidden" name="difficulty" value="{{ request('difficulty') }}"> @endif
-
-                    <select name="sort"
-                            aria-label="Susunan tutorial"
-                            onchange="this.form.submit()"
-                            class="w-full bg-white border border-slate-200/90 rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:py-3.5 text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] cursor-pointer shadow-xs touch-manipulation">
-                        <option value="terbaharu" {{ ($sort ?? 'terbaharu') === 'terbaharu' ? 'selected' : '' }}>Terbaharu</option>
-                        <option value="title_asc" {{ ($sort ?? '') === 'title_asc' ? 'selected' : '' }}>Tajuk A - Z</option>
-                        <option value="title_desc" {{ ($sort ?? '') === 'title_desc' ? 'selected' : '' }}>Tajuk Z - A</option>
-                        <option value="code_asc" {{ ($sort ?? '') === 'code_asc' ? 'selected' : '' }}>ID Inventori</option>
-                    </select>
-                </form>
-            </div>
+            <!-- Butang Tapis (Sebaris di Kanan Bar Carian) -->
+            <button @click="filterDrawerOpen = true"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2.5 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200/90 text-slate-700 text-xs font-semibold rounded-xl shadow-2xs transition-colors cursor-pointer touch-manipulation shrink-0">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                <span>Tapis</span>
+                @if(request('difficulty'))
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B4A]"></span>
+                @endif
+            </button>
         </div>
 
-        <!-- CATEGORY PILL BADGES (Scrollable horizontal di telefon tanpa potong teks) -->
-        <div class="flex items-center flex-nowrap gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x text-xs">
-            <a href="{{ route('tutorials.index', array_merge(request()->except(['category', 'page']), ['category' => 'semua'])) }}"
-               class="inline-flex items-center px-3.5 sm:px-4 py-2 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all shadow-2xs touch-manipulation {{ $categorySlug === 'semua' || !$categorySlug ? 'bg-[#6B1D2F] text-white' : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200' }}">
-                Semua Kategori
-            </a>
-            @foreach($categories as $cat)
-                <a href="{{ route('tutorials.index', array_merge(request()->except(['category', 'page']), ['category' => $cat->slug])) }}"
-                   class="inline-flex items-center px-3.5 sm:px-4 py-2 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all shadow-2xs touch-manipulation {{ $categorySlug === $cat->slug ? 'bg-[#6B1D2F] text-white' : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200' }}">
-                    {{ $cat->name }}
+        <!-- BARIS 2: KATEGORI (KIRI) & DROPDOWN SUSUNAN (HUJUNG KANAN SEBARIS) -->
+        <div class="flex items-center justify-between gap-2.5 shrink-0">
+            <div class="flex-1 min-w-0 flex items-center flex-nowrap gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x text-xs">
+                <a href="{{ route('tutorials.index', array_merge(request()->except(['category', 'page']), ['category' => 'semua'])) }}"
+                   class="inline-flex items-center px-3.5 py-2 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all shadow-2xs touch-manipulation {{ $categorySlug === 'semua' || !$categorySlug ? 'bg-[#6B1D2F] text-white' : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200' }}">
+                    Semua Kategori
                 </a>
-            @endforeach
+                @foreach($categories as $cat)
+                    <a href="{{ route('tutorials.index', array_merge(request()->except(['category', 'page']), ['category' => $cat->slug])) }}"
+                       class="inline-flex items-center px-3.5 py-2 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all shadow-2xs touch-manipulation {{ $categorySlug === $cat->slug ? 'bg-[#6B1D2F] text-white' : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200' }}">
+                        {{ $cat->name }}
+                    </a>
+                @endforeach
+            </div>
+
+            <!-- Sort Dropdown -->
+            <form action="{{ route('tutorials.index') }}" method="GET" class="shrink-0">
+                @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
+                @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
+                @if(request('difficulty')) <input type="hidden" name="difficulty" value="{{ request('difficulty') }}"> @endif
+
+                <select name="sort"
+                        aria-label="Susunan tutorial"
+                        onchange="this.form.submit()"
+                        class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] cursor-pointer shadow-2xs touch-manipulation">
+                    <option value="terbaharu" {{ ($sort ?? 'terbaharu') === 'terbaharu' ? 'selected' : '' }}>Terbaharu</option>
+                    <option value="title_asc" {{ ($sort ?? '') === 'title_asc' ? 'selected' : '' }}>Tajuk A - Z</option>
+                    <option value="title_desc" {{ ($sort ?? '') === 'title_desc' ? 'selected' : '' }}>Tajuk Z - A</option>
+                    <option value="code_asc" {{ ($sort ?? '') === 'code_asc' ? 'selected' : '' }}>ID Inventori</option>
+                </select>
+            </form>
         </div>
 
         <!-- TUTORIAL CARDS GRID (1 lajur penuh di telefon, kekalkan md:grid-cols-2 lg:grid-cols-3 di desktop) -->

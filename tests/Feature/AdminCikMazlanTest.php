@@ -26,11 +26,10 @@ class AdminCikMazlanTest extends TestCase
         $this->assertDatabaseHas('users', ['username' => 'admin', 'role' => 'admin']);
         $this->assertDatabaseHas('users', ['username' => 'D20231106469', 'role' => 'student']);
 
-        // Login page shows Cik Mazlan demo card
+        // Login page renders cleanly without demo account cards
         $loginPage = $this->get('/login');
         $loginPage->assertStatus(200);
-        $loginPage->assertSee($mazlan->name);
-        $loginPage->assertSee('cikmazlan');
+        $loginPage->assertDontSee('Akaun Demo');
 
         // Cik Mazlan can log in with username & password '1' and land on admin dashboard
         $login = $this->post('/login', [
@@ -190,7 +189,8 @@ class AdminCikMazlanTest extends TestCase
             $res->assertSee('PENTADBIR / ADMIN MODE');
             $res->assertSee('Overview / Dashboard Admin');
             $res->assertSee('Pengesahan Pinjaman');
-            $res->assertSee('Tetapan Pentadbir &amp; Profil', false);
+            $res->assertDontSee('Tetapan Pentadbir &amp; Profil', false);
+            $res->assertSee('Bahasa Antara Muka');
             $res->assertSee($admin->name);
             $res->assertSee($admin->username);
 

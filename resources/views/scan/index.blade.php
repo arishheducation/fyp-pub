@@ -1,17 +1,7 @@
 <x-app-layout>
-    <div class="space-y-6 max-w-7xl mx-auto">
-        
-        <!-- HEADER (matching Screenshot 1) -->
-        <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Imbas QR
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                Semak komponen atau buka tutorial dengan pantas.
-            </p>
-        </div>
+    <div class="space-y-6 max-w-7xl w-full mx-auto">
 
-        <!-- MAIN GRID: CAMERA SCANNER & CARA LAIN (matching Screenshot 1) -->
+        <!-- MAIN GRID: CAMERA SCANNER & CARA LAIN -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" 
              x-data="{
                 cameraActive: false,

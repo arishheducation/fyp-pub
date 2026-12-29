@@ -29,7 +29,7 @@ class SettingTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('settings.index'));
         $response->assertStatus(200);
-        $response->assertSee('Tetapan Sistem & Profil');
+        $response->assertDontSee('Tetapan Sistem & Profil');
         $response->assertSee('Pilihan Bahasa Antara Muka');
         $response->assertSee('Maklumat Diri & Foto Profil');
         $response->assertSee('Keselamatan & Tukar Kata Laluan');
