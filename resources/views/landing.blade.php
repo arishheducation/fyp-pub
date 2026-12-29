@@ -272,22 +272,20 @@
                     </div>
 
                     <!-- Butang Seruan Tindak (CTA) -->
-                    <div class="pt-2 flex flex-wrap items-center gap-3.5">
+                    <div class="pt-2 flex flex-wrap sm:flex-nowrap items-center gap-3.5">
                         <a href="{{ route('pub.entry') }}"
-                           class="px-6 py-3.5 rounded-xl bg-[#6B1D2F] hover:bg-[#82243A] text-white text-sm font-bold shadow-lg shadow-black/25 border border-white/15 transition-all inline-flex items-center gap-2.5 group hover:-translate-y-0.5">
-                            <span>Masuk Sistem PUB</span>
-                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           class="px-6 py-3.5 rounded-xl bg-[#6B1D2F] hover:bg-[#82243A] text-white text-sm font-bold shadow-lg shadow-black/25 border border-white/15 transition-all inline-flex items-center justify-center gap-2.5 whitespace-nowrap group hover:-translate-y-0.5">
+                            <span>Masuk Sistem PUB student</span>
+                            <svg class="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
                         </a>
 
-                        <a href="https://fsmt.upsi.edu.my"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="px-6 py-3.5 rounded-xl bg-white/12 hover:bg-white/22 backdrop-blur-md text-white text-sm font-bold border border-white/30 transition-all inline-flex items-center gap-2 hover:-translate-y-0.5">
-                            <span>Portal STEM UPSI</span>
-                            <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        <a href="{{ route('admin.index') }}"
+                           class="px-6 py-3.5 rounded-xl bg-white/12 hover:bg-white/22 backdrop-blur-md text-white text-sm font-bold border border-white/30 transition-all inline-flex items-center justify-center gap-2.5 whitespace-nowrap group hover:-translate-y-0.5">
+                            <span>Masuk Sistem PUB admin</span>
+                            <svg class="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
                         </a>
                     </div>

@@ -27,9 +27,8 @@ class LandingPageTest extends TestCase
         $response->assertDontSee('>STEM UPSI<', false);
         $response->assertSee('border-b-2 border-[#6B1D2F]', false);
         $response->assertDontSee('bg-slate-100/90');
-        $response->assertSee('href="https://fsmt.upsi.edu.my"', false);
-        $response->assertSee('target="_blank"', false);
-        $response->assertSee('rel="noopener noreferrer"', false);
+        $response->assertDontSee('Portal STEM UPSI');
+        $response->assertSee('href="' . route('admin.index') . '"', false);
 
         // 2. Hero section: 5-slide unidirectional 4s auto-carousel, corporate overlay & 4 authentic historical era logos
         foreach (['era-sitc.png', 'era-mpsi.png', 'era-ipsi.png', 'era-upsi.png'] as $eraFile) {
@@ -58,7 +57,8 @@ class LandingPageTest extends TestCase
         $response->assertSee('1957 – 1987');
         $response->assertSee('1987 – 1997');
         $response->assertSee('1997 – 2022');
-        $response->assertSee('Masuk Sistem PUB');
+        $response->assertSee('Masuk Sistem PUB student');
+        $response->assertSee('Masuk Sistem PUB admin');
 
         // 2B. FSM Showcase Section (Enlarged FSM Logo + Side-by-Side Intro, Full-Width Video, Banner Slider & Google Maps Card)
         $response->assertDontSee('Selamat datang,');
