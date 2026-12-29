@@ -293,6 +293,14 @@
             </div>
         </section>
 
+        <!-- 2A. SEKSYEN MENGENAL BARISAN PENTADBIR FSM (PENUH LEBAR, BERSAMBUNG TERUS DI BAWAH HERO) -->
+        <section aria-label="Mengenal Barisan Pentadbir FSM"
+                 class="relative w-full m-0 p-0 overflow-hidden bg-[#071835] leading-none">
+            <img src="{{ asset('images/barisan-pentadbir-fsm.jpg') }}"
+                 alt="Mengenal Barisan Pentadbir Fakulti Sains dan Matematik (FSM) UPSI"
+                 class="block w-full h-auto m-0 p-0">
+        </section>
+
         <!-- 2B. SEKSYEN PENGENALAN FSM, VIDEO KORPORAT PENUH LEBAR, GALERI SLIDER & PETA LOKASI KAMPUS -->
         @php
             $landingFsmLogoUrl = null;
