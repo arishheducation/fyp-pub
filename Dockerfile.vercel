@@ -1,0 +1,49 @@
+FROM dunglas/frankenphp:1-php8.4
+
+# Install PHP extensions required by Laravel 13 + PUB (GD, SQLite, Zip, Intl, BCMath, OPcache)
+RUN install-php-extensions \
+    pdo_sqlite \
+    pdo_mysql \
+    gd \
+    intl \
+    bcmath \
+    zip \
+    opcache
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+# Copy application source
+COPY . /app
+
+# Prepare writable directories and install production PHP dependencies
+RUN mkdir -p /app/storage/framework/cache/data \
+             /app/storage/framework/sessions \
+             /app/storage/framework/views \
+             /app/storage/logs \
+             /app/bootstrap/cache \
+    && COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction --no-progress \
+    && chmod -R 777 /app/storage /app/bootstrap/cache
+
+# Configure FrankenPHP / Caddy to listen on HTTP port 80 (Vercel terminates TLS at edge)
+RUN printf '{\n\tauto_https off\n\tfrankenphp\n\torder php_server before file_server\n}\n\n:80 {\n\troot * /app/public\n\tencode zstd br gzip\n\tphp_server\n}\n' > /etc/caddy/Caddyfile
+
+# Production Laravel defaults (APP_KEY is injected via Vercel Project Environment Variables)
+ENV APP_NAME="PUB - Pinjam Untuk Belajar" \
+    APP_ENV=production \
+    APP_DEBUG=false \
+    APP_LOCALE=ms \
+    APP_FALLBACK_LOCALE=ms \
+    APP_STORAGE=/tmp/storage \
+    VIEW_COMPILED_PATH=/tmp/storage/framework/views \
+    CACHE_STORE=array \
+    SESSION_DRIVER=cookie \
+    SESSION_SECURE_COOKIE=true \
+    LOG_CHANNEL=stderr \
+    DB_CONNECTION=sqlite \
+    DB_DATABASE=/tmp/database.sqlite
+
+EXPOSE 80
+
+CMD ["sh", "-c", "mkdir -p /tmp/storage/app/public /tmp/storage/framework/views /tmp/storage/framework/cache/data /tmp/storage/framework/sessions /tmp/storage/logs && if [ ! -f /tmp/database.sqlite ] && [ -f /app/database/database.sqlite ]; then cp /app/database/database.sqlite /tmp/database.sqlite && chmod 666 /tmp/database.sqlite; fi && exec frankenphp run --config /etc/caddy/Caddyfile"]

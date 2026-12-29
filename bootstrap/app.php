@@ -26,7 +26,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
         );
     })->create();
 
-if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']) || getenv('VERCEL')) {
+if (isset($_ENV['APP_STORAGE']) || isset($_SERVER['APP_STORAGE']) || getenv('APP_STORAGE')) {
+    $app->useStoragePath((string) (getenv('APP_STORAGE') ?: ($_ENV['APP_STORAGE'] ?? $_SERVER['APP_STORAGE'])));
+} elseif (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']) || getenv('VERCEL')) {
     $app->useStoragePath('/tmp/storage');
 }
 
