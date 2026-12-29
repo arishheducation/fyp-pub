@@ -68,5 +68,28 @@ class TutorialVideoTest extends TestCase
         // Verify no YouTube iframe
         $response->assertDontSee('<iframe', false);
     }
+
+    public function test_sudut_ilmu_index_supports_mobile_layout_categories_safe_overlays_and_9_per_page(): void
+    {
+        $student = User::where('role', 'student')->first();
+        $response = $this->actingAs($student)->get('/sudut-ilmu');
+        $response->assertStatus(200);
+
+        $tutorials = $response->viewData('tutorials');
+        $this->assertCount(9, $tutorials);
+
+        // Verify mobile 1-column full cards + desktop md:grid-cols-2 lg:grid-cols-3 preserved
+        $response->assertSee('grid-cols-1 md:grid-cols-2 lg:grid-cols-3', false);
+        $response->assertSee('flex-nowrap', false);
+        $response->assertSee('whitespace-nowrap', false);
+        $response->assertSee('hidden pointer-events-none', false);
+        $response->assertSee('Navigasi Halaman Sudut Ilmu', false);
+        $response->assertSee('bg-[#1B2A4A]', false);
+
+        // Verify sort & page 2 work cleanly
+        $page2 = $this->actingAs($student)->get('/sudut-ilmu?page=2&sort=title_asc');
+        $page2->assertStatus(200);
+        $this->assertCount(9, $page2->viewData('tutorials'));
+    }
 }
 

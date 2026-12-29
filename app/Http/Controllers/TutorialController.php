@@ -13,7 +13,9 @@ class TutorialController extends Controller
     public function index(Request $request): View
     {
         $search = $request->query('q');
-        $categorySlug = $request->query('category');
+        $categorySlug = $request->query('category', 'semua');
+        $difficulty = $request->query('difficulty');
+        $sort = $request->query('sort', 'terbaharu');
 
         $query = Tutorial::with(['equipment.category']);
 
@@ -21,7 +23,12 @@ class TutorialController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('subtitle', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhereHas('equipment', function ($eq) use ($search) {
+                      $eq->where('name_en', 'like', "%{$search}%")
+                         ->orWhere('name_ms', 'like', "%{$search}%")
+                         ->orWhere('code', 'like', "%{$search}%");
+                  });
             });
         }
 
@@ -31,10 +38,37 @@ class TutorialController extends Controller
             });
         }
 
-        $tutorials = $query->latest()->paginate(9)->withQueryString();
+        if ($difficulty) {
+            $query->where('difficulty_level', $difficulty);
+        }
+
+        switch ($sort) {
+            case 'title_asc':
+                $query->orderBy('title', 'asc');
+                break;
+            case 'title_desc':
+                $query->orderBy('title', 'desc');
+                break;
+            case 'code_asc':
+                $query->orderBy('equipment_id', 'asc');
+                break;
+            case 'terbaharu':
+            default:
+                $query->latest();
+                break;
+        }
+
+        $tutorials = $query->paginate(9)->withQueryString();
         $categories = Category::withCount('equipments')->get();
 
-        return view('tutorials.index', compact('tutorials', 'categories', 'categorySlug', 'search'));
+        return view('tutorials.index', compact(
+            'tutorials',
+            'categories',
+            'categorySlug',
+            'search',
+            'difficulty',
+            'sort'
+        ));
     }
 
     public function show(string $id): View

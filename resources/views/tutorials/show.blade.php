@@ -451,10 +451,18 @@
 
         {{-- Loan Application Modal --}}
         @if($equipment && $equipment->canBeBorrowed())
-            <div x-show="loanModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" @click="loanModalOpen = false"></div>
-                
-                <div class="relative bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 z-10 animate-in fade-in zoom-in-95 duration-150">
+            <div x-show="loanModalOpen"
+                 x-cloak
+                 style="display: none;"
+                 :class="loanModalOpen ? 'pointer-events-auto' : 'hidden pointer-events-none'"
+                 :aria-hidden="(!loanModalOpen).toString()"
+                 @keydown.escape.window="loanModalOpen = false"
+                 class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+                <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+                     :class="loanModalOpen ? 'pointer-events-auto' : 'pointer-events-none'"
+                     @click="loanModalOpen = false"></div>
+
+                <div class="relative bg-white rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-100 z-10 animate-in fade-in zoom-in-95 duration-150">
                     <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
                         <div>
                             <h3 class="font-bold text-slate-900 text-base">Permohonan Pinjaman Radas</h3>
@@ -643,13 +651,17 @@
         @endif
 
         <!-- MODAL TONTON VIDEO TUTORIAL (REKA BENTUK FLOATING CARD MINIMALIS) -->
-        <div x-show="videoModalOpen" 
-             x-cloak 
+        <div x-show="videoModalOpen"
+             x-cloak
+             style="display: none;"
+             :class="videoModalOpen ? 'pointer-events-auto' : 'hidden pointer-events-none'"
+             :aria-hidden="(!videoModalOpen).toString()"
              class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
              @keydown.escape.window="closeVideoModal()">
-            
+
             <!-- Backdrop Blur Separa Telus Gelap Mendalam -->
             <div class="fixed inset-0 bg-black/60 backdrop-blur-md transition-opacity"
+                 :class="videoModalOpen ? 'pointer-events-auto' : 'pointer-events-none'"
                  x-show="videoModalOpen"
                  x-transition:enter="ease-out duration-200"
                  x-transition:enter-start="opacity-0"
