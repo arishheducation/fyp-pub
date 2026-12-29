@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+@config '../../tailwind.config.js';
+
+@source '../../resources/views/**/*.blade.php';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Georgia', serif;
+    --font-serif: 'Georgia', serif;
+    --color-pub-navy: #1B2A4A;
+    --color-pub-navy-dark: #121C32;
+    --color-pub-navy-surface: #24365D;
+    --color-pub-burgundy: #6B1D2F;
+    --color-pub-burgundy-dark: #4A0E17;
+    --color-pub-burgundy-light: #8B263E;
+    --color-pub-burgundy-tint: #FDF2F4;
+    --color-pub-slate: #1B2A4A;
+    --color-pub-dark-slate: #24365D;
+    --color-pub-deep: #121C32;
+    --color-pub-coral: #FF6B4A;
+    --color-pub-coral-dark: #FF5733;
+    --color-pub-coral-light: #FFF0EB;
+    --color-pub-bg: #F8FAFC;
+    --color-pub-card: #FFFFFF;
+}
+
+:root {
+    --pub-navy: #1B2A4A;
+    --pub-navy-surface: #24365D;
+    --pub-burgundy: #6B1D2F;
+    --pub-burgundy-dark: #4A0E17;
+    --pub-slate: #1B2A4A;
+    --pub-dark-slate: #24365D;
+    --pub-deep: #121C32;
+    --pub-coral: #FF6B4A;
+    --pub-coral-dark: #FF5733;
+    --pub-coral-light: #FFF0EB;
+    --pub-bg: #F8FAFC;
+}
+
+@font-face {
+    font-family: 'SelamatScript';
+    src: url('/fonts/dancing-script-700.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+.font-greeting-script {
+    font-family: 'SelamatScript', 'Dancing Script', 'Brush Script MT', cursive;
+}
+
+body {
+    background-color: var(--pub-bg);
+    color: #1E293B;
+    font-family: 'Georgia', serif;
+}
+
+/* Custom scanner animation */
+@keyframes scanline {
+    0% {
+        top: 15%;
+        opacity: 0.2;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        top: 85%;
+        opacity: 0.2;
+    }
+}
+
+.animate-scanline {
+    animation: scanline 2.5s ease-in-out infinite;
+}
+
+/* Smooth micro-transitions */
+.transition-smooth {
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}

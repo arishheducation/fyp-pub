@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ms" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $title ?? 'Konsol Pentadbir' }} | PUB Makmal Fizik UPSI</title>
+    
+    <!-- Vite CSS & JS -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        [x-cloak] { display: none !important; }
+        .sidebar-bg { background-color: #1B2A4A; }
+        .sidebar-card-bg { background-color: #24365D; }
+    </style>
+</head>
+<body class="h-full bg-[#F8FAFC] text-slate-900 antialiased flex flex-col font-serif text-base" x-data="{ mobileMenuOpen: false }">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- SIDEBAR PENTADBIR (DESKTOP) (matching Screenshot 1 & 2) -->
+        <aside class="hidden lg:flex lg:flex-col w-72 sidebar-bg text-white shrink-0 justify-between select-none shadow-xl z-20">
+            <!-- Top Section -->
+            <div class="p-6">
+                <!-- Brand Logo PUB -->
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3.5 group">
+                    <img src="{{ asset('images/logo_upsi.png') }}" 
+                         alt="Logo Rasmi UPSI" 
+                         class="w-10 h-10 object-contain rounded-lg shrink-0 drop-shadow-sm group-hover:scale-105 transition-transform">
+                    <div>
+                        <div class="font-extrabold text-xl tracking-tight leading-none text-white">PUB</div>
+                        <div class="text-[11px] tracking-wider font-semibold text-slate-200 uppercase mt-1">Pinjam Untuk Belajar</div>
+                    </div>
+                </a>
+
+                <!-- PENTADBIR / ADMIN MODE BADGE (matches screenshot 1 & 2) -->
+                <div class="mt-6 bg-[#24365D] rounded-2xl p-3.5 border border-white/10 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-slate-200 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-300 uppercase tracking-widest leading-none">PENTADBIR / ADMIN MODE</div>
+                        <div class="text-sm font-bold text-white mt-1 leading-tight">{{ Auth::user()->name }}</div>
+                    </div>
+                </div>
+
+                <!-- Navigation Section -->
+                <div class="mt-8">
+                    <div class="text-xs font-bold text-slate-300 uppercase tracking-wider px-3 mb-3.5">
+                        Pengurusan Makmal
+                    </div>
+                    <nav class="space-y-2">
+                        <!-- 1. Overview / Dashboard Admin -->
+                        <a href="{{ route('admin.dashboard') }}" 
+                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
+                            <svg class="w-5 h-5 {{ request()->routeIs('admin.dashboard') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                            <span class="truncate">Overview / Dashboard Admin</span>
+                            @if(request()->routeIs('admin.dashboard'))
+                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @endif
+                        </a>
+
+                        <!-- 2. Pengesahan Pinjaman -->
+                        <a href="{{ route('admin.loans.index') }}" 
+                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.loans.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
+                            <svg class="w-5 h-5 {{ request()->routeIs('admin.loans.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Pengesahan Pinjaman</span>
+                            @if(request()->routeIs('admin.loans.*'))
+                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @endif
+                        </a>
+
+                        <!-- 3. Senarai Inventori -->
+                        <a href="{{ route('admin.inventory.index') }}" 
+                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
+                            <svg class="w-5 h-5 {{ request()->routeIs('admin.inventory.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            </svg>
+                            <span>Senarai Inventori</span>
+                            @if(request()->routeIs('admin.inventory.*'))
+                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @endif
+                        </a>
+
+                        <!-- 4. Sejarah & Rekod Pelajar -->
+                        <a href="{{ route('admin.students.index') }}" 
+                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.students.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
+                            <svg class="w-5 h-5 {{ request()->routeIs('admin.students.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Sejarah & Rekod Pelajar</span>
+                            @if(request()->routeIs('admin.students.*'))
+                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @endif
+                        </a>
+
+                        <!-- 5. Pusat Kod QR -->
+                        <a href="{{ route('admin.qrcode.index') }}" 
+                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.qrcode.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
+                            <svg class="w-5 h-5 {{ request()->routeIs('admin.qrcode.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                            </svg>
+                            <span>Pusat Kod QR</span>
+                            @if(request()->routeIs('admin.qrcode.*'))
+                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @endif
+                        </a>
+
+                        <!-- 5B. Selenggaraan Alat (JF/MB-10) -->
+                        <a href="{{ route('admin.maintenance.index') }}" 
+                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.maintenance.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
+                            <svg class="w-5 h-5 {{ request()->routeIs('admin.maintenance.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
+                            <span>Selenggaraan Alat</span>
+                            @if(request()->routeIs('admin.maintenance.*'))
+                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @endif
+                        </a>
+
+                        <!-- 6. Tetapan -->
+                        <a href="{{ route('admin.settings.index') }}" 
+                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
+                            <svg class="w-5 h-5 {{ request()->routeIs('admin.settings.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>Tetapan</span>
+                            @if(request()->routeIs('admin.settings.*'))
+                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @endif
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Bottom Section: Security Badge & Logout (matches screenshot) -->
+            <div class="p-6 space-y-4">
+                <!-- Green Security Badge (matches screenshot 1 & 2) -->
+                <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-3 flex items-start gap-2.5 text-emerald-300">
+                    <svg class="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <div class="text-[11px] leading-tight font-medium">
+                        <strong class="font-bold text-white block">Sesi pentadbir selamat</strong>
+                        Aktiviti direkodkan untuk audit
+                    </div>
+                </div>
+
+                <!-- Log Keluar -->
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 rounded-xl w-full transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        <span>Log Keluar</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- MAIN LAYOUT AREA -->
+        <div class="flex-1 flex flex-col h-screen overflow-hidden">
+            <!-- TOP HEADER (matching Screenshot 1 & 2) -->
+            <header class="h-16 sm:h-18 bg-white border-b border-slate-200/80 px-6 sm:px-10 flex items-center justify-between shrink-0 z-10 shadow-xs">
+                <!-- Left: Mobile Toggle & Header Label -->
+                <div class="flex items-center gap-4">
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden p-2 text-slate-700 hover:text-slate-900 rounded-lg">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <div>
+                        <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#FF6B4A]">
+                            ADMIN CONSOLE
+                        </div>
+                        <div class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+                            Makmal Fizik UPSI
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Notification Bell & Profile -->
+                <div class="flex items-center gap-5">
+                    <!-- Notification Bell -->
+                    <a href="{{ route('admin.loans.index') }}" class="w-11 h-11 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 relative transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-[#FF6B4A] rounded-full ring-2 ring-white"></span>
+                    </a>
+
+                    <!-- Profile Monogram Badge (matches DH Dr. Haslinda) -->
+                    <div class="flex items-center gap-3 pl-3 border-l border-slate-200">
+                        @if(auth()->user()->profile_photo)
+                            <img src="{{ asset(auth()->user()->profile_photo) }}" 
+                                 alt="{{ auth()->user()->name }}" 
+                                 class="w-11 h-11 rounded-xl object-cover object-top border border-slate-200 shadow-sm">
+                        @else
+                            <div class="w-11 h-11 rounded-xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                                {{ auth()->user()->initials ?? 'DH' }}
+                            </div>
+                        @endif
+                        <div class="hidden sm:block">
+                            <div class="text-sm font-bold text-slate-900 leading-tight">{{ auth()->user()->name }}</div>
+                            <div class="text-xs text-slate-500 mt-0.5 font-medium">{{ auth()->user()->department ?? 'Pentadbir Makmal · Pensyarah' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- FLASH ALERTS -->
+            @if(session('success') || session('info') || session('warning'))
+            <div class="px-4 sm:px-8 pt-2.5">
+                @if(session('success'))
+                    <div class="p-3 mb-2 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-2xl text-sm font-semibold flex items-center justify-between shadow-2xs">
+                        <div class="flex items-center gap-2.5">
+                            <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>{{ session('success') }}</span>
+                        </div>
+                        <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 font-bold">&times;</button>
+                    </div>
+                @endif
+
+                @if(session('info'))
+                    <div class="p-3 mb-2 bg-sky-50 border border-sky-300 text-sky-900 rounded-2xl text-sm font-semibold flex items-center justify-between shadow-2xs">
+                        <div class="flex items-center gap-2.5">
+                            <svg class="w-5 h-5 text-sky-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>{{ session('info') }}</span>
+                        </div>
+                        <button onclick="this.parentElement.remove()" class="text-sky-500 hover:text-sky-800 font-bold">&times;</button>
+                    </div>
+                @endif
+
+                @if(session('warning'))
+                    <div class="p-3 mb-2 bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl text-sm font-semibold flex items-center justify-between shadow-2xs">
+                        <div class="flex items-center gap-2.5">
+                            <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <span>{{ session('warning') }}</span>
+                        </div>
+                        <button onclick="this.parentElement.remove()" class="text-amber-500 hover:text-amber-800 font-bold">&times;</button>
+                    </div>
+                @endif
+            </div>
+            @endif
+
+            <!-- SCROLLABLE CONTENT (SENIOR-FRIENDLY ACCESSIBLE TYPOGRAPHY) -->
+            <main class="flex-1 {{ request()->routeIs('admin.dashboard') ? 'overflow-y-auto px-4 sm:px-8 py-4 sm:py-5 flex flex-col' : (request()->routeIs('admin.inventory.*') ? 'overflow-y-auto px-4 sm:px-8 py-1.5 sm:py-2 flex flex-col' : 'overflow-y-auto px-6 sm:px-10 py-7') }}">
+                {{ $slot }}
+            </main>
+        </div>
+    </div>
+
+    <!-- MOBILE DRAWER FOR ADMIN -->
+    <div x-show="mobileMenuOpen" x-cloak class="relative z-50 lg:hidden">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" @click="mobileMenuOpen = false"></div>
+        <div class="fixed inset-y-0 left-0 w-80 sidebar-bg p-6 flex flex-col justify-between text-white shadow-2xl">
+            <div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <img src="{{ asset('images/logo_upsi.png') }}" 
+                             alt="Logo Rasmi UPSI" 
+                             class="w-9 h-9 object-contain rounded-lg shrink-0 drop-shadow-sm">
+                        <div>
+                            <div class="font-extrabold text-white text-base">PUB ADMIN</div>
+                            <div class="text-[10px] text-slate-300">PENTADBIR MAKMAL FIZIK</div>
+                        </div>
+                    </div>
+                    <button @click="mobileMenuOpen = false" class="text-slate-300 hover:text-white">&times;</button>
+                </div>
+
+                <nav class="mt-8 space-y-2.5">
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Overview / Dashboard Admin</a>
+                    <a href="{{ route('admin.loans.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.loans.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Pengesahan Pinjaman</a>
+                    <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.inventory.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Senarai Inventori</a>
+                    <a href="{{ route('admin.students.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.students.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Sejarah & Rekod Pelajar</a>
+                    <a href="{{ route('admin.qrcode.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.qrcode.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Pusat Kod QR</a>
+                    <a href="{{ route('admin.maintenance.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.maintenance.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Selenggaraan Alat</a>
+                    <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.settings.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Tetapan</a>
+                </nav>
+            </div>
+
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-white/10 text-sm font-bold text-white">Log Keluar</button>
+            </form>
+        </div>
+    </div>
+
+    @stack('scripts')
+</body>
+</html>

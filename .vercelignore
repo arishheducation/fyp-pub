@@ -1,0 +1,9 @@
+/node_modules
+/tests
+/.env
+/.env.*
+/storage/logs/*
+/public/hot
+/public/videos/equipments/ammeter.mp4
+/public/videos/equipments/voltmeter.mp4
+.DS_Store

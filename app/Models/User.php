@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name',
+        'username',
+        'email',
+        'password',
+        'role',
+        'credit_score',
+        'department',
+        'profile_photo',
+        'phone',
+        'locale',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'credit_score' => 'integer',
+        ];
+    }
+
+    public function loans(): HasMany
+    {
+        return $this->hasMany(Loan::class, 'user_id');
+    }
+
+    public function labAppointments(): HasMany
+    {
+        return $this->hasMany(LabAppointment::class, 'user_id');
+    }
+
+    public function approvedLoans(): HasMany
+    {
+        return $this->hasMany(Loan::class, 'approved_by');
+    }
+
+    public function creditPenalties(): HasMany
+    {
+        return $this->hasMany(CreditPenalty::class, 'user_id');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isStudent(): bool
+    {
+        return $this->role === 'student';
+    }
+
+    // Matric no alias for username
+    public function getMatricNoAttribute(): string
+    {
+        return $this->username;
+    }
+
+    public function getInitialsAttribute(): string
+    {
+        $parts = explode(' ', trim($this->name));
+        $initials = '';
+        foreach ($parts as $part) {
+            if (!empty($part) && !in_array(strtolower($part), ['dr.', 'dr', 'bin', 'binti', 'en.', 'pn.'])) {
+                $initials .= strtoupper($part[0]);
+                if (strlen($initials) >= 2) break;
+            }
+        }
+        return $initials ?: strtoupper(substr($this->name, 0, 2));
+    }
+
+    public function getCreditStatusAttribute(): array
+    {
+        $score = $this->credit_score ?? 100;
+        if ($score >= 90) {
+            return [
+                'label' => 'Cemerlang / Berdisiplin',
+                'color' => 'emerald',
+                'hex' => '#10B981',
+                'bg' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            ];
+        } elseif ($score >= 70) {
+            return [
+                'label' => 'Amaran',
+                'color' => 'amber',
+                'hex' => '#F59E0B',
+                'bg' => 'bg-amber-50 text-amber-700 border-amber-200',
+            ];
+        } else {
+            return [
+                'label' => 'Berisiko Tinggi',
+                'color' => 'rose',
+                'hex' => '#EF4444',
+                'bg' => 'bg-rose-50 text-rose-700 border-rose-200',
+            ];
+        }
+    }
+}
