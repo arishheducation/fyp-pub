@@ -281,7 +281,7 @@
                             </svg>
                         </a>
 
-                        <a href="{{ route('admin.index') }}"
+                        <a href="{{ route('admin.login') }}"
                            class="px-6 py-3.5 rounded-xl bg-white/12 hover:bg-white/22 backdrop-blur-md text-white text-sm font-bold border border-white/30 transition-all inline-flex items-center justify-center gap-2.5 whitespace-nowrap group hover:-translate-y-0.5">
                             <span>Masuk Sistem PUB admin</span>
                             <svg class="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">

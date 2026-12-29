@@ -28,7 +28,8 @@ class LandingPageTest extends TestCase
         $response->assertSee('border-b-2 border-[#6B1D2F]', false);
         $response->assertDontSee('bg-slate-100/90');
         $response->assertDontSee('Portal STEM UPSI');
-        $response->assertSee('href="' . route('admin.index') . '"', false);
+        $response->assertSee('href="' . route('pub.entry') . '"', false);
+        $response->assertSee('href="' . route('admin.login') . '"', false);
 
         // 2. Hero section: 5-slide unidirectional 4s auto-carousel, corporate overlay & 4 authentic historical era logos
         foreach (['era-sitc.png', 'era-mpsi.png', 'era-ipsi.png', 'era-upsi.png'] as $eraFile) {

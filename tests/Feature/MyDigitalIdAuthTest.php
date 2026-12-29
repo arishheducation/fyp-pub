@@ -272,4 +272,87 @@ class MyDigitalIdAuthTest extends TestCase
             'email' => 'd20269990004@siswa.upsi.edu.my',
         ]);
     }
+
+    public function test_admin_login_page_clones_student_login_with_email_field_and_admin_register_link(): void
+    {
+        $response = $this->get('/admin/login');
+        $response->assertStatus(200);
+
+        // Full clone of student login layout & elements
+        $response->assertSee('lg:min-h-[790px]', false);
+        $response->assertSee('hidden lg:flex lg:col-span-6', false);
+        $response->assertSee('BELAJAR');
+        $response->assertSee('PINJAM');
+        $response->assertSee('TEROKA');
+        $response->assertSee('Welcome to MyPUB upsi');
+        $response->assertSee('Sistem Pengurusan Makmal Fizik');
+        $response->assertSee('Kata Laluan');
+        $response->assertSee('Lupa kata laluan?');
+        $response->assertSee('<span>Log Masuk</span>', false);
+        $response->assertSee('images/mydigital-id.png', false);
+        $response->assertSee('Hubungi penyelaras makmal');
+
+        // Only Email label + placeholder changed, Daftar akaun -> /admin/register
+        $response->assertSee('Email');
+        $response->assertSee('placeholder="XXXXXX@fsmt.upsi.edu.my"', false);
+        $response->assertDontSee('Nombor Matrik');
+        $response->assertDontSee('placeholder="D20231106XXX"', false);
+        $response->assertSee('action="' . route('admin.login.post') . '"', false);
+        $response->assertSee('href="' . route('admin.register') . '"', false);
+    }
+
+    public function test_admin_register_and_login_flow_persists_admin_role_with_nullable_student_columns(): void
+    {
+        $getRes = $this->get('/admin/register');
+        $getRes->assertStatus(200);
+        $getRes->assertSee('Daftar Akaun Pentadbir');
+        $getRes->assertSeeInOrder(['Nama', 'Email', 'Jawatan', 'Kata Laluan']);
+        $getRes->assertSee('placeholder="XXXXXX@fsmt.upsi.edu.my"', false);
+        $getRes->assertSee('placeholder="Ketua Jabatan Matematik"', false);
+        $getRes->assertDontSee('<select', false);
+        $getRes->assertSee('href="' . route('admin.login') . '"', false);
+
+        // Register a new admin account
+        $registerRes = $this->post('/admin/register', [
+            'name' => 'Dr. Hafiz Bin Rahman',
+            'email' => 'hafiz.rahman@fsmt.upsi.edu.my',
+            'position' => 'Ketua Jabatan Matematik',
+            'password' => 'Admin@2026',
+        ]);
+        $registerRes->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'name' => 'Dr. Hafiz Bin Rahman',
+            'email' => 'hafiz.rahman@fsmt.upsi.edu.my',
+            'username' => 'hafiz.rahman@fsmt.upsi.edu.my',
+            'role' => 'admin',
+            'position' => 'Ketua Jabatan Matematik',
+            'matric_no' => null,
+            'status' => null,
+            'faculty' => null,
+        ]);
+
+        // Logout & verify admin login via /admin/login works
+        $this->post('/logout');
+        $loginRes = $this->post('/admin/login', [
+            'email' => 'hafiz.rahman@fsmt.upsi.edu.my',
+            'password' => 'Admin@2026',
+        ]);
+        $loginRes->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticated();
+
+        // Logout & verify student cannot log in through /admin/login
+        $this->post('/logout');
+        $student = User::where('role', 'student')->whereNotNull('email')->first();
+        $this->assertNotNull($student);
+        $student->update(['password' => bcrypt('Student@123')]);
+
+        $studentBlocked = $this->from('/admin/login')->post('/admin/login', [
+            'email' => $student->email,
+            'password' => 'Student@123',
+        ]);
+        $studentBlocked->assertRedirect('/admin/login');
+        $studentBlocked->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
 }

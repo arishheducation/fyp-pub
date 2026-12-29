@@ -104,6 +104,106 @@ class AuthController extends Controller
             ->with('success', 'Pendaftaran akaun berjaya! Selamat datang ke PUB, ' . $user->name . '.');
     }
 
+    public function showAdminLoginForm(): View|RedirectResponse
+    {
+        if (Auth::check() && Auth::user()->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('auth.admin-login');
+    }
+
+    public function adminLogin(Request $request): RedirectResponse
+    {
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email'))),
+        ]);
+
+        $credentials = $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'Sila masukkan e-mel rasmi pentadbir anda.',
+            'email.email' => 'Format alamat e-mel tidak sah.',
+            'password.required' => 'Sila masukkan kata laluan.',
+        ]);
+
+        $user = User::whereRaw('LOWER(email) = ?', [$credentials['email']])->first();
+
+        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+            return back()->withErrors([
+                'email' => 'E-mel atau kata laluan pentadbir tidak sah.',
+            ])->onlyInput('email');
+        }
+
+        if (!$user->isAdmin()) {
+            return back()->withErrors([
+                'email' => 'Akaun ini tidak mempunyai akses pentadbir (admin). Sila gunakan log masuk pelajar.',
+            ])->onlyInput('email');
+        }
+
+        Auth::login($user, $request->boolean('remember'));
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('admin.dashboard'))
+            ->with('success', 'Selamat datang ke Konsol Pentadbir Makmal Fizik, ' . $user->name . '!');
+    }
+
+    public function showAdminRegisterForm(): View|RedirectResponse
+    {
+        if (Auth::check() && Auth::user()->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('auth.admin-register');
+    }
+
+    public function adminRegister(Request $request): RedirectResponse
+    {
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+            'email' => strtolower(trim((string) $request->input('email'))),
+            'position' => trim((string) $request->input('position')),
+        ]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:120'],
+            'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email', 'unique:users,username'],
+            'position' => ['required', 'string', 'max:150'],
+            'password' => ['required', 'string', 'min:6'],
+        ], [
+            'name.required' => 'Sila masukkan nama penuh anda.',
+            'name.min' => 'Nama penuh mestilah sekurang-kurangnya 3 aksara.',
+            'email.required' => 'Sila masukkan e-mel rasmi anda.',
+            'email.email' => 'Format alamat e-mel tidak sah.',
+            'email.unique' => 'Alamat e-mel ini telah berdaftar dalam sistem PUB.',
+            'position.required' => 'Sila masukkan jawatan anda (contoh: Ketua Jabatan Matematik).',
+            'password.required' => 'Sila masukkan kata laluan.',
+            'password.min' => 'Kata laluan mestilah sekurang-kurangnya 6 aksara.',
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'username' => $validated['email'],
+            'matric_no' => null,
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'admin',
+            'position' => $validated['position'],
+            'status' => null,
+            'credit_score' => 100,
+            'department' => $validated['position'],
+            'faculty' => null,
+            'locale' => 'ms',
+        ]);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', 'Pendaftaran akaun pentadbir berjaya! Selamat datang, ' . $user->name . '.');
+    }
+
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([

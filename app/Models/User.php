@@ -20,6 +20,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'position',
         'status',
         'credit_score',
         'department',
