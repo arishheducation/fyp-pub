@@ -176,4 +176,52 @@ class MyDigitalIdAuthTest extends TestCase
         $loginRes->assertRedirect(route('dashboard'));
         $this->assertAuthenticated();
     }
+
+    public function test_register_persists_user_with_database_and_cookie_session_drivers(): void
+    {
+        // Verify MySQL connection config supports DATABASE_URL fallback & SSL timeout options
+        $mysqlConfig = config('database.connections.mysql');
+        $this->assertSame('mysql', $mysqlConfig['driver']);
+        $this->assertArrayHasKey(\PDO::ATTR_TIMEOUT, $mysqlConfig['options']);
+
+        // 1. Test registration with database session + database cache drivers
+        config([
+            'session.driver' => 'database',
+            'cache.default' => 'database',
+        ]);
+
+        $resDb = $this->post('/register', [
+            'name' => 'Nurul Aina',
+            'username' => 'D20269990003',
+            'email' => 'd20269990003@siswa.upsi.edu.my',
+            'password' => 'rahsia123',
+            'password_confirmation' => 'rahsia123',
+        ]);
+        $resDb->assertRedirect(route('dashboard'));
+        $this->assertDatabaseHas('users', [
+            'username' => 'D20269990003',
+            'email' => 'd20269990003@siswa.upsi.edu.my',
+        ]);
+
+        $this->post('/logout');
+
+        // 2. Test registration with cookie session + array cache drivers (Vercel default)
+        config([
+            'session.driver' => 'cookie',
+            'cache.default' => 'array',
+        ]);
+
+        $resCookie = $this->post('/register', [
+            'name' => 'Muhammad Haikal',
+            'username' => 'D20269990004',
+            'email' => 'd20269990004@siswa.upsi.edu.my',
+            'password' => 'rahsia123',
+            'password_confirmation' => 'rahsia123',
+        ]);
+        $resCookie->assertRedirect(route('dashboard'));
+        $this->assertDatabaseHas('users', [
+            'username' => 'D20269990004',
+            'email' => 'd20269990004@siswa.upsi.edu.my',
+        ]);
+    }
 }

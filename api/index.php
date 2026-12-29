@@ -9,6 +9,7 @@ foreach ([
     '/tmp/storage/framework/cache/data',
     '/tmp/storage/framework/sessions',
     '/tmp/storage/logs',
+    '/tmp/bootstrap/cache',
     '/tmp/views',
     '/tmp/cache',
     '/tmp/sessions',
@@ -19,9 +20,36 @@ foreach ([
     }
 }
 
-// Default to bundled SQLite snapshot copied to /tmp when no external DB_HOST is configured.
-$dbHost = getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? $_SERVER['DB_HOST'] ?? '');
-if ($dbHost === '') {
+$envGet = static function (string $key): string {
+    $val = getenv($key);
+    if ($val !== false && $val !== '') {
+        return (string) $val;
+    }
+
+    return (string) ($_ENV[$key] ?? $_SERVER[$key] ?? '');
+};
+
+$dbConnection = $envGet('DB_CONNECTION');
+$dbHost = $envGet('DB_HOST');
+$dbUrl = $envGet('DB_URL') ?: $envGet('DATABASE_URL');
+
+// Map DATABASE_URL -> DB_URL if only DATABASE_URL is configured (e.g. Railway)
+if ($envGet('DB_URL') === '' && $dbUrl !== '') {
+    putenv("DB_URL={$dbUrl}");
+    $_ENV['DB_URL'] = $dbUrl;
+    $_SERVER['DB_URL'] = $dbUrl;
+}
+
+$hasExternalDb = $dbHost !== '' || $dbUrl !== '' || ($dbConnection !== '' && $dbConnection !== 'sqlite');
+
+if ($hasExternalDb) {
+    if ($dbConnection === '') {
+        putenv('DB_CONNECTION=mysql');
+        $_ENV['DB_CONNECTION'] = 'mysql';
+        $_SERVER['DB_CONNECTION'] = 'mysql';
+    }
+} else {
+    // Only fall back to bundled SQLite snapshot when no external DB is configured
     $bundledSqlite = __DIR__ . '/../database/database.sqlite';
     $tmpSqlite = '/tmp/database.sqlite';
     if (is_file($bundledSqlite) && !is_file($tmpSqlite)) {

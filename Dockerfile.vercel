@@ -34,7 +34,7 @@ RUN mkdir -p /app/storage/framework/cache/data \
 # Configure FrankenPHP / Caddy to listen on HTTP port 80 (Vercel terminates TLS at edge)
 RUN printf '{\n\tauto_https off\n\tfrankenphp\n\torder php_server before file_server\n}\n\n:80 {\n\troot * /app/public\n\tencode zstd br gzip\n\tphp_server\n}\n' > /etc/caddy/Caddyfile
 
-# Production Laravel defaults (APP_KEY MUST be configured via Vercel Project Environment Variables, never hardcoded)
+# Production Laravel defaults (APP_KEY and DB_* MUST be configured via Vercel Project Environment Variables)
 ENV APP_NAME="PUB - Pinjam Untuk Belajar" \
     APP_ENV=production \
     APP_DEBUG=false \
@@ -48,9 +48,7 @@ ENV APP_NAME="PUB - Pinjam Untuk Belajar" \
     CACHE_STORE=array \
     SESSION_DRIVER=cookie \
     SESSION_SECURE_COOKIE=true \
-    LOG_CHANNEL=stderr \
-    DB_CONNECTION=sqlite \
-    DB_DATABASE=/tmp/database.sqlite
+    LOG_CHANNEL=stderr
 
 EXPOSE 80
 

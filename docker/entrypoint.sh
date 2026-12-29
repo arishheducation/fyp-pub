@@ -9,7 +9,18 @@ export VIEW_COMPILED_PATH="${VIEW_COMPILED_PATH:-/tmp/storage/framework/views}"
 export APP_CONFIG_CACHE="${APP_CONFIG_CACHE:-/tmp/bootstrap/cache/config.php}"
 export APP_ROUTES_CACHE="${APP_ROUTES_CACHE:-/tmp/bootstrap/cache/routes.php}"
 export APP_EVENTS_CACHE="${APP_EVENTS_CACHE:-/tmp/bootstrap/cache/events.php}"
-export DB_CONNECTION="${DB_CONNECTION:-sqlite}"
+
+# Map DATABASE_URL -> DB_URL if only DATABASE_URL is provided (e.g. Railway MySQL)
+if [ -z "${DB_URL:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
+    export DB_URL="${DATABASE_URL}"
+fi
+
+# Never fall back to temporary SQLite when external MySQL/DB credentials are configured
+if [ -n "${DB_HOST:-}" ] || [ -n "${DB_URL:-}" ] || [ -n "${DATABASE_URL:-}" ]; then
+    export DB_CONNECTION="${DB_CONNECTION:-mysql}"
+else
+    export DB_CONNECTION="${DB_CONNECTION:-sqlite}"
+fi
 
 # Ensure writable runtime directories exist inside /tmp
 mkdir -p \
@@ -28,21 +39,32 @@ mkdir -p \
     /app/storage/logs \
     /app/bootstrap/cache 2>/dev/null || true
 
-# Clear any stale cached config so runtime Vercel env vars (especially APP_KEY) are always read fresh
+# Clear any stale cached config so runtime Vercel env vars (APP_KEY, DB_*, SESSION_DRIVER, etc.) are always read fresh
 rm -f /app/bootstrap/cache/config.php /tmp/bootstrap/cache/config.php 2>/dev/null || true
 
-# Prepare writable temporary SQLite database when using SQLite
+# Prepare temporary SQLite ONLY when explicitly running in SQLite demo mode (no external DB configured)
 if [ "${DB_CONNECTION}" = "sqlite" ]; then
-    SQLITE_TARGET="${DB_DATABASE:-/tmp/database.sqlite}"
-    mkdir -p "$(dirname "${SQLITE_TARGET}")"
-    if [ ! -f "${SQLITE_TARGET}" ]; then
+    export DB_DATABASE="${DB_DATABASE:-/tmp/database.sqlite}"
+    mkdir -p "$(dirname "${DB_DATABASE}")"
+    if [ ! -f "${DB_DATABASE}" ]; then
         if [ -f /app/database/database.sqlite ]; then
-            cp /app/database/database.sqlite "${SQLITE_TARGET}"
+            cp /app/database/database.sqlite "${DB_DATABASE}"
         else
-            touch "${SQLITE_TARGET}"
+            touch "${DB_DATABASE}"
         fi
     fi
-    chmod 666 "${SQLITE_TARGET}" 2>/dev/null || true
+    chmod 666 "${DB_DATABASE}" 2>/dev/null || true
+else
+    echo "[PUB Startup] Using external database driver: ${DB_CONNECTION} (host: ${DB_HOST:-via-url})." >&2
+
+    # Idempotent auto-migration on external DB (creates missing tables without touching existing rows)
+    if [ "${DB_AUTO_MIGRATE:-true}" = "true" ]; then
+        if php /app/artisan migrate --force --no-interaction >&2; then
+            echo "[PUB Startup] Database migrations verified." >&2
+        else
+            echo "[PUB Startup] WARNING: Auto-migration failed; verify DB_* credentials and network/SSL settings." >&2
+        fi
+    fi
 fi
 
 # Non-secret check to surface missing APP_KEY cleanly in Vercel Runtime Logs
