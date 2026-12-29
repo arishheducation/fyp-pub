@@ -297,6 +297,10 @@ class PUBSystemTest extends TestCase
         $response->assertSee('flex-nowrap', false);
         $response->assertSee('whitespace-nowrap', false);
         $response->assertSee('hidden pointer-events-none', false);
+        $response->assertDontSee('Akaun Demo Cepat');
+        $response->assertDontSee('Pentadbir (admin / 1)');
+        $response->assertDontSee('Terokai dan semak ketersediaan peralatan makmal fizik.');
+        $response->assertDontSee('<h1', false);
 
         // Check page 2 navigation
         $responsePage2 = $this->actingAs($student)->get('/cari-alat?page=2');

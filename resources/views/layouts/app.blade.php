@@ -360,19 +360,6 @@
                                 </div>
                             @endif
 
-                            <!-- Switch User for quick testing -->
-                            <div class="p-2 text-xs">
-                                <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">Akaun Demo Cepat</div>
-                                <a href="{{ route('login.quick', 1) }}" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-slate-700">
-                                    <span>Pentadbir (admin / 1)</span>
-                                    @if(Auth::user()->username === 'admin')<span class="w-2 h-2 rounded-full bg-emerald-500"></span>@endif
-                                </a>
-                                <a href="{{ route('login.quick', 2) }}" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-slate-700">
-                                    <span>Pelajar (Fatin Umairah)</span>
-                                    @if(Auth::id() === 2)<span class="w-2 h-2 rounded-full bg-emerald-500"></span>@endif
-                                </a>
-                            </div>
-
                             <div class="p-2">
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf

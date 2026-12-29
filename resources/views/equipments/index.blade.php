@@ -3,40 +3,15 @@
          x-data="{ filterDrawerOpen: false }"
          @keydown.escape.window="filterDrawerOpen = false">
 
-        <!-- HEADER -->
-        <div class="flex items-center justify-between gap-3 mb-3 shrink-0">
-            <div class="flex items-baseline gap-2.5 min-w-0">
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-none">
-                    Cari Alat
-                </h1>
-                <p class="text-xs text-slate-500 hidden sm:inline font-medium">
-                    Terokai dan semak ketersediaan peralatan makmal fizik.
-                </p>
-            </div>
-
-            <!-- Tapis Button (Filter Drawer) -->
-            <button @click="filterDrawerOpen = true"
-                    type="button"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl shadow-2xs transition-colors cursor-pointer touch-manipulation shrink-0">
-                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                <span>Tapis</span>
-                @if(request('status'))
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B4A]"></span>
-                @endif
-            </button>
-        </div>
-
-        <!-- SEARCH INPUT BOX & SORT -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 mb-3 shrink-0 items-center">
+        <!-- BARIS 1: BAR CARIAN & BUTANG TAPIS (SEBARIS DI KANAN) -->
+        <div class="flex items-stretch gap-2.5 mb-2.5 shrink-0">
             <!-- Search Input Box -->
-            <form action="{{ route('equipments.index') }}" method="GET" class="md:col-span-8 lg:col-span-9 relative">
+            <form action="{{ route('equipments.index') }}" method="GET" class="flex-1 min-w-0 relative">
                 @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
                 @if(request('status')) <input type="hidden" name="status" value="{{ request('status') }}"> @endif
                 @if(request('sort')) <input type="hidden" name="sort" value="{{ request('sort') }}"> @endif
 
-                <div class="relative flex items-center">
+                <div class="relative flex items-center h-full">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -57,41 +32,55 @@
                 </div>
             </form>
 
-            <!-- Sort Dropdown -->
-            <div class="md:col-span-4 lg:col-span-3 flex items-center justify-between md:justify-end gap-2 text-xs">
-                <form action="{{ route('equipments.index') }}" method="GET" id="sortForm" class="w-full md:w-auto">
-                    @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
-                    @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
-                    @if(request('status')) <input type="hidden" name="status" value="{{ request('status') }}"> @endif
-
-                    <select name="sort"
-                            aria-label="Susunan peralatan"
-                            onchange="this.form.submit()"
-                            class="w-full md:w-auto bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs sm:text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] cursor-pointer shadow-2xs touch-manipulation">
-                        <option value="relevan" {{ $sort === 'relevan' ? 'selected' : '' }}>Paling relevan</option>
-                        <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Nama A - Z</option>
-                        <option value="name_desc" {{ $sort === 'name_desc' ? 'selected' : '' }}>Nama Z - A</option>
-                        <option value="code_asc" {{ $sort === 'code_asc' ? 'selected' : '' }}>ID Inventori</option>
-                    </select>
-                </form>
-            </div>
+            <!-- Tapis Button (Filter Drawer — Sebaris Kanan Bar Carian) -->
+            <button @click="filterDrawerOpen = true"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2.5 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200/90 text-slate-700 text-xs font-semibold rounded-xl shadow-2xs transition-colors cursor-pointer touch-manipulation shrink-0">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                <span>Tapis</span>
+                @if(request('status'))
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B4A]"></span>
+                @endif
+            </button>
         </div>
 
-        <!-- PILL BADGES: KATEGORI (Horizontal scroll tanpa teks terpotong di telefon) -->
-        <div class="flex items-center flex-nowrap gap-2 overflow-x-auto pb-2 mb-3 shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x text-xs">
-            <!-- Semua Alat -->
-            <a href="{{ route('equipments.index', array_merge(request()->except(['category', 'page']), ['category' => 'semua'])) }}"
-               class="inline-flex items-center px-3.5 py-2 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all text-xs shadow-2xs touch-manipulation {{ $categorySlug === 'semua' || !$categorySlug ? 'bg-[#6B1D2F] text-white' : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200' }}">
-                Semua Alat
-            </a>
-
-            <!-- Category Pills -->
-            @foreach($categories as $cat)
-                <a href="{{ route('equipments.index', array_merge(request()->except(['category', 'page']), ['category' => $cat->slug])) }}"
-                   class="inline-flex items-center px-3.5 py-2 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all text-xs shadow-2xs touch-manipulation {{ $categorySlug === $cat->slug ? 'bg-[#6B1D2F] text-white' : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200' }}">
-                    {{ $cat->name }}
+        <!-- BARIS 2: KATEGORI (KIRI) & DROPDOWN SUSUNAN (HUJUNG KANAN SEBARIS) -->
+        <div class="flex items-center justify-between gap-2.5 mb-3 shrink-0">
+            <!-- Pill Badges: Kategori (Horizontal scroll tanpa teks terpotong di telefon) -->
+            <div class="flex-1 min-w-0 flex items-center flex-nowrap gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x text-xs">
+                <!-- Semua Alat -->
+                <a href="{{ route('equipments.index', array_merge(request()->except(['category', 'page']), ['category' => 'semua'])) }}"
+                   class="inline-flex items-center px-3.5 py-2 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all text-xs shadow-2xs touch-manipulation {{ $categorySlug === 'semua' || !$categorySlug ? 'bg-[#6B1D2F] text-white' : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200' }}">
+                    Semua Alat
                 </a>
-            @endforeach
+
+                <!-- Category Pills -->
+                @foreach($categories as $cat)
+                    <a href="{{ route('equipments.index', array_merge(request()->except(['category', 'page']), ['category' => $cat->slug])) }}"
+                       class="inline-flex items-center px-3.5 py-2 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all text-xs shadow-2xs touch-manipulation {{ $categorySlug === $cat->slug ? 'bg-[#6B1D2F] text-white' : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200' }}">
+                        {{ $cat->name }}
+                    </a>
+                @endforeach
+            </div>
+
+            <!-- Sort Dropdown (Sebaris di Hujung Kanan Barisan Kategori) -->
+            <form action="{{ route('equipments.index') }}" method="GET" id="sortForm" class="shrink-0">
+                @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
+                @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
+                @if(request('status')) <input type="hidden" name="status" value="{{ request('status') }}"> @endif
+
+                <select name="sort"
+                        aria-label="Susunan peralatan"
+                        onchange="this.form.submit()"
+                        class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] cursor-pointer shadow-2xs touch-manipulation">
+                    <option value="relevan" {{ $sort === 'relevan' ? 'selected' : '' }}>Paling relevan</option>
+                    <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Nama A - Z</option>
+                    <option value="name_desc" {{ $sort === 'name_desc' ? 'selected' : '' }}>Nama Z - A</option>
+                    <option value="code_asc" {{ $sort === 'code_asc' ? 'selected' : '' }}>ID Inventori</option>
+                </select>
+            </form>
         </div>
 
         <!-- GRID KATALOG ALAT (1 lajur kad penuh di telefon, 2 di tablet, 3 di desktop; 9 alat/halaman) -->
