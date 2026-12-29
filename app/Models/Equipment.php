@@ -192,6 +192,18 @@ class Equipment extends Model
 
         $fullPath = public_path(ltrim($this->image, '/'));
         if (!is_file($fullPath)) {
+            if (getenv('VERCEL') ?: ($_ENV['VERCEL'] ?? false)) {
+                return in_array($this->slug, [
+                    'micrometer', 'vernier', 'triple-beam-balance', 'analytical-balance',
+                    'digital-stopwatch', 'analog-stopwatch', 'ticker-timer', 'dynamics-track',
+                    'dynamics-trolley', 'spring-balance', 'slotted-weights', 'weight-hanger',
+                    'pulley', 'pendulum-bob', 'oscilloscope', 'function-generator',
+                    'ammeter', 'voltmeter', 'rheostat', 'crocodile-clips',
+                    'optical-bench', 'ray-box', 'glass-prism', 'lab-thermometer',
+                    'digital-thermometer', 'bunsen-burner', 'plotting-compass', 'geiger-counter',
+                ], true);
+            }
+
             return false;
         }
 
