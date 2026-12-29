@@ -133,37 +133,75 @@ class MyDigitalIdAuthTest extends TestCase
         $response = $this->get('/register');
         $response->assertStatus(200);
         $response->assertSee('Daftar Akaun Pelajar');
+        $response->assertSee('placeholder="Muhammad Bin Abdullah"', false);
         $response->assertSee('placeholder="D20231106XXX"', false);
-        $response->assertSee('@siswa.upsi.edu.my');
+        $response->assertSee('placeholder="D20231106XXX@siswa.upsi.edu.my"', false);
+        $response->assertSee('placeholder="Pelajar ISM/ISMP"', false);
+        $response->assertSee('placeholder="Fakulti Sains Dan Matematik"', false);
+        $response->assertSee('placeholder="Minimum 6 aksara, simbol dan nombor"', false);
+        $response->assertSee('whitespace-nowrap', false);
+        $response->assertDontSee('<select', false);
         $response->assertSee('Sudah mempunyai akaun?');
         $response->assertSee(route('login'));
 
         // Reject personal email domain (e.g. gmail.com)
         $badEmailRes = $this->from('/register')->post('/register', [
             'name' => 'Ahmad Danial',
-            'username' => 'D20269990001',
+            'matric_no' => 'D20269990001',
             'email' => 'ahmad.danial@gmail.com',
-            'password' => 'rahsia123',
-            'password_confirmation' => 'rahsia123',
+            'status' => 'Pelajar ISM/ISMP',
+            'faculty' => 'Fakulti Sains Dan Matematik',
+            'password' => 'Rahsia@123',
+            'password_confirmation' => 'Rahsia@123',
         ]);
         $badEmailRes->assertRedirect('/register');
         $badEmailRes->assertSessionHasErrors('email');
-        $this->assertDatabaseMissing('users', ['username' => 'D20269990001']);
+        $this->assertDatabaseMissing('users', ['matric_no' => 'D20269990001']);
 
-        // Accept valid @siswa.upsi.edu.my registration, hash password, and allow login
-        $goodRes = $this->post('/register', [
+        // Reject password missing symbol or missing number
+        $noSymbolRes = $this->from('/register')->post('/register', [
             'name' => 'Ahmad Danial',
-            'username' => 'd20269990002',
-            'email' => 'D20269990002@siswa.upsi.edu.my',
+            'matric_no' => 'D20269990001',
+            'email' => 'd20269990001@siswa.upsi.edu.my',
+            'status' => 'Pelajar ISM/ISMP',
+            'faculty' => 'Fakulti Sains Dan Matematik',
             'password' => 'rahsia123',
             'password_confirmation' => 'rahsia123',
+        ]);
+        $noSymbolRes->assertRedirect('/register');
+        $noSymbolRes->assertSessionHasErrors('password');
+
+        $noNumberRes = $this->from('/register')->post('/register', [
+            'name' => 'Ahmad Danial',
+            'matric_no' => 'D20269990001',
+            'email' => 'd20269990001@siswa.upsi.edu.my',
+            'status' => 'Pelajar ISM/ISMP',
+            'faculty' => 'Fakulti Sains Dan Matematik',
+            'password' => 'rahsia@@@',
+            'password_confirmation' => 'rahsia@@@',
+        ]);
+        $noNumberRes->assertRedirect('/register');
+        $noNumberRes->assertSessionHasErrors('password');
+
+        // Accept valid @siswa.upsi.edu.my registration with strong password, save matric_no, status, faculty
+        $goodRes = $this->post('/register', [
+            'name' => 'Ahmad Danial',
+            'matric_no' => 'd20269990002',
+            'email' => 'D20269990002@siswa.upsi.edu.my',
+            'status' => 'Pelajar ISM/ISMP',
+            'faculty' => 'Fakulti Sains Dan Matematik',
+            'password' => 'Rahsia@123',
+            'password_confirmation' => 'Rahsia@123',
         ]);
         $goodRes->assertRedirect(route('dashboard'));
         $goodRes->assertSessionHas('success');
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [
             'username' => 'D20269990002',
+            'matric_no' => 'D20269990002',
             'email' => 'd20269990002@siswa.upsi.edu.my',
+            'status' => 'Pelajar ISM/ISMP',
+            'faculty' => 'Fakulti Sains Dan Matematik',
             'role' => 'student',
         ]);
 
@@ -171,7 +209,7 @@ class MyDigitalIdAuthTest extends TestCase
         $this->post('/logout');
         $loginRes = $this->post('/login', [
             'username' => 'D20269990002',
-            'password' => 'rahsia123',
+            'password' => 'Rahsia@123',
         ]);
         $loginRes->assertRedirect(route('dashboard'));
         $this->assertAuthenticated();
@@ -192,14 +230,19 @@ class MyDigitalIdAuthTest extends TestCase
 
         $resDb = $this->post('/register', [
             'name' => 'Nurul Aina',
-            'username' => 'D20269990003',
+            'matric_no' => 'D20269990003',
             'email' => 'd20269990003@siswa.upsi.edu.my',
-            'password' => 'rahsia123',
-            'password_confirmation' => 'rahsia123',
+            'status' => 'Pelajar ISMP',
+            'faculty' => 'Fakulti Sains Dan Matematik',
+            'password' => 'Pub#2026',
+            'password_confirmation' => 'Pub#2026',
         ]);
         $resDb->assertRedirect(route('dashboard'));
         $this->assertDatabaseHas('users', [
             'username' => 'D20269990003',
+            'matric_no' => 'D20269990003',
+            'status' => 'Pelajar ISMP',
+            'faculty' => 'Fakulti Sains Dan Matematik',
             'email' => 'd20269990003@siswa.upsi.edu.my',
         ]);
 
@@ -213,14 +256,19 @@ class MyDigitalIdAuthTest extends TestCase
 
         $resCookie = $this->post('/register', [
             'name' => 'Muhammad Haikal',
-            'username' => 'D20269990004',
+            'matric_no' => 'D20269990004',
             'email' => 'd20269990004@siswa.upsi.edu.my',
-            'password' => 'rahsia123',
-            'password_confirmation' => 'rahsia123',
+            'status' => 'Pelajar ISM',
+            'faculty' => 'Fakulti Sains Dan Matematik',
+            'password' => 'Pub!2026',
+            'password_confirmation' => 'Pub!2026',
         ]);
         $resCookie->assertRedirect(route('dashboard'));
         $this->assertDatabaseHas('users', [
             'username' => 'D20269990004',
+            'matric_no' => 'D20269990004',
+            'status' => 'Pelajar ISM',
+            'faculty' => 'Fakulti Sains Dan Matematik',
             'email' => 'd20269990004@siswa.upsi.edu.my',
         ]);
     }

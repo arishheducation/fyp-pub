@@ -35,15 +35,19 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $rawMatric = $request->input('matric_no', $request->input('username', ''));
+
         $request->merge([
             'name' => trim((string) $request->input('name')),
-            'username' => strtoupper(trim((string) $request->input('username'))),
+            'matric_no' => strtoupper(trim((string) $rawMatric)),
             'email' => strtolower(trim((string) $request->input('email'))),
+            'status' => trim((string) $request->input('status')),
+            'faculty' => trim((string) $request->input('faculty')),
         ]);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:120'],
-            'username' => ['required', 'string', 'max:30', 'unique:users,username'],
+            'matric_no' => ['required', 'string', 'max:50', 'unique:users,matric_no', 'unique:users,username'],
             'email' => [
                 'required',
                 'string',
@@ -52,29 +56,44 @@ class AuthController extends Controller
                 'unique:users,email',
                 'regex:/^[A-Za-z0-9._%+\-]+@siswa\.upsi\.edu\.my$/i',
             ],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'status' => ['required', 'string', 'max:100'],
+            'faculty' => ['required', 'string', 'max:150'],
+            'password' => [
+                'required',
+                'string',
+                'min:6',
+                'regex:/[0-9]/',
+                'regex:/[^A-Za-z0-9]/',
+                'confirmed',
+            ],
         ], [
             'name.required' => 'Sila masukkan nama penuh anda.',
             'name.min' => 'Nama penuh mestilah sekurang-kurangnya 3 aksara.',
-            'username.required' => 'Sila masukkan nombor matrik anda.',
-            'username.unique' => 'Nombor matrik ini telah berdaftar dalam sistem PUB.',
+            'matric_no.required' => 'Sila masukkan nombor matrik anda.',
+            'matric_no.unique' => 'Nombor matrik ini telah berdaftar dalam sistem PUB.',
             'email.required' => 'Sila masukkan e-mel rasmi siswa UPSI anda.',
             'email.email' => 'Format alamat e-mel tidak sah.',
             'email.unique' => 'Alamat e-mel ini telah berdaftar dalam sistem PUB.',
             'email.regex' => 'Hanya e-mel rasmi siswa UPSI (@siswa.upsi.edu.my) dibenarkan. E-mel peribadi ditolak.',
+            'status.required' => 'Sila masukkan status pengajian anda (contoh: Pelajar ISM/ISMP).',
+            'faculty.required' => 'Sila masukkan nama fakulti anda (contoh: Fakulti Sains Dan Matematik).',
             'password.required' => 'Sila masukkan kata laluan.',
-            'password.min' => 'Kata laluan mestilah sekurang-kurangnya 6 aksara.',
+            'password.min' => 'Kata laluan mestilah sekurang-kurangnya 6 aksara, mengandungi nombor dan simbol.',
+            'password.regex' => 'Kata laluan mestilah mengandungi sekurang-kurangnya satu nombor dan satu simbol (cth: @, #, !, $).',
             'password.confirmed' => 'Pengesahan kata laluan tidak sepadan.',
         ]);
 
         $user = User::create([
             'name' => $validated['name'],
-            'username' => $validated['username'],
+            'username' => $validated['matric_no'],
+            'matric_no' => $validated['matric_no'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => 'student',
+            'status' => $validated['status'],
             'credit_score' => 100,
-            'department' => 'Jabatan Fizik, Fakulti Sains & Matematik (FSM)',
+            'department' => $validated['faculty'],
+            'faculty' => $validated['faculty'],
             'locale' => 'ms',
         ]);
 

@@ -16,11 +16,14 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'username',
+        'matric_no',
         'email',
         'password',
         'role',
+        'status',
         'credit_score',
         'department',
+        'faculty',
         'profile_photo',
         'phone',
         'locale',
@@ -70,10 +73,10 @@ class User extends Authenticatable
         return $this->role === 'student';
     }
 
-    // Matric no alias for username
-    public function getMatricNoAttribute(): string
+    // Matric no column with fallback to username for legacy records
+    public function getMatricNoAttribute(?string $value = null): string
     {
-        return $this->username;
+        return $value ?: (string) ($this->attributes['username'] ?? '');
     }
 
     public function getInitialsAttribute(): string
