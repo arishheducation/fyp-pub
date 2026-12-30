@@ -82,184 +82,138 @@
             </div>
         </section>
 
-        <!-- 2. BAHAGIAN BAWAH SEIMBANG: SLIDER GAMBAR (~1.5CM LEBIH KOMPAK) & PETA LOKASI SAMA TINGGI -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+        <!-- 2. GRID UTAMA 2 LAJUR: PROFIL PELAJAR + KREDIT SKOR (KIRI) & REKOD PINJAMAN 2x2 (KANAN) -->
+        @php
+            $creditScore = max(0, min(100, (int) ($user->credit_score ?? 100)));
+            $ringCircumference = 2 * pi() * 42;
+            $ringOffset = $ringCircumference - ($creditScore / 100) * $ringCircumference;
+            $ringStrokeColor = $creditScore >= 90 ? '#10B981' : ($creditScore >= 70 ? '#F59E0B' : '#EF4444');
+            $creditBadgeLabel = $creditScore >= 90 ? 'Cemerlang' : ($creditScore >= 70 ? 'Amaran' : 'Berisiko Tinggi');
+            $creditBadgeClass = $creditScore >= 90
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : ($creditScore >= 70
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : 'bg-rose-50 text-rose-700 border-rose-200');
+            $studentFaculty = $user->faculty ?: ($user->department ?: 'Fakulti Sains dan Matematik');
+        @endphp
 
-            <!-- Slider Gambar Gelongsor Automatik 4 Saat (7 Kolum — Gelung Sehala Tanpa Rewind) -->
-            @php
-                $bannerCount = count($facultyBanners);
-                $loopBanners = $bannerCount > 1
-                    ? array_merge([$facultyBanners[$bannerCount - 1]], $facultyBanners, [$facultyBanners[0]])
-                    : $facultyBanners;
-            @endphp
-            <section aria-label="Poster & Hebahan Fakulti Sains dan Matematik" class="lg:col-span-7 w-full flex flex-col">
-                <div class="w-full"
-                     x-data="{
-                         total: {{ $bannerCount }},
-                         trackIndex: {{ $bannerCount > 1 ? 1 : 0 }},
-                         enableTransition: true,
-                         isSliding: false,
-                         paused: false,
-                         timer: null,
-                         safetyTimer: null,
-                         get activeSlide() {
-                             if (this.total <= 1) return 0;
-                             return (this.trackIndex - 1 + this.total) % this.total;
-                         },
-                         startAutoSlide() {
-                             if (this.timer) clearInterval(this.timer);
-                             if (this.total <= 1) return;
-                             this.timer = setInterval(() => {
-                                 if (!this.paused && !document.hidden) {
-                                     this.nextSlide(false);
-                                 }
-                             }, 4000);
-                         },
-                         armSafetyReset() {
-                             if (this.safetyTimer) clearTimeout(this.safetyTimer);
-                             this.safetyTimer = setTimeout(() => {
-                                 if (this.isSliding) this.handleTransitionEnd();
-                             }, 800);
-                         },
-                         nextSlide(resetTimer = true) {
-                             if (this.total <= 1 || this.isSliding) return;
-                             this.isSliding = true;
-                             this.enableTransition = true;
-                             this.trackIndex++;
-                             this.armSafetyReset();
-                             if (resetTimer) this.startAutoSlide();
-                         },
-                         prevSlide() {
-                             if (this.total <= 1 || this.isSliding) return;
-                             this.isSliding = true;
-                             this.enableTransition = true;
-                             this.trackIndex--;
-                             this.armSafetyReset();
-                             this.startAutoSlide();
-                         },
-                         goTo(idx) {
-                             if (this.total <= 1 || this.isSliding) return;
-                             this.enableTransition = true;
-                             this.trackIndex = idx + 1;
-                             this.startAutoSlide();
-                         },
-                         handleTransitionEnd() {
-                             if (this.safetyTimer) {
-                                 clearTimeout(this.safetyTimer);
-                                 this.safetyTimer = null;
-                             }
-                             this.isSliding = false;
-                             if (this.total <= 1) return;
-                             if (this.trackIndex >= this.total + 1) {
-                                 this.enableTransition = false;
-                                 this.trackIndex = 1;
-                                 this.$nextTick(() => {
-                                     requestAnimationFrame(() => {
-                                         requestAnimationFrame(() => {
-                                             this.enableTransition = true;
-                                         });
-                                     });
-                                 });
-                             } else if (this.trackIndex <= 0) {
-                                 this.enableTransition = false;
-                                 this.trackIndex = this.total;
-                                 this.$nextTick(() => {
-                                     requestAnimationFrame(() => {
-                                         requestAnimationFrame(() => {
-                                             this.enableTransition = true;
-                                         });
-                                     });
-                                 });
-                             }
-                         }
-                     }"
-                     x-init="startAutoSlide()"
-                     @mouseenter="paused = true"
-                     @mouseleave="paused = false">
+        <section aria-label="Profil Pelajar, Kredit Skor & Rekod Pinjaman"
+                 class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-                    <!-- Bingkai Slider Mengikut Nisbah Asal Gambar (Edge-to-Edge Tanpa Jalur Hitam) -->
-                    <div class="relative w-full aspect-[992/568] rounded-2xl overflow-hidden border border-slate-200/90 shadow-md group">
-                        <!-- Sliding Poster Track (Seamless Infinite Unidirectional Loop) -->
-                        <div class="flex w-full h-full"
-                             :class="enableTransition ? 'transition-transform duration-700 ease-in-out' : 'transition-none'"
-                             :style="'transform: translateX(-' + (trackIndex * 100) + '%)'"
-                             @transitionend="handleTransitionEnd()">
-                            @foreach($loopBanners as $banner)
-                                <div class="w-full h-full min-w-full shrink-0">
-                                    <img src="{{ $banner['image'] }}"
-                                         alt="{{ $banner['title'] }}"
-                                         class="w-full h-full block object-cover object-center">
-                                </div>
-                            @endforeach
+            <!-- Lajur Kiri (5 Kolum): Kad Profil Pelajar + Cincin Kredit Skor -->
+            <div class="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <!-- Bahagian Atas: Foto Profil & 4 Baris Ringkas -->
+                <div class="flex items-center gap-4">
+                    @if($user->profile_photo)
+                        <img src="{{ asset($user->profile_photo) }}"
+                             alt="{{ $user->name }}"
+                             class="w-24 h-24 rounded-xl object-cover object-top shrink-0 border border-slate-200">
+                    @else
+                        <div class="w-24 h-24 rounded-xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-2xl shrink-0">
+                            {{ $user->initials }}
                         </div>
+                    @endif
 
-                        <!-- Butang Navigasi Kiri -->
-                        <button type="button"
-                                @click="prevSlide()"
-                                aria-label="Poster Sebelumnya"
-                                class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-900/45 hover:bg-[#1B2A4A]/85 text-white backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg transition-all duration-200 cursor-pointer hover:scale-105">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </button>
-
-                        <!-- Butang Navigasi Kanan -->
-                        <button type="button"
-                                @click="nextSlide(true)"
-                                aria-label="Poster Seterusnya"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-900/45 hover:bg-[#1B2A4A]/85 text-white backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg transition-all duration-200 cursor-pointer hover:scale-105">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
-                            </svg>
-                        </button>
-
-                        <!-- Penunjuk Titik Halus di Bahagian Bawah Bingkai Supaya Garis Bawah Selari Tepat dengan Kad Peta -->
-                        <div class="absolute bottom-2.5 inset-x-0 z-20 flex items-center justify-center">
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/40 backdrop-blur-md border border-white/20">
-                                @foreach($facultyBanners as $idx => $banner)
-                                    <button type="button"
-                                            @click="goTo({{ $idx }})"
-                                            aria-label="Papar poster {{ $idx + 1 }}"
-                                            class="h-1.5 rounded-full transition-all duration-300 cursor-pointer"
-                                            :class="activeSlide === {{ $idx }} ? 'w-6 bg-[#FF6B4A]' : 'w-1.5 bg-white/65 hover:bg-white'"></button>
-                                @endforeach
-                            </div>
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="text-base sm:text-lg font-extrabold text-[#1B2A4A] leading-snug truncate">
+                            {{ $user->name }}
+                        </div>
+                        <div class="text-xs font-bold text-[#6B1D2F] tracking-wide">
+                            {{ $user->matric_no }}
+                        </div>
+                        <div class="text-xs text-slate-600 truncate">
+                            {{ $user->email }}
+                        </div>
+                        <div class="text-xs text-slate-500 truncate">
+                            {{ $studentFaculty }}
                         </div>
                     </div>
                 </div>
-            </section>
 
-            <!-- Kad Peta Lokasi Interaktif Google Maps Selari & Sama Tinggi (5 Kolum — Penjuru Kanan Bawah) -->
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between h-full">
-                <!-- Google Maps Embed Interaktif Terus dari Bahagian Paling Atas Kad -->
-                <div class="relative w-full flex-1 min-h-56 lg:min-h-0 rounded-t-2xl overflow-hidden bg-slate-100">
-                    <iframe title="Peta Lokasi UPSI Kampus Sultan Azlan Shah"
-                            src="https://maps.google.com/maps?q=UPSI%20Kampus%20Sultan%20Azlan%20Shah%2C%20Proton%20City%2C%2035900%20Tanjong%20Malim%2C%20Perak&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                            class="w-full h-full border-0"
-                            loading="lazy"
-                            referrerpolicy="no-referrer-when-downgrade"
-                            allowfullscreen></iframe>
-                </div>
+                <!-- Garis Pemisah Nipis -->
+                <div class="border-t border-slate-100 my-5"></div>
 
-                <!-- Alamat Ringkas & Butang Open in Maps -->
-                <div class="p-4 pt-3.5 space-y-2.5 bg-slate-50/60 shrink-0">
-                    <div class="text-xs text-slate-600 leading-relaxed">
-                        <strong class="text-slate-900 block">Fakulti Sains dan Matematik (FSM)</strong>
-                        UPSI | Kampus Sultan Azlan Shah, Proton City, 35900 Tanjong Malim, Perak
-                    </div>
-                    <a href="https://www.google.com/maps/search/?api=1&query=UPSI+Kampus+Sultan+Azlan+Shah,+Proton+City,+35900+Tanjong+Malim,+Perak"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="w-full py-2.5 px-4 rounded-xl bg-[#1B2A4A] hover:bg-[#24365D] text-white text-xs font-bold shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 group">
-                        <span>Open in Maps</span>
-                        <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                <!-- Bahagian Bawah: Cincin Kredit Skor & Status -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-32 h-32 flex items-center justify-center">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                            <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="8" fill="transparent" />
+                            <circle cx="50" cy="50" r="42"
+                                    stroke="{{ $ringStrokeColor }}"
+                                    stroke-width="8"
+                                    stroke-linecap="round"
+                                    stroke-dasharray="{{ number_format($ringCircumference, 2, '.', '') }}"
+                                    stroke-dashoffset="{{ number_format($ringOffset, 2, '.', '') }}"
+                                    fill="transparent" />
                         </svg>
-                    </a>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span class="text-2xl font-black text-slate-900 leading-none">{{ $creditScore }}%</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">KREDIT</span>
+                        </div>
+                    </div>
+
+                    <span class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $creditBadgeClass }}">
+                        {{ $creditBadgeLabel }}
+                    </span>
                 </div>
             </div>
 
-        </div>
+            <!-- Lajur Kanan (7 Kolum): Grid Rekod Pelajar (2x2) -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- 1. SEDANG DIPINJAM -->
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#1B2A4A]/70">
+                        SEDANG DIPINJAM
+                    </div>
+                    <div class="mt-3 text-3xl font-black text-[#1B2A4A] leading-none">
+                        {{ $activeCount }} <span class="text-base font-bold text-slate-500">unit</span>
+                    </div>
+                    <div class="mt-2 text-xs font-medium text-[#6B1D2F]">
+                        {{ $dueSoonCount > 0 ? $dueSoonCount . ' perlu dihantar segera' : 'Dalam tempoh pinjaman' }}
+                    </div>
+                </div>
+
+                <!-- 2. MENUNGGU KELULUSAN -->
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#1B2A4A]/70">
+                        MENUNGGU KELULUSAN
+                    </div>
+                    <div class="mt-3 text-3xl font-black text-[#1B2A4A] leading-none">
+                        {{ $pendingCount }} <span class="text-base font-bold text-slate-500">rekod</span>
+                    </div>
+                    <div class="mt-2 text-xs font-medium text-slate-500">
+                        Dalam semakan staf makmal
+                    </div>
+                </div>
+
+                <!-- 3. SELESAI DIPULANGKAN -->
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#1B2A4A]/70">
+                        SELESAI DIPULANGKAN
+                    </div>
+                    <div class="mt-3 text-3xl font-black text-[#1B2A4A] leading-none">
+                        {{ $returnedCount }} <span class="text-base font-bold text-slate-500">rekod</span>
+                    </div>
+                    <div class="mt-2 text-xs font-medium text-emerald-700">
+                        Telah disahkan makmal
+                    </div>
+                </div>
+
+                <!-- 4. LEWAT (OVERDUE) -->
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#1B2A4A]/70">
+                        LEWAT (OVERDUE)
+                    </div>
+                    <div class="mt-3 text-3xl font-black {{ $overdueCount > 0 ? 'text-[#6B1D2F]' : 'text-[#1B2A4A]' }} leading-none">
+                        {{ $overdueCount }} <span class="text-base font-bold text-slate-500">unit</span>
+                    </div>
+                    <div class="mt-2 text-xs font-medium {{ $overdueCount > 0 ? 'text-[#6B1D2F]' : 'text-slate-500' }}">
+                        {{ $overdueCount > 0 ? 'Sila pulangkan segera' : 'Tiada rekod lewat' }}
+                    </div>
+                </div>
+            </div>
+
+        </section>
 
     </div>
 </x-app-layout>

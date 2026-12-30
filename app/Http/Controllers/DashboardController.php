@@ -26,16 +26,19 @@ class DashboardController extends Controller
             ->count();
         $availablePercentage = $totalEquipments > 0 ? round(($availableEquipments / $totalEquipments) * 100) : 0;
 
-        $activeStatuses = ['Approved', 'Overdue', 'pending_return', 'Aktif'];
-        $activeLoansQuery = Loan::whereIn('status', $activeStatuses);
-        if ($user->isStudent()) {
-            $activeLoansQuery->where('user_id', $user->id);
-        }
+        $activeStatuses = ['Approved', 'pending_return', 'Aktif'];
+        $studentLoansBase = Loan::where('user_id', $user->id);
 
-        $activeLoansCount = (clone $activeLoansQuery)->count();
-        $dueSoonCount = (clone $activeLoansQuery)
+        $activeCount = (clone $studentLoansBase)->whereIn('status', $activeStatuses)->count();
+        $dueSoonCount = (clone $studentLoansBase)
+            ->whereIn('status', ['Approved', 'Aktif'])
             ->where('return_date', '<=', Carbon::now()->addDays(2))
             ->count();
+        $pendingCount = (clone $studentLoansBase)->where('status', 'Pending')->count();
+        $returnedCount = (clone $studentLoansBase)->where('status', 'Returned')->count();
+        $overdueCount = (clone $studentLoansBase)->where('status', 'Overdue')->count();
+
+        $activeLoansCount = $activeCount;
 
         $tutorialsCount = Tutorial::count();
 
@@ -80,9 +83,6 @@ class DashboardController extends Controller
 
         $fsmLogoUrl = $this->resolveLogoAsset('logo-fsm');
 
-        // Dynamic FSM Banner Auto-Slider list from public/images/banners/fsm-banner-*
-        $facultyBanners = $this->resolveFacultyBanners();
-
         // Faculty corporate video file check (on Vercel, public/videos is served statically by Edge CDN)
         $facultyVideoUrl = asset('videos/faculty-intro.mp4');
         $hasFacultyVideo = (is_file(public_path('videos/faculty-intro.mp4'))
@@ -95,15 +95,18 @@ class DashboardController extends Controller
             'totalEquipments',
             'availableEquipments',
             'availablePercentage',
+            'activeCount',
             'activeLoansCount',
             'dueSoonCount',
+            'pendingCount',
+            'returnedCount',
+            'overdueCount',
             'tutorialsCount',
             'userLoans',
             'featuredEquipments',
             'categories',
             'officialLogos',
             'fsmLogoUrl',
-            'facultyBanners',
             'facultyVideoUrl',
             'hasFacultyVideo'
         ));
@@ -122,77 +125,5 @@ class DashboardController extends Controller
         }
 
         return $fallbackRelative ? asset($fallbackRelative) : null;
-    }
-
-    /**
-     * Discover FSM banner posters in public/images/banners/fsm-banner-*
-     */
-    private function resolveFacultyBanners(): array
-    {
-        $knownMeta = [
-            'fsm-banner-1' => [
-                'tag' => 'Portal Rasmi FSM UPSI',
-                'title' => 'Faculty of Science and Mathematics — Nurturing Creative Minds',
-                'subtitle' => 'Peneraju pendidikan dan penyelidikan kreatif dalam bidang Sains dan Matematik di UPSI.',
-            ],
-            'fsm-banner-2' => [
-                'tag' => 'Hebahan & Aktiviti Fakulti',
-                'title' => 'Santun JKPU 2026 — Warga Fakulti Sains & Matematik',
-                'subtitle' => 'Program kebersamaan warga fakulti dan pengurusan universiti ke arah kecemerlangan akademik.',
-            ],
-        ];
-
-        $bannerDir = public_path('images/banners');
-        $matchedFiles = [];
-
-        if (is_dir($bannerDir)) {
-            foreach (scandir($bannerDir) as $file) {
-                if (preg_match('/^fsm-banner-\d+\.(jpg|jpeg|png|webp)$/i', $file)) {
-                    $matchedFiles[] = $file;
-                }
-            }
-        }
-
-        natsort($matchedFiles);
-        $banners = [];
-
-        foreach ($matchedFiles as $index => $file) {
-            $base = pathinfo($file, PATHINFO_FILENAME);
-            $meta = $knownMeta[$base] ?? [
-                'tag' => 'Hebahan FSM UPSI',
-                'title' => 'Aktiviti & Pengumuman Fakulti Sains dan Matematik',
-                'subtitle' => 'Maklumat terkini program, bengkel, dan aktiviti makmal FSM UPSI.',
-            ];
-
-            $banners[] = [
-                'image' => asset("images/banners/{$file}"),
-                'filename' => $file,
-                'tag' => $meta['tag'],
-                'title' => $meta['title'],
-                'subtitle' => $meta['subtitle'],
-            ];
-        }
-
-        // Safe fallback to existing UPSI lab banners if folder is empty
-        if (empty($banners)) {
-            $banners = [
-                [
-                    'image' => asset('images/banners/upsi_lab_1.jpg'),
-                    'filename' => 'upsi_lab_1.jpg',
-                    'tag' => 'Makmal Fizik FSM UPSI',
-                    'title' => 'Faculty of Science and Mathematics — Nurturing Creative Minds',
-                    'subtitle' => 'Kemudahan makmal fizik dan penyelidikan moden UPSI.',
-                ],
-                [
-                    'image' => asset('images/banners/upsi_lab_2.jpg'),
-                    'filename' => 'upsi_lab_2.jpg',
-                    'tag' => 'Aktiviti Fakulti',
-                    'title' => 'Santun JKPU 2026',
-                    'subtitle' => 'Hebahan aktiviti dan kolaborasi warga FSM UPSI.',
-                ],
-            ];
-        }
-
-        return $banners;
     }
 }
