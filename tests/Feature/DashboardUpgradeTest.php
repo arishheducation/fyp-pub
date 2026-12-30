@@ -72,11 +72,13 @@ class DashboardUpgradeTest extends TestCase
         $response->assertSee('videos/faculty-intro.mp4');
         $response->assertSee('<video', false);
 
-        // 4. Equal-height 2-column grid (6+6): Top 3-block row (Photo -> Info -> Centered Credit Ring) + Headerless Interactive W1-W14 Spline Area Chart
+        // 4. Equal-height 2-column grid (6+6): Top 3-block equal-height row (Photo -> Larger Info -> Flush Credit Ring) + Headerless Interactive W1-W14 Spline Area Chart
         $response->assertSee('grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch', false);
         $response->assertSee('lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm', false);
-        $response->assertSee('sm:col-span-4 w-full mx-auto flex flex-col items-center justify-center', false);
-        $response->assertSee('sm:w-24 sm:h-24 rounded-xl', false);
+        $response->assertSee('flex flex-col md:flex-row items-stretch justify-between gap-5 xl:gap-8 max-w-5xl mx-auto w-full', false);
+        $response->assertSee('xl:w-[168px] xl:h-[168px] aspect-square', false);
+        $response->assertSee('text-xl xl:text-2xl font-extrabold text-[#1B2A4A]', false);
+        $response->assertSee('flex flex-col items-center justify-between md:h-[144px] xl:h-[168px]', false);
         $response->assertSee($student->name);
         $response->assertSee($student->matric_no);
         $response->assertSee($student->email);
