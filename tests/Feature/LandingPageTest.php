@@ -62,10 +62,11 @@ class LandingPageTest extends TestCase
         $response->assertSee('Masuk Sistem PUB admin');
 
         // 2A. Full-width seamless Barisan Pentadbir FSM banner directly beneath hero
-        $this->assertFileExists(public_path('images/sepanduk-barisan-pentadbir-fsm.jpg'));
+        $this->assertFileExists(public_path('images/sepanduk-barisan-pentadbir-fsm-v2.jpg'));
+        $this->assertFileDoesNotExist(public_path('images/sepanduk-barisan-pentadbir-fsm.jpg'));
         $this->assertFileDoesNotExist(public_path('images/barisan-pentadbir-fsm.jpg'));
         $response->assertSee('aria-label="Mengenal Barisan Pentadbir FSM"', false);
-        $response->assertSee('images/sepanduk-barisan-pentadbir-fsm.jpg');
+        $response->assertSee('images/sepanduk-barisan-pentadbir-fsm-v2.jpg');
         $response->assertSee('class="block w-full h-auto m-0 p-0"', false);
 
         // 2B. FSM Showcase Section (Enlarged FSM Logo + Side-by-Side Intro, Full-Width Video, Banner Slider & Google Maps Card)
