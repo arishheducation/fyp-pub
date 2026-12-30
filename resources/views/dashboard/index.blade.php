@@ -100,12 +100,12 @@
         <section aria-label="Profil Pelajar, Kredit Skor & Rekod Pinjaman"
                  class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-            <!-- Lajur Kiri (6 Kolum): Baris Atas 3 Blok (Foto → Info → Kredit) + Graf Permintaan Tempahan W1–W14 -->
+            <!-- Lajur Kiri (6 Kolum): Baris Atas 3 Blok (Foto → Info → Kredit Tengah) + Graf Area Interaktif W1–W14 -->
             <div class="lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <!-- Baris Atas: 3 Blok Mendatar (Foto Profil → Info Pelajar → Bulatan Kredit Skor) -->
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-6">
-                    <!-- Kiri & Tengah: Foto Profil + Info Pelajar -->
-                    <div class="flex items-center gap-4 min-w-0 flex-1 w-full sm:w-auto">
+                <!-- Baris Atas: 3 Blok Mendatar (Foto Profil → Info Pelajar → Bulatan Kredit Skor Ditengahkan) -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-4">
+                    <!-- Kiri & Tengah (8 Kolum): Foto Profil + Info Pelajar -->
+                    <div class="sm:col-span-8 flex items-center gap-4 min-w-0">
                         @if($user->profile_photo)
                             <img src="{{ asset($user->profile_photo) }}"
                                  alt="{{ $user->name }}"
@@ -132,8 +132,8 @@
                         </div>
                     </div>
 
-                    <!-- Kanan: Bulatan Kredit Skor + Badge Status (Dengan Animasi Masuk Serentak) -->
-                    <div class="shrink-0 flex flex-col items-center justify-center"
+                    <!-- Kanan (4 Kolum): Bulatan Kredit Skor + Badge Status Ditengahkan -->
+                    <div class="sm:col-span-4 w-full mx-auto flex flex-col items-center justify-center"
                          x-data="{
                              targetScore: {{ $creditScore }},
                              displayScore: {{ $creditScore }},
@@ -192,7 +192,7 @@
                              }
                          }"
                          x-init="initCreditWidget()">
-                        <div class="relative w-24 h-24 sm:w-[100px] sm:h-[100px] flex items-center justify-center">
+                        <div class="relative w-24 h-24 sm:w-[100px] sm:h-[100px] mx-auto flex items-center justify-center">
                             <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
                                 <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="8.5" fill="transparent" />
                                 <circle cx="50" cy="50" r="42"
@@ -219,15 +219,54 @@
                 </div>
 
                 <!-- Garis Pemisah Nipis -->
-                <div class="border-t border-slate-100 my-5"></div>
+                <div class="border-t border-slate-100 my-4"></div>
 
-                <!-- Bahagian Bawah: Graf Area Penuh Lebar — Permintaan Tempahan Makmal (W1 – W14) -->
-                <div class="w-full flex-1 flex flex-col justify-between"
+                <!-- Bahagian Bawah: Smooth Area Chart Interaktif Penuh Lebar (Tanpa Header Teks) -->
+                <div class="w-full flex-1 flex items-center"
                      x-data="{
+                         points: @js($bookingDemandChart['points']),
+                         svgWidth: {{ $bookingDemandChart['width'] }},
+                         svgHeight: {{ $bookingDemandChart['height'] }},
+                         padLeft: {{ $bookingDemandChart['padLeft'] }},
+                         padRight: {{ $bookingDemandChart['padRight'] }},
+                         baseY: {{ $bookingDemandChart['baseY'] }},
                          lineLength: 900,
                          lineOffset: 0,
+                         clipWidth: {{ $bookingDemandChart['width'] }},
                          chartAnimated: false,
                          areaRevealed: true,
+                         activeIndex: null,
+                         get activePoint() {
+                             return this.activeIndex !== null ? this.points[this.activeIndex] : null;
+                         },
+                         get tooltipAlignClass() {
+                             if (this.activeIndex === null) return '-translate-x-1/2';
+                             if (this.activeIndex <= 1) return '-translate-x-[15%]';
+                             if (this.activeIndex >= this.points.length - 2) return '-translate-x-[85%]';
+                             return '-translate-x-1/2';
+                         },
+                         handlePointerMove(event) {
+                             const svg = this.$refs.bookingSvg;
+                             if (!svg || !this.points.length) return;
+                             const rect = svg.getBoundingClientRect();
+                             if (!rect.width) return;
+                             const clientX = event.touches && event.touches.length ? event.touches[0].clientX : event.clientX;
+                             const relX = ((clientX - rect.left) / rect.width) * this.svgWidth;
+
+                             let nearest = 0;
+                             let minDist = Infinity;
+                             for (let i = 0; i < this.points.length; i++) {
+                                 const dist = Math.abs(this.points[i].x - relX);
+                                 if (dist < minDist) {
+                                     minDist = dist;
+                                     nearest = i;
+                                 }
+                             }
+                             this.activeIndex = nearest;
+                         },
+                         clearHover() {
+                             this.activeIndex = null;
+                         },
                          animateChart() {
                              const lineEl = this.$refs.bookingLine;
                              const len = lineEl && typeof lineEl.getTotalLength === 'function'
@@ -238,18 +277,21 @@
                              if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                                  this.chartAnimated = false;
                                  this.lineOffset = 0;
+                                 this.clipWidth = this.svgWidth;
                                  this.areaRevealed = true;
                                  return;
                              }
 
                              this.chartAnimated = false;
                              this.lineOffset = len;
+                             this.clipWidth = 0;
                              this.areaRevealed = false;
 
                              requestAnimationFrame(() => {
                                  requestAnimationFrame(() => {
                                      this.chartAnimated = true;
                                      this.lineOffset = 0;
+                                     this.clipWidth = this.svgWidth;
                                      this.areaRevealed = true;
                                  });
                              });
@@ -263,39 +305,51 @@
                          }
                      }"
                      x-init="initChart()">
-                    <!-- Tajuk & Petunjuk Minggu Paling Kurang Tempahan -->
-                    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-                        <div>
-                            <div class="text-sm font-extrabold text-[#1B2A4A] tracking-tight">
-                                Permintaan Tempahan Makmal (W1 – W14)
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">
-                                Minggu paling kurang tempahan:
-                                <span class="font-bold text-[#6B1D2F]">{{ $bookingDemandChart['lowestSummary'] }}</span>
-                                ({{ $bookingDemandChart['minValue'] }} tempahan)
-                            </p>
-                        </div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            Bil. Tempahan / Minggu
-                        </span>
-                    </div>
 
-                    <!-- Area Chart Smooth Spline SVG Penuh Lebar -->
-                    <div class="w-full rounded-xl border border-slate-100 bg-slate-50/60 px-2 pt-3 pb-2">
-                        <svg viewBox="0 0 {{ $bookingDemandChart['width'] }} {{ $bookingDemandChart['height'] }}"
-                             class="w-full h-44 sm:h-48 overflow-visible"
+                    <!-- Bekas Graf Interaktif Penuh Lebar (Hover Garis Menegak + Titik Penanda + Tooltip Gelap) -->
+                    <div class="relative w-full select-none"
+                         @mousemove="handlePointerMove($event)"
+                         @touchstart.passive="handlePointerMove($event)"
+                         @touchmove.passive="handlePointerMove($event)"
+                         @mouseleave="clearHover()">
+
+                        <!-- Tooltip Gelap Terapung Mengikut Titik Minggu -->
+                        <div x-show="activePoint !== null"
+                             x-cloak
+                             style="display: none;"
+                             class="pointer-events-none absolute z-20 transition-all duration-150 ease-out"
+                             :class="tooltipAlignClass"
+                             :style="activePoint ? ('left: ' + ((activePoint.x / svgWidth) * 100) + '%; top: ' + Math.max(4, ((activePoint.y / svgHeight) * 100) - 18) + '%;') : ''">
+                            <div class="px-3 py-1.5 rounded-xl bg-[#111827] text-white shadow-lg border border-white/10 whitespace-nowrap text-center">
+                                <div class="text-xs font-extrabold tracking-tight"
+                                     x-text="activePoint ? (activePoint.week + ' · ' + activePoint.value + ' tempahan') : ''"></div>
+                            </div>
+                        </div>
+
+                        <svg x-ref="bookingSvg"
+                             viewBox="0 0 {{ $bookingDemandChart['width'] }} {{ $bookingDemandChart['height'] }}"
+                             class="w-full h-48 sm:h-52 overflow-visible cursor-crosshair"
                              role="img"
-                             aria-label="Graf Permintaan Tempahan Makmal dari W1 hingga W14">
+                             aria-label="Graf interaktif permintaan tempahan makmal W1 hingga W14">
                             <defs>
                                 <linearGradient id="pubBookingAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#6B1D2F" stop-opacity="0.30" />
-                                    <stop offset="55%" stop-color="#1B2A4A" stop-opacity="0.14" />
-                                    <stop offset="100%" stop-color="#1B2A4A" stop-opacity="0.01" />
+                                    <stop offset="0%" stop-color="#1B2A4A" stop-opacity="0.24" />
+                                    <stop offset="55%" stop-color="#6B1D2F" stop-opacity="0.11" />
+                                    <stop offset="100%" stop-color="#1B2A4A" stop-opacity="0.00" />
                                 </linearGradient>
                                 <linearGradient id="pubBookingLineGrad" x1="0" y1="0" x2="1" y2="0">
                                     <stop offset="0%" stop-color="#1B2A4A" />
                                     <stop offset="100%" stop-color="#6B1D2F" />
                                 </linearGradient>
+                                <clipPath id="pubBookingRevealClip">
+                                    <rect x="0"
+                                          y="0"
+                                          :width="clipWidth"
+                                          height="{{ $bookingDemandChart['height'] }}"
+                                          :style="chartAnimated
+                                              ? 'transition: width 1300ms cubic-bezier(0.22, 1, 0.36, 1);'
+                                              : 'transition: none;'" />
+                                </clipPath>
                             </defs>
 
                             <!-- Garis Grid Mendatar Nipis & Label Paksi-Y (1 hingga 6) -->
@@ -304,9 +358,9 @@
                                       y1="{{ $tick['y'] }}"
                                       x2="{{ $bookingDemandChart['width'] - $bookingDemandChart['padRight'] }}"
                                       y2="{{ $tick['y'] }}"
-                                      stroke="#E2E8F0"
+                                      stroke="#F1F5F9"
                                       stroke-width="1" />
-                                <text x="{{ $bookingDemandChart['padLeft'] - 8 }}"
+                                <text x="{{ $bookingDemandChart['padLeft'] - 9 }}"
                                       y="{{ $tick['y'] + 3.5 }}"
                                       text-anchor="end"
                                       fill="#64748B"
@@ -319,17 +373,19 @@
                                   y1="{{ $bookingDemandChart['baseY'] }}"
                                   x2="{{ $bookingDemandChart['width'] - $bookingDemandChart['padRight'] }}"
                                   y2="{{ $bookingDemandChart['baseY'] }}"
-                                  stroke="#CBD5E1"
+                                  stroke="#E2E8F0"
                                   stroke-width="1" />
 
-                            <!-- Isian Kecerunan Lembut (Menaik dari Paksi-X ke Atas Serentak) -->
-                            <path d="{{ $bookingDemandChart['areaPath'] }}"
-                                  fill="url(#pubBookingAreaGrad)"
-                                  :style="chartAnimated
-                                      ? 'transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(' + (areaRevealed ? 1 : 0) + '); opacity: ' + (areaRevealed ? 1 : 0.15) + '; transition: transform 1300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 900ms ease-out;'
-                                      : 'transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(' + (areaRevealed ? 1 : 0) + '); opacity: ' + (areaRevealed ? 1 : 0.15) + '; transition: none;'" />
+                            <!-- Kawasan Isian Kecerunan Lembut (Sapu Kiri→Kanan + Menaik Serentak) -->
+                            <g clip-path="url(#pubBookingRevealClip)">
+                                <path d="{{ $bookingDemandChart['areaPath'] }}"
+                                      fill="url(#pubBookingAreaGrad)"
+                                      :style="chartAnimated
+                                          ? 'transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(' + (areaRevealed ? 1 : 0) + '); opacity: ' + (areaRevealed ? 1 : 0.1) + '; transition: transform 1300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 900ms ease-out;'
+                                          : 'transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(' + (areaRevealed ? 1 : 0) + '); opacity: ' + (areaRevealed ? 1 : 0.1) + '; transition: none;'" />
+                            </g>
 
-                            <!-- Garisan Lengkung Smooth Spline (Melukis dari Kiri ke Kanan) -->
+                            <!-- Garisan Lengkung Licin (Smooth Spline Melukis Kiri ke Kanan) -->
                             <path x-ref="bookingLine"
                                   d="{{ $bookingDemandChart['linePath'] }}"
                                   fill="none"
@@ -343,26 +399,37 @@
                                       ? 'transition: stroke-dashoffset 1300ms cubic-bezier(0.22, 1, 0.36, 1);'
                                       : 'transition: none;'" />
 
-                            <!-- Titik Interaktif & Label Paksi-X (W1 – W14) -->
-                            @foreach($bookingDemandChart['points'] as $pt)
-                                <g>
-                                    <circle cx="{{ $pt['x'] }}"
-                                            cy="{{ $pt['y'] }}"
-                                            r="3"
-                                            fill="#FFFFFF"
-                                            stroke="#6B1D2F"
-                                            stroke-width="1.8"
-                                            class="transition-opacity duration-500"
-                                            :style="areaRevealed ? 'opacity: 1;' : 'opacity: 0;'">
-                                        <title>{{ $pt['week'] }}: {{ $pt['value'] }} tempahan makmal</title>
-                                    </circle>
-                                    <text x="{{ $pt['x'] }}"
-                                          y="{{ $bookingDemandChart['baseY'] + 16 }}"
-                                          text-anchor="middle"
-                                          fill="#64748B"
-                                          font-size="9.5"
-                                          font-weight="600">{{ $pt['week'] }}</text>
-                                </g>
+                            <!-- Garis Panduan Menegak & Titik Penanda Aktif Ketika Hover -->
+                            <g x-show="activePoint !== null" x-cloak style="display: none;">
+                                <line :x1="activePoint ? activePoint.x : 0"
+                                      :y1="activePoint ? activePoint.y : 0"
+                                      :x2="activePoint ? activePoint.x : 0"
+                                      y2="{{ $bookingDemandChart['baseY'] }}"
+                                      stroke="#1B2A4A"
+                                      stroke-opacity="0.45"
+                                      stroke-width="1.25"
+                                      stroke-dasharray="3 3" />
+                                <circle :cx="activePoint ? activePoint.x : 0"
+                                        :cy="activePoint ? activePoint.y : 0"
+                                        r="7.5"
+                                        fill="#6B1D2F"
+                                        fill-opacity="0.16" />
+                                <circle :cx="activePoint ? activePoint.x : 0"
+                                        :cy="activePoint ? activePoint.y : 0"
+                                        r="4.2"
+                                        fill="#1B2A4A"
+                                        stroke="#FFFFFF"
+                                        stroke-width="2.2" />
+                            </g>
+
+                            <!-- Label Paksi-X (W1 – W14) -->
+                            @foreach($bookingDemandChart['points'] as $idx => $pt)
+                                <text x="{{ $pt['x'] }}"
+                                      y="{{ $bookingDemandChart['baseY'] + 17 }}"
+                                      text-anchor="middle"
+                                      font-size="9.5"
+                                      :fill="activeIndex === {{ $idx }} ? '#6B1D2F' : '#64748B'"
+                                      :font-weight="activeIndex === {{ $idx }} ? '800' : '600'">{{ $pt['week'] }}</text>
                             @endforeach
                         </svg>
                     </div>
