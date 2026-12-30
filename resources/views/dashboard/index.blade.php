@@ -133,36 +133,96 @@
                 <!-- Garis Pemisah Nipis -->
                 <div class="border-t border-slate-100 my-5"></div>
 
-                <!-- Bahagian Bawah: Kredit Skor (Kiri) + Graf Keaktifan Pelajar (Kanan) -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center flex-1">
-                    <!-- Kiri (5 Kolum): Bulatan Kredit Skor + Badge Status -->
-                    <div class="sm:col-span-5 flex flex-col items-center sm:items-start sm:pl-1">
-                        <div class="flex flex-col items-center">
-                            <div class="relative w-32 h-32 flex items-center justify-center">
-                                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-                                    <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="8" fill="transparent" />
-                                    <circle cx="50" cy="50" r="42"
-                                            stroke="{{ $ringStrokeColor }}"
-                                            stroke-width="8"
-                                            stroke-linecap="round"
-                                            stroke-dasharray="{{ number_format($ringCircumference, 2, '.', '') }}"
-                                            stroke-dashoffset="{{ number_format($ringOffset, 2, '.', '') }}"
-                                            fill="transparent" />
-                                </svg>
-                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                    <span class="text-2xl font-black text-slate-900 leading-none">{{ $creditScore }}%</span>
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">KREDIT</span>
-                                </div>
-                            </div>
+                <!-- Bahagian Bawah: Kredit Skor (Tengah di Kiri) + Graf Keaktifan Pelajar (Kanan) -->
+                <div class="flex flex-col sm:flex-row items-center gap-6 flex-1">
+                    <!-- Kiri: Bulatan Kredit Skor + Badge Status (Tepat di Tengah Ruang Kiri + Animasi Masuk) -->
+                    <div class="flex-1 flex flex-col items-center justify-center"
+                         x-data="{
+                             targetScore: {{ $creditScore }},
+                             displayScore: {{ $creditScore }},
+                             circumference: {{ number_format($ringCircumference, 2, '.', '') }},
+                             dashOffset: {{ number_format($ringOffset, 2, '.', '') }},
+                             ringAnimated: false,
+                             rafId: null,
+                             cubicOut(t) {
+                                 // Padanan halus cubic-bezier(0.22, 1, 0.36, 1)
+                                 return 1 - Math.pow(1 - t, 4);
+                             },
+                             animateCredit() {
+                                 if (this.rafId) {
+                                     cancelAnimationFrame(this.rafId);
+                                     this.rafId = null;
+                                 }
+                                 const finalOffset = this.circumference - (this.targetScore / 100) * this.circumference;
+                                 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                     this.ringAnimated = false;
+                                     this.displayScore = this.targetScore;
+                                     this.dashOffset = finalOffset;
+                                     return;
+                                 }
+                                 this.ringAnimated = false;
+                                 this.displayScore = 0;
+                                 this.dashOffset = this.circumference;
 
-                            <span class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $creditBadgeClass }}">
-                                {{ $creditBadgeLabel }}
-                            </span>
+                                 requestAnimationFrame(() => {
+                                     requestAnimationFrame(() => {
+                                         this.ringAnimated = true;
+                                         this.dashOffset = finalOffset;
+
+                                         const duration = 1250;
+                                         const startTime = performance.now();
+                                         const step = (now) => {
+                                             const elapsed = now - startTime;
+                                             const progress = Math.min(1, elapsed / duration);
+                                             const eased = this.cubicOut(progress);
+                                             this.displayScore = Math.round(eased * this.targetScore);
+                                             if (progress < 1) {
+                                                 this.rafId = requestAnimationFrame(step);
+                                             } else {
+                                                 this.displayScore = this.targetScore;
+                                                 this.rafId = null;
+                                             }
+                                         };
+                                         this.rafId = requestAnimationFrame(step);
+                                     });
+                                 });
+                             },
+                             initCreditWidget() {
+                                 this.animateCredit();
+                                 const replay = () => this.animateCredit();
+                                 window.addEventListener('pageshow', (e) => { if (e.persisted) replay(); });
+                                 document.addEventListener('turbo:load', replay);
+                                 document.addEventListener('livewire:navigated', replay);
+                             }
+                         }"
+                         x-init="initCreditWidget()">
+                        <div class="relative w-32 h-32 flex items-center justify-center">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                                <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="8" fill="transparent" />
+                                <circle cx="50" cy="50" r="42"
+                                        stroke="{{ $ringStrokeColor }}"
+                                        stroke-width="8"
+                                        stroke-linecap="round"
+                                        stroke-dasharray="{{ number_format($ringCircumference, 2, '.', '') }}"
+                                        stroke-dashoffset="{{ number_format($ringOffset, 2, '.', '') }}"
+                                        :stroke-dashoffset="dashOffset"
+                                        :style="ringAnimated ? 'transition: stroke-dashoffset 1250ms cubic-bezier(0.22, 1, 0.36, 1);' : 'transition: none;'"
+                                        fill="transparent" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                <span class="text-2xl font-black text-slate-900 leading-none tabular-nums"
+                                      x-text="displayScore + '%'">{{ $creditScore }}%</span>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">KREDIT</span>
+                            </div>
                         </div>
+
+                        <span class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $creditBadgeClass }}">
+                            {{ $creditBadgeLabel }}
+                        </span>
                     </div>
 
-                    <!-- Kanan (7 Kolum): Graf Ringkas Keaktifan Pelajar (SVG Ringan) -->
-                    <div class="sm:col-span-7 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                    <!-- Kanan: Graf Ringkas Keaktifan Pelajar (SVG Ringan) -->
+                    <div class="w-full sm:w-[58%] shrink-0 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
                         <div class="flex items-baseline justify-between gap-2 mb-3">
                             <div class="text-xs font-extrabold text-[#1B2A4A] tracking-tight">
                                 Keaktifan Pelajar

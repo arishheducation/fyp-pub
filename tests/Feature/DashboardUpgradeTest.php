@@ -80,7 +80,10 @@ class DashboardUpgradeTest extends TestCase
         $response->assertSee($student->matric_no);
         $response->assertSee($student->email);
         $response->assertSee('border-t border-slate-100 my-5', false);
-        $response->assertSee('grid grid-cols-1 sm:grid-cols-12 gap-4 items-center flex-1', false);
+        $response->assertSee('flex flex-col sm:flex-row items-center gap-6 flex-1', false);
+        $response->assertSee('flex-1 flex flex-col items-center justify-center', false);
+        $response->assertSee('cubic-bezier(0.22, 1, 0.36, 1)', false);
+        $response->assertSee('requestAnimationFrame', false);
         $response->assertSee(($student->credit_score ?? 100) . '%');
         $response->assertSee('KREDIT');
         $response->assertSee('Keaktifan Pelajar');
