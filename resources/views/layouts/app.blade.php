@@ -258,8 +258,8 @@
                     </div>
                 </div>
 
-                <!-- Right: Notification Bell & Profile Dropdown -->
-                <div class="flex items-center gap-4">
+                <!-- Right: Notification Bell -->
+                <div class="flex items-center shrink-0">
                     <!-- Notification Bell Button -->
                     <div class="relative" x-data="{ open: false }">
                         <button type="button" @click="open = !open"
@@ -293,35 +293,6 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- Compact Profile Link (Tanpa Dropdown Profil) -->
-                    <a href="{{ route('settings.index') }}"
-                       class="flex items-center gap-3 p-1.5 pr-2.5 rounded-xl hover:bg-slate-50 transition-colors text-left border border-transparent hover:border-slate-200 touch-manipulation">
-                        <!-- Initials Avatar / Profile Image -->
-                        @if(auth()->user()->profile_photo)
-                            <img src="{{ asset(auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shadow-2xs">
-                        @else
-                            <div class="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-xs text-slate-700 shadow-2xs">
-                                {{ auth()->user()->initials ?? 'NA' }}
-                            </div>
-                        @endif
-                        <!-- Name & Role -->
-                        <div class="hidden sm:block">
-                            <div class="text-xs font-bold text-slate-900 leading-tight">
-                                {{ Auth::user()->name }}
-                            </div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">
-                                @if(Auth::user()->isAdmin())
-                                    <span class="inline-flex items-center gap-1 font-semibold text-[#FF6B4A]">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B4A]"></span>
-                                        Pentadbir Makmal
-                                    </span>
-                                @else
-                                    Pelajar Makmal ({{ Auth::user()->username }})
-                                @endif
-                            </div>
-                        </div>
-                    </a>
                 </div>
             </header>
 

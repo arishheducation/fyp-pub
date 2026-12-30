@@ -57,7 +57,8 @@ class DashboardUpgradeTest extends TestCase
         // Small faculty label above "Selamat datang," is removed
         $response->assertDontSee('Fakulti Sains dan Matematik · UPSI');
 
-        // 2. Old FSM carousel & Google Maps card completely removed from Dashboard
+        // 2. Old FSM carousel, Google Maps card & topbar compact profile widget completely removed
+        $response->assertDontSee('Pelajar Makmal (');
         $response->assertDontSee('images/banners/fsm-banner-1.jpg');
         $response->assertDontSee('images/banners/fsm-banner-2.jpg');
         $response->assertDontSee('Poster Sebelumnya');
