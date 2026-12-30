@@ -76,9 +76,13 @@ class DashboardUpgradeTest extends TestCase
         $response->assertSee('grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch', false);
         $response->assertSee('lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm', false);
         $response->assertSee('flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl mx-auto md:-ml-[0.5cm] w-full', false);
+        $response->assertSee('flex flex-row items-center justify-between gap-3 md:contents', false);
         $response->assertSee('md:ml-[1cm]', false);
         $response->assertSee('text-lg xl:text-xl font-extrabold text-[#1B2A4A]', false);
-        $response->assertSee('flex flex-col items-center justify-between md:h-[120px] xl:h-[132px]', false);
+        $response->assertSee('flex flex-row md:flex-col items-center justify-center md:justify-between gap-3 md:gap-0 mx-auto md:mx-0 md:h-[120px] xl:h-[132px]', false);
+        $response->assertSee('block md:hidden w-full mt-[0.5cm]', false);
+        $response->assertSee('h-[215px] min-h-[215px]', false);
+        $response->assertSee('hidden md:flex w-full flex-1 items-center mt-5', false);
         $response->assertSee($student->name);
         $response->assertSee($student->matric_no);
         $response->assertSee($student->email);

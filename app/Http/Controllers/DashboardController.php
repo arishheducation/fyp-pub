@@ -40,7 +40,8 @@ class DashboardController extends Controller
 
         // Booking demand trend across learning weeks W1–W14 (gentle upward wavy placeholder data, ready for MySQL Railway query replacement)
         $rawWeeklyCounts = [1.2, 1.8, 1.6, 2.5, 2.3, 3.2, 3.0, 4.1, 3.8, 4.6, 4.4, 5.2, 5.6, 5.9];
-        $bookingDemandChart = $this->buildBookingDemandSplineChart($rawWeeklyCounts);
+        $bookingDemandChart = $this->buildBookingDemandSplineChart($rawWeeklyCounts, 560, 192, 26, 14, 14, 28);
+        $bookingDemandChartMobile = $this->buildBookingDemandSplineChart($rawWeeklyCounts, 360, 215, 22, 10, 10, 26);
 
         $activeLoansCount = $activeCount;
 
@@ -106,6 +107,7 @@ class DashboardController extends Controller
             'returnedCount',
             'overdueCount',
             'bookingDemandChart',
+            'bookingDemandChartMobile',
             'tutorialsCount',
             'userLoans',
             'featuredEquipments',
@@ -138,18 +140,20 @@ class DashboardController extends Controller
      * @param  array<int, int|float>  $weeklyValues
      * @return array<string, mixed>
      */
-    private function buildBookingDemandSplineChart(array $weeklyValues): array
+    private function buildBookingDemandSplineChart(
+        array $weeklyValues,
+        int $width = 560,
+        int $height = 192,
+        int $padLeft = 26,
+        int $padRight = 14,
+        int $padTop = 14,
+        int $padBottom = 28
+    ): array
     {
         $values = array_values($weeklyValues);
         $count = count($values);
         $maxY = 6;
 
-        $width = 560;
-        $height = 192;
-        $padLeft = 26;
-        $padRight = 14;
-        $padTop = 14;
-        $padBottom = 28;
         $plotWidth = $width - $padLeft - $padRight;
         $plotHeight = $height - $padTop - $padBottom;
         $baseY = $padTop + $plotHeight;

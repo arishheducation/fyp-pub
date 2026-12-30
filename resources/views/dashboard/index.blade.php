@@ -102,37 +102,40 @@
 
             <!-- Lajur Kiri (6 Kolum): Baris Atas 3 Blok (Foto → Info → Kredit Tengah) + Graf Area Interaktif W1–W14 -->
             <div class="lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <!-- Baris Atas: 3 Blok Mendatar Kompak & Seimbang (Anjak Keseluruhan ~0.5cm ke Kiri pada Desktop) -->
+                <!-- Baris Atas: Mobile (Baris 1: Info Kiri + Foto Kanan, Baris 2: Kredit + Cemerlang Bersebelahan Tengah) | Desktop md: Kekal 3 Blok Mendatar -->
                 <div class="flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl mx-auto md:-ml-[0.5cm] w-full">
-                    <!-- 1. Kiri: Foto Profil Kompak (Anjak ~1cm ke Kanan pada Desktop) -->
-                    @if($user->profile_photo)
-                        <img src="{{ asset($user->profile_photo) }}"
-                             alt="{{ $user->name }}"
-                             class="w-28 h-28 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square object-cover object-top rounded-2xl shrink-0 border border-slate-200 mx-auto md:mx-0 md:ml-[1cm]">
-                    @else
-                        <div class="w-28 h-28 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square rounded-2xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-3xl shrink-0 mx-auto md:mx-0 md:ml-[1cm]">
-                            {{ $user->initials }}
+                    <!-- Pembungkus Mobile (Info Kiri, Foto Kanan) — Telus pada Desktop (md:contents) -->
+                    <div class="flex flex-row items-center justify-between gap-3 md:contents">
+                        <!-- 1. Info Pelajar (Kiri di Mobile, Tengah di Desktop) -->
+                        <div class="order-1 md:order-2 flex-1 min-w-0 flex flex-col justify-center text-left space-y-0.5">
+                            <div class="text-lg xl:text-xl font-extrabold text-[#1B2A4A] leading-tight">
+                                {{ $user->name }}
+                            </div>
+                            <div class="text-xs font-bold text-[#6B1D2F] tracking-wide">
+                                {{ $user->matric_no }}
+                            </div>
+                            <div class="text-xs text-slate-600 truncate">
+                                {{ $user->email }}
+                            </div>
+                            <div class="text-xs text-slate-500 leading-snug">
+                                {{ $studentFaculty }}
+                            </div>
                         </div>
-                    @endif
 
-                    <!-- 2. Tengah: Info Pelajar (Skala Kompak & Seimbang) -->
-                    <div class="flex-1 min-w-0 flex flex-col justify-center text-center md:text-left space-y-0.5">
-                        <div class="text-lg xl:text-xl font-extrabold text-[#1B2A4A] leading-tight">
-                            {{ $user->name }}
-                        </div>
-                        <div class="text-xs font-bold text-[#6B1D2F] tracking-wide">
-                            {{ $user->matric_no }}
-                        </div>
-                        <div class="text-xs text-slate-600 truncate">
-                            {{ $user->email }}
-                        </div>
-                        <div class="text-xs text-slate-500 leading-snug">
-                            {{ $studentFaculty }}
-                        </div>
+                        <!-- 2. Foto Profil (Kanan di Mobile, Kiri + Anjak ~1cm di Desktop) -->
+                        @if($user->profile_photo)
+                            <img src="{{ asset($user->profile_photo) }}"
+                                 alt="{{ $user->name }}"
+                                 class="order-2 md:order-1 w-20 h-20 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square object-cover object-top rounded-xl md:rounded-2xl shrink-0 border border-slate-200 md:ml-[1cm]">
+                        @else
+                            <div class="order-2 md:order-1 w-20 h-20 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square rounded-xl md:rounded-2xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-2xl md:text-3xl shrink-0 md:ml-[1cm]">
+                                {{ $user->initials }}
+                            </div>
+                        @endif
                     </div>
 
-                    <!-- 3. Kanan: Blok Kredit Skor (Selari Tepi Atas-Bawah dengan Foto Profil) -->
-                    <div class="shrink-0 flex flex-col items-center justify-between md:h-[120px] xl:h-[132px] gap-2 md:gap-0"
+                    <!-- 3. Blok Kredit Skor: Mobile (Bersebelahan & Ditengahkan) | Desktop md: (Bulatan Atas + Lencana Bawah) -->
+                    <div class="shrink-0 md:order-3 flex flex-row md:flex-col items-center justify-center md:justify-between gap-3 md:gap-0 mx-auto md:mx-0 md:h-[120px] xl:h-[132px]"
                          x-data="{
                              targetScore: {{ $creditScore }},
                              displayScore: {{ $creditScore }},
@@ -191,7 +194,7 @@
                              }
                          }"
                          x-init="initCreditWidget()">
-                        <div class="relative w-[90px] h-[90px] xl:w-[100px] xl:h-[100px] mx-auto flex items-center justify-center">
+                        <div class="relative w-[90px] h-[90px] xl:w-[100px] xl:h-[100px] md:mx-auto flex items-center justify-center shrink-0">
                             <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
                                 <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="8.5" fill="transparent" />
                                 <circle cx="50" cy="50" r="42"
@@ -211,14 +214,218 @@
                             </div>
                         </div>
 
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $creditBadgeClass }}">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 {{ $creditBadgeClass }}">
                             {{ $creditBadgeLabel }}
                         </span>
                     </div>
                 </div>
 
-                <!-- Bahagian Bawah: Smooth Area Chart Interaktif Penuh Lebar (Tanpa Garis Pembahagi & Tanpa Header Teks) -->
-                <div class="w-full flex-1 flex items-center mt-5"
+                <!-- Bahagian Bawah (MOBILE SAHAJA < md): Jarak ~0.5cm & Ketinggian Graf Lebih Tinggi (~+1.5cm) -->
+                <div class="block md:hidden w-full mt-[0.5cm]"
+                     x-data="{
+                         points: @js($bookingDemandChartMobile['points']),
+                         svgWidth: {{ $bookingDemandChartMobile['width'] }},
+                         svgHeight: {{ $bookingDemandChartMobile['height'] }},
+                         baseY: {{ $bookingDemandChartMobile['baseY'] }},
+                         lineLength: 700,
+                         lineOffset: 0,
+                         clipWidth: {{ $bookingDemandChartMobile['width'] }},
+                         chartAnimated: false,
+                         areaRevealed: true,
+                         activeIndex: null,
+                         get activePoint() {
+                             return this.activeIndex !== null ? this.points[this.activeIndex] : null;
+                         },
+                         get tooltipAlignClass() {
+                             if (this.activeIndex === null) return '-translate-x-1/2';
+                             if (this.activeIndex <= 2) return '-translate-x-[15%]';
+                             if (this.activeIndex >= this.points.length - 3) return '-translate-x-[85%]';
+                             return '-translate-x-1/2';
+                         },
+                         handlePointerMove(event) {
+                             const svg = this.$refs.bookingSvgMobile;
+                             if (!svg || !this.points.length) return;
+                             const rect = svg.getBoundingClientRect();
+                             if (!rect.width) return;
+                             const clientX = event.touches && event.touches.length ? event.touches[0].clientX : event.clientX;
+                             const relX = ((clientX - rect.left) / rect.width) * this.svgWidth;
+
+                             let nearest = 0;
+                             let minDist = Infinity;
+                             for (let i = 0; i < this.points.length; i++) {
+                                 const dist = Math.abs(this.points[i].x - relX);
+                                 if (dist < minDist) {
+                                     minDist = dist;
+                                     nearest = i;
+                                 }
+                             }
+                             this.activeIndex = nearest;
+                         },
+                         clearHover() {
+                             this.activeIndex = null;
+                         },
+                         animateChart() {
+                             const lineEl = this.$refs.bookingLineMobile;
+                             const len = lineEl && typeof lineEl.getTotalLength === 'function'
+                                 ? Math.ceil(lineEl.getTotalLength())
+                                 : 700;
+                             this.lineLength = len;
+
+                             if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                 this.chartAnimated = false;
+                                 this.lineOffset = 0;
+                                 this.clipWidth = this.svgWidth;
+                                 this.areaRevealed = true;
+                                 return;
+                             }
+
+                             this.chartAnimated = false;
+                             this.lineOffset = len;
+                             this.clipWidth = 0;
+                             this.areaRevealed = false;
+
+                             requestAnimationFrame(() => {
+                                 requestAnimationFrame(() => {
+                                     this.chartAnimated = true;
+                                     this.lineOffset = 0;
+                                     this.clipWidth = this.svgWidth;
+                                     this.areaRevealed = true;
+                                 });
+                             });
+                         },
+                         initChart() {
+                             this.animateChart();
+                             const replay = () => this.animateChart();
+                             window.addEventListener('pageshow', (e) => { if (e.persisted) replay(); });
+                             document.addEventListener('turbo:load', replay);
+                             document.addEventListener('livewire:navigated', replay);
+                         }
+                     }"
+                     x-init="initChart()">
+                    <div class="relative w-full select-none"
+                         @mousemove="handlePointerMove($event)"
+                         @touchstart.passive="handlePointerMove($event)"
+                         @touchmove.passive="handlePointerMove($event)"
+                         @mouseleave="clearHover()">
+
+                        <!-- Tooltip Gelap Mobile -->
+                        <div x-show="activePoint !== null"
+                             x-cloak
+                             style="display: none;"
+                             class="pointer-events-none absolute z-20 transition-all duration-150 ease-out"
+                             :class="tooltipAlignClass"
+                             :style="activePoint ? ('left: ' + ((activePoint.x / svgWidth) * 100) + '%; top: ' + Math.max(2, ((activePoint.y / svgHeight) * 100) - 16) + '%;') : ''">
+                            <div class="px-3 py-1.5 rounded-xl bg-[#111827] text-white shadow-lg border border-white/10 whitespace-nowrap text-center">
+                                <div class="text-xs font-extrabold tracking-tight"
+                                     x-text="activePoint ? (activePoint.week + ' · ' + activePoint.value + ' tempahan') : ''"></div>
+                            </div>
+                        </div>
+
+                        <svg x-ref="bookingSvgMobile"
+                             viewBox="0 0 {{ $bookingDemandChartMobile['width'] }} {{ $bookingDemandChartMobile['height'] }}"
+                             class="w-full h-[215px] min-h-[215px] overflow-visible cursor-crosshair"
+                             role="img"
+                             aria-label="Graf interaktif permintaan tempahan makmal W1 hingga W14 (paparan telefon)">
+                            <defs>
+                                <linearGradient id="pubBookingAreaGradMobile" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#1B2A4A" stop-opacity="0.24" />
+                                    <stop offset="55%" stop-color="#6B1D2F" stop-opacity="0.11" />
+                                    <stop offset="100%" stop-color="#1B2A4A" stop-opacity="0.00" />
+                                </linearGradient>
+                                <linearGradient id="pubBookingLineGradMobile" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#1B2A4A" />
+                                    <stop offset="100%" stop-color="#6B1D2F" />
+                                </linearGradient>
+                                <clipPath id="pubBookingRevealClipMobile">
+                                    <rect x="0"
+                                          y="0"
+                                          :width="clipWidth"
+                                          height="{{ $bookingDemandChartMobile['height'] }}"
+                                          :style="chartAnimated
+                                              ? 'transition: width 1300ms cubic-bezier(0.22, 1, 0.36, 1);'
+                                              : 'transition: none;'" />
+                                </clipPath>
+                            </defs>
+
+                            @foreach($bookingDemandChartMobile['yTicks'] as $tick)
+                                <line x1="{{ $bookingDemandChartMobile['padLeft'] }}"
+                                      y1="{{ $tick['y'] }}"
+                                      x2="{{ $bookingDemandChartMobile['width'] - $bookingDemandChartMobile['padRight'] }}"
+                                      y2="{{ $tick['y'] }}"
+                                      stroke="#F1F5F9"
+                                      stroke-width="1" />
+                                <text x="{{ $bookingDemandChartMobile['padLeft'] - 7 }}"
+                                      y="{{ $tick['y'] + 3.5 }}"
+                                      text-anchor="end"
+                                      fill="#64748B"
+                                      font-size="9.5"
+                                      font-weight="600">{{ $tick['value'] }}</text>
+                            @endforeach
+
+                            <line x1="{{ $bookingDemandChartMobile['padLeft'] }}"
+                                  y1="{{ $bookingDemandChartMobile['baseY'] }}"
+                                  x2="{{ $bookingDemandChartMobile['width'] - $bookingDemandChartMobile['padRight'] }}"
+                                  y2="{{ $bookingDemandChartMobile['baseY'] }}"
+                                  stroke="#E2E8F0"
+                                  stroke-width="1" />
+
+                            <g clip-path="url(#pubBookingRevealClipMobile)">
+                                <path d="{{ $bookingDemandChartMobile['areaPath'] }}"
+                                      fill="url(#pubBookingAreaGradMobile)"
+                                      :style="chartAnimated
+                                          ? 'transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(' + (areaRevealed ? 1 : 0) + '); opacity: ' + (areaRevealed ? 1 : 0.1) + '; transition: transform 1300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 900ms ease-out;'
+                                          : 'transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(' + (areaRevealed ? 1 : 0) + '); opacity: ' + (areaRevealed ? 1 : 0.1) + '; transition: none;'" />
+                            </g>
+
+                            <path x-ref="bookingLineMobile"
+                                  d="{{ $bookingDemandChartMobile['linePath'] }}"
+                                  fill="none"
+                                  stroke="url(#pubBookingLineGradMobile)"
+                                  stroke-width="2.4"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  :stroke-dasharray="lineLength"
+                                  :stroke-dashoffset="lineOffset"
+                                  :style="chartAnimated
+                                      ? 'transition: stroke-dashoffset 1300ms cubic-bezier(0.22, 1, 0.36, 1);'
+                                      : 'transition: none;'" />
+
+                            <g x-show="activePoint !== null" x-cloak style="display: none;">
+                                <line :x1="activePoint ? activePoint.x : 0"
+                                      :y1="activePoint ? activePoint.y : 0"
+                                      :x2="activePoint ? activePoint.x : 0"
+                                      y2="{{ $bookingDemandChartMobile['baseY'] }}"
+                                      stroke="#1B2A4A"
+                                      stroke-opacity="0.45"
+                                      stroke-width="1.25"
+                                      stroke-dasharray="3 3" />
+                                <circle :cx="activePoint ? activePoint.x : 0"
+                                        :cy="activePoint ? activePoint.y : 0"
+                                        r="7"
+                                        fill="#6B1D2F"
+                                        fill-opacity="0.16" />
+                                <circle :cx="activePoint ? activePoint.x : 0"
+                                        :cy="activePoint ? activePoint.y : 0"
+                                        r="4"
+                                        fill="#1B2A4A"
+                                        stroke="#FFFFFF"
+                                        stroke-width="2" />
+                            </g>
+
+                            @foreach($bookingDemandChartMobile['points'] as $idx => $pt)
+                                <text x="{{ $pt['x'] }}"
+                                      y="{{ $bookingDemandChartMobile['baseY'] + 16 }}"
+                                      text-anchor="middle"
+                                      font-size="8"
+                                      :fill="activeIndex === {{ $idx }} ? '#6B1D2F' : '#64748B'"
+                                      :font-weight="activeIndex === {{ $idx }} ? '800' : '600'">{{ $pt['week'] }}</text>
+                            @endforeach
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Bahagian Bawah (DESKTOP md: KEKAL TIDAK DIUBAH): Smooth Area Chart Interaktif Penuh Lebar -->
+                <div class="hidden md:flex w-full flex-1 items-center mt-5"
                      x-data="{
                          points: @js($bookingDemandChart['points']),
                          svgWidth: {{ $bookingDemandChart['width'] }},
