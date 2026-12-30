@@ -104,28 +104,28 @@
             <div class="lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <!-- Baris Atas: Mobile (Baris 1: Info Kiri + Foto Kanan, Baris 2: Kredit + Cemerlang Bersebelahan Tengah) | Desktop md: Kekal 3 Blok Mendatar -->
                 <div class="flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl mx-auto md:-ml-[0.5cm] w-full">
-                    <!-- Pembungkus Mobile (Foto Kiri, Info Kanan) — Telus pada Desktop (md:contents) -->
-                    <div class="flex flex-row items-center justify-between gap-3 md:contents">
-                        <!-- 1. Foto Profil (Kiri di Mobile, Kiri + Anjak ~1cm di Desktop) -->
+                    <!-- Pembungkus Mobile (Bertingkat & Berpusat: Foto di Atas, Info di Bawah) — Telus pada Desktop (md:contents) -->
+                    <div class="flex flex-col items-center text-center gap-3 md:contents">
+                        <!-- 1. Foto Profil (Atas Tengah di Mobile, Kiri + Anjak ~1cm di Desktop) -->
                         @if($user->profile_photo)
                             <img src="{{ asset($user->profile_photo) }}"
                                  alt="{{ $user->name }}"
-                                 class="order-1 md:order-1 w-20 h-20 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square object-cover object-top rounded-xl md:rounded-2xl shrink-0 border border-slate-200 md:ml-[1cm]">
+                                 class="order-1 md:order-1 w-28 h-28 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square object-cover object-top rounded-2xl shrink-0 border border-slate-200 mx-auto md:mx-0 md:ml-[1cm]">
                         @else
-                            <div class="order-1 md:order-1 w-20 h-20 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square rounded-xl md:rounded-2xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-2xl md:text-3xl shrink-0 md:ml-[1cm]">
+                            <div class="order-1 md:order-1 w-28 h-28 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square rounded-2xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-3xl shrink-0 mx-auto md:mx-0 md:ml-[1cm]">
                                 {{ $user->initials }}
                             </div>
                         @endif
 
-                        <!-- 2. Info Pelajar (Kanan di Mobile, Tengah di Desktop) -->
-                        <div class="order-2 md:order-2 flex-1 min-w-0 flex flex-col justify-center text-left space-y-0.5">
+                        <!-- 2. Info Pelajar (Berpusat di Bawah Foto pada Mobile, Tengah Jajar Kiri di Desktop) -->
+                        <div class="order-2 md:order-2 flex-1 min-w-0 flex flex-col justify-center items-center md:items-start text-center md:text-left space-y-0.5">
                             <div class="text-lg xl:text-xl font-extrabold text-[#1B2A4A] leading-tight">
                                 {{ $user->name }}
                             </div>
                             <div class="text-xs font-bold text-[#6B1D2F] tracking-wide">
                                 {{ $user->matric_no }}
                             </div>
-                            <div class="text-xs text-slate-600 truncate">
+                            <div class="text-xs text-slate-600 truncate max-w-full">
                                 {{ $user->email }}
                             </div>
                             <div class="text-xs text-slate-500 leading-snug">
