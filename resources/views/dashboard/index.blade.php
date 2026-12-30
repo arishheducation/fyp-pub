@@ -102,37 +102,37 @@
 
             <!-- Lajur Kiri (6 Kolum): Baris Atas 3 Blok (Foto → Info → Kredit Tengah) + Graf Area Interaktif W1–W14 -->
             <div class="lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <!-- Baris Atas: 3 Blok Mendatar Sama Tinggi & Seimbang (Foto Profil → Info Pelajar → Kredit Skor) -->
-                <div class="flex flex-col md:flex-row items-stretch justify-between gap-5 xl:gap-8 max-w-5xl mx-auto w-full">
-                    <!-- 1. Kiri: Foto Profil Sama Tinggi dengan Blok Kredit Skor -->
+                <!-- Baris Atas: 3 Blok Mendatar Kompak & Seimbang (Foto Profil Anjak ~1cm → Info Pelajar → Kredit Skor) -->
+                <div class="flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl mx-auto w-full">
+                    <!-- 1. Kiri: Foto Profil Kompak (Anjak ~1cm ke Kanan pada Desktop) -->
                     @if($user->profile_photo)
                         <img src="{{ asset($user->profile_photo) }}"
                              alt="{{ $user->name }}"
-                             class="w-36 h-36 md:w-[144px] md:h-[144px] xl:w-[168px] xl:h-[168px] aspect-square object-cover object-top rounded-2xl shrink-0 border border-slate-200 mx-auto md:mx-0">
+                             class="w-28 h-28 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square object-cover object-top rounded-2xl shrink-0 border border-slate-200 mx-auto md:mx-0 md:ml-[1cm]">
                     @else
-                        <div class="w-36 h-36 md:w-[144px] md:h-[144px] xl:w-[168px] xl:h-[168px] aspect-square rounded-2xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-4xl shrink-0 mx-auto md:mx-0">
+                        <div class="w-28 h-28 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square rounded-2xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-3xl shrink-0 mx-auto md:mx-0 md:ml-[1cm]">
                             {{ $user->initials }}
                         </div>
                     @endif
 
-                    <!-- 2. Tengah: Info Pelajar (Dinaikkan 1 Saiz Fon & Ditegakkan di Tengah) -->
-                    <div class="flex-1 min-w-0 flex flex-col justify-center text-center md:text-left space-y-1">
-                        <div class="text-xl xl:text-2xl font-extrabold text-[#1B2A4A] leading-tight">
+                    <!-- 2. Tengah: Info Pelajar (Skala Kompak & Seimbang) -->
+                    <div class="flex-1 min-w-0 flex flex-col justify-center text-center md:text-left space-y-0.5">
+                        <div class="text-lg xl:text-xl font-extrabold text-[#1B2A4A] leading-tight">
                             {{ $user->name }}
                         </div>
-                        <div class="text-sm font-bold text-[#6B1D2F] tracking-wide">
+                        <div class="text-xs font-bold text-[#6B1D2F] tracking-wide">
                             {{ $user->matric_no }}
                         </div>
-                        <div class="text-sm text-slate-600 truncate">
+                        <div class="text-xs text-slate-600 truncate">
                             {{ $user->email }}
                         </div>
-                        <div class="text-sm text-slate-500 leading-snug">
+                        <div class="text-xs text-slate-500 leading-snug">
                             {{ $studentFaculty }}
                         </div>
                     </div>
 
-                    <!-- 3. Kanan: Blok Kredit Skor (Tepi Atas & Bawah Selari Tepat dengan Foto Profil) -->
-                    <div class="shrink-0 flex flex-col items-center justify-between md:h-[144px] xl:h-[168px] gap-2.5 md:gap-0"
+                    <!-- 3. Kanan: Blok Kredit Skor (Selari Tepi Atas-Bawah dengan Foto Profil) -->
+                    <div class="shrink-0 flex flex-col items-center justify-between md:h-[120px] xl:h-[132px] gap-2 md:gap-0"
                          x-data="{
                              targetScore: {{ $creditScore }},
                              displayScore: {{ $creditScore }},
@@ -191,7 +191,7 @@
                              }
                          }"
                          x-init="initCreditWidget()">
-                        <div class="relative w-[108px] h-[108px] xl:w-[126px] xl:h-[126px] mx-auto flex items-center justify-center">
+                        <div class="relative w-[90px] h-[90px] xl:w-[100px] xl:h-[100px] mx-auto flex items-center justify-center">
                             <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
                                 <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="8.5" fill="transparent" />
                                 <circle cx="50" cy="50" r="42"
@@ -205,23 +205,20 @@
                                         fill="transparent" />
                             </svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                <span class="text-2xl font-black text-slate-900 leading-none tabular-nums"
+                                <span class="text-xl font-black text-slate-900 leading-none tabular-nums"
                                       x-text="displayScore + '%'">{{ $creditScore }}%</span>
-                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">KREDIT</span>
+                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">KREDIT</span>
                             </div>
                         </div>
 
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $creditBadgeClass }}">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $creditBadgeClass }}">
                             {{ $creditBadgeLabel }}
                         </span>
                     </div>
                 </div>
 
-                <!-- Garis Pemisah Nipis -->
-                <div class="border-t border-slate-100 my-4"></div>
-
-                <!-- Bahagian Bawah: Smooth Area Chart Interaktif Penuh Lebar (Tanpa Header Teks) -->
-                <div class="w-full flex-1 flex items-center"
+                <!-- Bahagian Bawah: Smooth Area Chart Interaktif Penuh Lebar (Tanpa Garis Pembahagi & Tanpa Header Teks) -->
+                <div class="w-full flex-1 flex items-center mt-5"
                      x-data="{
                          points: @js($bookingDemandChart['points']),
                          svgWidth: {{ $bookingDemandChart['width'] }},
