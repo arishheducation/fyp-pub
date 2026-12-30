@@ -95,6 +95,11 @@ class DashboardUpgradeTest extends TestCase
         $response->assertSee('x-ref="bookingLine"', false);
         $response->assertSee('handlePointerMove($event)', false);
         $response->assertSee("activePoint.week + ' · ' + activePoint.value + ' tempahan'", false);
+        $chartData = $response->viewData('bookingDemandChart');
+        $this->assertSame(
+            [2, 1, 3, 5, 4, 2, 3, 6, 5, 3, 2, 4, 6, 3],
+            array_column($chartData['points'], 'value')
+        );
         for ($w = 1; $w <= 14; $w++) {
             $response->assertSee('>W' . $w . '</text>', false);
         }
