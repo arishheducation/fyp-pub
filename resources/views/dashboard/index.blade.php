@@ -100,43 +100,40 @@
         <section aria-label="Profil Pelajar, Kredit Skor & Rekod Pinjaman"
                  class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-            <!-- Lajur Kiri (6 Kolum): Kad Profil Pelajar + Kredit Skor & Graf Keaktifan -->
+            <!-- Lajur Kiri (6 Kolum): Baris Atas 3 Blok (Foto → Info → Kredit) + Graf Permintaan Tempahan W1–W14 -->
             <div class="lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <!-- Bahagian Atas: Foto Profil & 4 Baris Ringkas -->
-                <div class="flex items-center gap-4">
-                    @if($user->profile_photo)
-                        <img src="{{ asset($user->profile_photo) }}"
-                             alt="{{ $user->name }}"
-                             class="w-24 h-24 rounded-xl object-cover object-top shrink-0 border border-slate-200">
-                    @else
-                        <div class="w-24 h-24 rounded-xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-2xl shrink-0">
-                            {{ $user->initials }}
-                        </div>
-                    @endif
+                <!-- Baris Atas: 3 Blok Mendatar (Foto Profil → Info Pelajar → Bulatan Kredit Skor) -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-6">
+                    <!-- Kiri & Tengah: Foto Profil + Info Pelajar -->
+                    <div class="flex items-center gap-4 min-w-0 flex-1 w-full sm:w-auto">
+                        @if($user->profile_photo)
+                            <img src="{{ asset($user->profile_photo) }}"
+                                 alt="{{ $user->name }}"
+                                 class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover object-top shrink-0 border border-slate-200">
+                        @else
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-2xl shrink-0">
+                                {{ $user->initials }}
+                            </div>
+                        @endif
 
-                    <div class="min-w-0 flex-1 space-y-1">
-                        <div class="text-base sm:text-lg font-extrabold text-[#1B2A4A] leading-snug truncate">
-                            {{ $user->name }}
-                        </div>
-                        <div class="text-xs font-bold text-[#6B1D2F] tracking-wide">
-                            {{ $user->matric_no }}
-                        </div>
-                        <div class="text-xs text-slate-600 truncate">
-                            {{ $user->email }}
-                        </div>
-                        <div class="text-xs text-slate-500 truncate">
-                            {{ $studentFaculty }}
+                        <div class="min-w-0 flex-1 space-y-0.5">
+                            <div class="text-base sm:text-lg font-extrabold text-[#1B2A4A] leading-snug truncate">
+                                {{ $user->name }}
+                            </div>
+                            <div class="text-xs font-bold text-[#6B1D2F] tracking-wide">
+                                {{ $user->matric_no }}
+                            </div>
+                            <div class="text-xs text-slate-600 truncate">
+                                {{ $user->email }}
+                            </div>
+                            <div class="text-xs text-slate-500 truncate">
+                                {{ $studentFaculty }}
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Garis Pemisah Nipis -->
-                <div class="border-t border-slate-100 my-5"></div>
-
-                <!-- Bahagian Bawah: Kredit Skor (Tengah di Kiri) + Graf Keaktifan Pelajar (Kanan) -->
-                <div class="flex flex-col sm:flex-row items-center gap-6 flex-1">
-                    <!-- Kiri: Bulatan Kredit Skor + Badge Status (Tepat di Tengah Ruang Kiri + Animasi Masuk) -->
-                    <div class="flex-1 flex flex-col items-center justify-center"
+                    <!-- Kanan: Bulatan Kredit Skor + Badge Status (Dengan Animasi Masuk Serentak) -->
+                    <div class="shrink-0 flex flex-col items-center justify-center"
                          x-data="{
                              targetScore: {{ $creditScore }},
                              displayScore: {{ $creditScore }},
@@ -145,7 +142,6 @@
                              ringAnimated: false,
                              rafId: null,
                              cubicOut(t) {
-                                 // Padanan halus cubic-bezier(0.22, 1, 0.36, 1)
                                  return 1 - Math.pow(1 - t, 4);
                              },
                              animateCredit() {
@@ -196,12 +192,12 @@
                              }
                          }"
                          x-init="initCreditWidget()">
-                        <div class="relative w-32 h-32 flex items-center justify-center">
+                        <div class="relative w-24 h-24 sm:w-[100px] sm:h-[100px] flex items-center justify-center">
                             <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-                                <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="8" fill="transparent" />
+                                <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="8.5" fill="transparent" />
                                 <circle cx="50" cy="50" r="42"
                                         stroke="{{ $ringStrokeColor }}"
-                                        stroke-width="8"
+                                        stroke-width="8.5"
                                         stroke-linecap="round"
                                         stroke-dasharray="{{ number_format($ringCircumference, 2, '.', '') }}"
                                         stroke-dashoffset="{{ number_format($ringOffset, 2, '.', '') }}"
@@ -210,87 +206,165 @@
                                         fill="transparent" />
                             </svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                <span class="text-2xl font-black text-slate-900 leading-none tabular-nums"
+                                <span class="text-xl font-black text-slate-900 leading-none tabular-nums"
                                       x-text="displayScore + '%'">{{ $creditScore }}%</span>
-                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">KREDIT</span>
+                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">KREDIT</span>
                             </div>
                         </div>
 
-                        <span class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $creditBadgeClass }}">
+                        <span class="mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $creditBadgeClass }}">
                             {{ $creditBadgeLabel }}
                         </span>
                     </div>
+                </div>
 
-                    <!-- Kanan: Graf Ringkas Keaktifan Pelajar (SVG Ringan) -->
-                    <div class="w-full sm:w-[58%] shrink-0 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
-                        <div class="flex items-baseline justify-between gap-2 mb-3">
-                            <div class="text-xs font-extrabold text-[#1B2A4A] tracking-tight">
-                                Keaktifan Pelajar
+                <!-- Garis Pemisah Nipis -->
+                <div class="border-t border-slate-100 my-5"></div>
+
+                <!-- Bahagian Bawah: Graf Area Penuh Lebar — Permintaan Tempahan Makmal (W1 – W14) -->
+                <div class="w-full flex-1 flex flex-col justify-between"
+                     x-data="{
+                         lineLength: 900,
+                         lineOffset: 0,
+                         chartAnimated: false,
+                         areaRevealed: true,
+                         animateChart() {
+                             const lineEl = this.$refs.bookingLine;
+                             const len = lineEl && typeof lineEl.getTotalLength === 'function'
+                                 ? Math.ceil(lineEl.getTotalLength())
+                                 : 900;
+                             this.lineLength = len;
+
+                             if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                 this.chartAnimated = false;
+                                 this.lineOffset = 0;
+                                 this.areaRevealed = true;
+                                 return;
+                             }
+
+                             this.chartAnimated = false;
+                             this.lineOffset = len;
+                             this.areaRevealed = false;
+
+                             requestAnimationFrame(() => {
+                                 requestAnimationFrame(() => {
+                                     this.chartAnimated = true;
+                                     this.lineOffset = 0;
+                                     this.areaRevealed = true;
+                                 });
+                             });
+                         },
+                         initChart() {
+                             this.animateChart();
+                             const replay = () => this.animateChart();
+                             window.addEventListener('pageshow', (e) => { if (e.persisted) replay(); });
+                             document.addEventListener('turbo:load', replay);
+                             document.addEventListener('livewire:navigated', replay);
+                         }
+                     }"
+                     x-init="initChart()">
+                    <!-- Tajuk & Petunjuk Minggu Paling Kurang Tempahan -->
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                        <div>
+                            <div class="text-sm font-extrabold text-[#1B2A4A] tracking-tight">
+                                Permintaan Tempahan Makmal (W1 – W14)
                             </div>
-                            <span class="text-[11px] font-semibold text-[#6B1D2F]">
-                                {{ $activityTotal }} aktiviti · 6 minggu
-                            </span>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                Minggu paling kurang tempahan:
+                                <span class="font-bold text-[#6B1D2F]">{{ $bookingDemandChart['lowestSummary'] }}</span>
+                                ({{ $bookingDemandChart['minValue'] }} tempahan)
+                            </p>
                         </div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Bil. Tempahan / Minggu
+                        </span>
+                    </div>
 
-                        @php
-                            $chartWidth = 240;
-                            $chartHeight = 94;
-                            $barAreaHeight = 64;
-                            $topOffset = 14;
-                            $barWidth = 22;
-                            $slotWidth = $chartWidth / max(1, count($activityWeeks));
-                        @endphp
-
-                        <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}"
-                             class="w-full h-24 overflow-visible"
+                    <!-- Area Chart Smooth Spline SVG Penuh Lebar -->
+                    <div class="w-full rounded-xl border border-slate-100 bg-slate-50/60 px-2 pt-3 pb-2">
+                        <svg viewBox="0 0 {{ $bookingDemandChart['width'] }} {{ $bookingDemandChart['height'] }}"
+                             class="w-full h-44 sm:h-48 overflow-visible"
                              role="img"
-                             aria-label="Graf Keaktifan Pelajar 6 minggu terkini">
-                            <!-- Garis panduan mendatar halus -->
-                            <line x1="0" y1="{{ $topOffset }}" x2="{{ $chartWidth }}" y2="{{ $topOffset }}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3" />
-                            <line x1="0" y1="{{ $topOffset + ($barAreaHeight / 2) }}" x2="{{ $chartWidth }}" y2="{{ $topOffset + ($barAreaHeight / 2) }}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3" />
-                            <line x1="0" y1="{{ $topOffset + $barAreaHeight }}" x2="{{ $chartWidth }}" y2="{{ $topOffset + $barAreaHeight }}" stroke="#CBD5E1" stroke-width="1" />
+                             aria-label="Graf Permintaan Tempahan Makmal dari W1 hingga W14">
+                            <defs>
+                                <linearGradient id="pubBookingAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#6B1D2F" stop-opacity="0.30" />
+                                    <stop offset="55%" stop-color="#1B2A4A" stop-opacity="0.14" />
+                                    <stop offset="100%" stop-color="#1B2A4A" stop-opacity="0.01" />
+                                </linearGradient>
+                                <linearGradient id="pubBookingLineGrad" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#1B2A4A" />
+                                    <stop offset="100%" stop-color="#6B1D2F" />
+                                </linearGradient>
+                            </defs>
 
-                            @foreach($activityWeeks as $idx => $wk)
-                                @php
-                                    $barH = $wk['count'] > 0
-                                        ? max(10, round(($wk['count'] / $activityMax) * $barAreaHeight))
-                                        : 4;
-                                    $barX = round(($idx * $slotWidth) + (($slotWidth - $barWidth) / 2));
-                                    $barY = $topOffset + $barAreaHeight - $barH;
-                                    $centerX = round($barX + ($barWidth / 2));
-                                    $barFill = $wk['is_current'] ? '#6B1D2F' : ($wk['count'] > 0 ? '#1B2A4A' : '#CBD5E1');
-                                @endphp
+                            <!-- Garis Grid Mendatar Nipis & Label Paksi-Y (1 hingga 6) -->
+                            @foreach($bookingDemandChart['yTicks'] as $tick)
+                                <line x1="{{ $bookingDemandChart['padLeft'] }}"
+                                      y1="{{ $tick['y'] }}"
+                                      x2="{{ $bookingDemandChart['width'] - $bookingDemandChart['padRight'] }}"
+                                      y2="{{ $tick['y'] }}"
+                                      stroke="#E2E8F0"
+                                      stroke-width="1" />
+                                <text x="{{ $bookingDemandChart['padLeft'] - 8 }}"
+                                      y="{{ $tick['y'] + 3.5 }}"
+                                      text-anchor="end"
+                                      fill="#64748B"
+                                      font-size="10"
+                                      font-weight="600">{{ $tick['value'] }}</text>
+                            @endforeach
+
+                            <!-- Garis Paksi-X (Dasar 0) -->
+                            <line x1="{{ $bookingDemandChart['padLeft'] }}"
+                                  y1="{{ $bookingDemandChart['baseY'] }}"
+                                  x2="{{ $bookingDemandChart['width'] - $bookingDemandChart['padRight'] }}"
+                                  y2="{{ $bookingDemandChart['baseY'] }}"
+                                  stroke="#CBD5E1"
+                                  stroke-width="1" />
+
+                            <!-- Isian Kecerunan Lembut (Menaik dari Paksi-X ke Atas Serentak) -->
+                            <path d="{{ $bookingDemandChart['areaPath'] }}"
+                                  fill="url(#pubBookingAreaGrad)"
+                                  :style="chartAnimated
+                                      ? 'transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(' + (areaRevealed ? 1 : 0) + '); opacity: ' + (areaRevealed ? 1 : 0.15) + '; transition: transform 1300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 900ms ease-out;'
+                                      : 'transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(' + (areaRevealed ? 1 : 0) + '); opacity: ' + (areaRevealed ? 1 : 0.15) + '; transition: none;'" />
+
+                            <!-- Garisan Lengkung Smooth Spline (Melukis dari Kiri ke Kanan) -->
+                            <path x-ref="bookingLine"
+                                  d="{{ $bookingDemandChart['linePath'] }}"
+                                  fill="none"
+                                  stroke="url(#pubBookingLineGrad)"
+                                  stroke-width="2.6"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  :stroke-dasharray="lineLength"
+                                  :stroke-dashoffset="lineOffset"
+                                  :style="chartAnimated
+                                      ? 'transition: stroke-dashoffset 1300ms cubic-bezier(0.22, 1, 0.36, 1);'
+                                      : 'transition: none;'" />
+
+                            <!-- Titik Interaktif & Label Paksi-X (W1 – W14) -->
+                            @foreach($bookingDemandChart['points'] as $pt)
                                 <g>
-                                    @if($wk['count'] > 0)
-                                        <text x="{{ $centerX }}"
-                                              y="{{ $barY - 4 }}"
-                                              text-anchor="middle"
-                                              fill="{{ $wk['is_current'] ? '#6B1D2F' : '#1B2A4A' }}"
-                                              font-size="9"
-                                              font-weight="700">{{ $wk['count'] }}</text>
-                                    @endif
-                                    <rect x="{{ $barX }}"
-                                          y="{{ $barY }}"
-                                          width="{{ $barWidth }}"
-                                          height="{{ $barH }}"
-                                          rx="5"
-                                          fill="{{ $barFill }}">
-                                        <title>{{ $wk['label'] }} ({{ $wk['range'] }}): {{ $wk['count'] }} aktiviti</title>
-                                    </rect>
-                                    <text x="{{ $centerX }}"
-                                          y="{{ $topOffset + $barAreaHeight + 13 }}"
+                                    <circle cx="{{ $pt['x'] }}"
+                                            cy="{{ $pt['y'] }}"
+                                            r="3"
+                                            fill="#FFFFFF"
+                                            stroke="#6B1D2F"
+                                            stroke-width="1.8"
+                                            class="transition-opacity duration-500"
+                                            :style="areaRevealed ? 'opacity: 1;' : 'opacity: 0;'">
+                                        <title>{{ $pt['week'] }}: {{ $pt['value'] }} tempahan makmal</title>
+                                    </circle>
+                                    <text x="{{ $pt['x'] }}"
+                                          y="{{ $bookingDemandChart['baseY'] + 16 }}"
                                           text-anchor="middle"
-                                          fill="{{ $wk['is_current'] ? '#6B1D2F' : '#64748B' }}"
-                                          font-size="9"
-                                          font-weight="{{ $wk['is_current'] ? '700' : '600' }}">{{ $wk['label'] }}</text>
+                                          fill="#64748B"
+                                          font-size="9.5"
+                                          font-weight="600">{{ $pt['week'] }}</text>
                                 </g>
                             @endforeach
                         </svg>
-
-                        <div class="mt-2 flex items-center justify-between text-[10px] text-slate-500">
-                            <span>Log masuk, pinjaman &amp; temu janji</span>
-                            <span class="font-semibold text-[#6B1D2F]">Minggu ini</span>
-                        </div>
                     </div>
                 </div>
             </div>

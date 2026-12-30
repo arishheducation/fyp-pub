@@ -72,22 +72,27 @@ class DashboardUpgradeTest extends TestCase
         $response->assertSee('videos/faculty-intro.mp4');
         $response->assertSee('<video', false);
 
-        // 4. Equal-height 2-column grid (6+6): Left (Profile + Credit Ring + Keaktifan Pelajar chart) & Right (2x2 auto-rows-fr Loan Metrics)
+        // 4. Equal-height 2-column grid (6+6): Top 3-block row (Photo -> Info -> Credit Ring) + Full-width W1-W14 Booking Demand Area Chart
         $response->assertSee('grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch', false);
         $response->assertSee('lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm', false);
-        $response->assertSee('w-24 h-24 rounded-xl', false);
+        $response->assertSee('flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-6', false);
+        $response->assertSee('sm:w-24 sm:h-24 rounded-xl', false);
         $response->assertSee($student->name);
         $response->assertSee($student->matric_no);
         $response->assertSee($student->email);
         $response->assertSee('border-t border-slate-100 my-5', false);
-        $response->assertSee('flex flex-col sm:flex-row items-center gap-6 flex-1', false);
-        $response->assertSee('flex-1 flex flex-col items-center justify-center', false);
         $response->assertSee('cubic-bezier(0.22, 1, 0.36, 1)', false);
         $response->assertSee('requestAnimationFrame', false);
         $response->assertSee(($student->credit_score ?? 100) . '%');
         $response->assertSee('KREDIT');
-        $response->assertSee('Keaktifan Pelajar');
-        $response->assertSee('Graf Keaktifan Pelajar 6 minggu terkini');
+        $response->assertSee('Permintaan Tempahan Makmal (W1 – W14)');
+        $response->assertSee('Minggu paling kurang tempahan:');
+        $response->assertSee('pubBookingAreaGrad', false);
+        $response->assertSee('x-ref="bookingLine"', false);
+        $response->assertSee('scaleY(', false);
+        for ($w = 1; $w <= 14; $w++) {
+            $response->assertSee('>W' . $w . '</text>', false);
+        }
         $response->assertSee('lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 h-full auto-rows-fr', false);
         $response->assertSee('SEDANG DIPINJAM');
         $response->assertSee('MENUNGGU KELULUSAN');

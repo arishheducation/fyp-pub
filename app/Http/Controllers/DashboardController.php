@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Equipment;
-use App\Models\LabAppointment;
 use App\Models\Loan;
 use App\Models\Tutorial;
 use Carbon\Carbon;
@@ -39,33 +38,9 @@ class DashboardController extends Controller
         $returnedCount = (clone $studentLoansBase)->where('status', 'Returned')->count();
         $overdueCount = (clone $studentLoansBase)->where('status', 'Overdue')->count();
 
-        // Weekly Student Activity Data (last 6 weeks: loans + appointments + active sessions)
-        $activityWeeks = [];
-        $now = Carbon::now();
-        for ($i = 5; $i >= 0; $i--) {
-            $weekStart = $now->copy()->startOfWeek()->subWeeks($i);
-            $weekEnd = $weekStart->copy()->endOfWeek();
-
-            $loansInWeek = Loan::where('user_id', $user->id)
-                ->whereBetween('created_at', [$weekStart, $weekEnd])
-                ->count();
-            $appointmentsInWeek = LabAppointment::where('user_id', $user->id)
-                ->whereBetween('created_at', [$weekStart, $weekEnd])
-                ->count();
-
-            // Count current active session in the current week (i === 0) so active student has live baseline
-            $sessionsBaseline = $i === 0 ? 1 : 0;
-            $scoreCount = $loansInWeek + $appointmentsInWeek + $sessionsBaseline;
-
-            $activityWeeks[] = [
-                'label' => 'M' . (6 - $i),
-                'range' => $weekStart->format('d M'),
-                'count' => $scoreCount,
-                'is_current' => $i === 0,
-            ];
-        }
-        $activityMax = max(1, max(array_column($activityWeeks, 'count')));
-        $activityTotal = array_sum(array_column($activityWeeks, 'count'));
+        // Booking demand trend across learning weeks W1–W14 (placeholder ascending data, ready for MySQL query replacement)
+        $rawWeeklyCounts = [1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6];
+        $bookingDemandChart = $this->buildBookingDemandSplineChart($rawWeeklyCounts);
 
         $activeLoansCount = $activeCount;
 
@@ -130,9 +105,7 @@ class DashboardController extends Controller
             'pendingCount',
             'returnedCount',
             'overdueCount',
-            'activityWeeks',
-            'activityMax',
-            'activityTotal',
+            'bookingDemandChart',
             'tutorialsCount',
             'userLoans',
             'featuredEquipments',
@@ -157,5 +130,137 @@ class DashboardController extends Controller
         }
 
         return $fallbackRelative ? asset($fallbackRelative) : null;
+    }
+
+    /**
+     * Build smooth monotone cubic spline SVG paths & coordinates for W1–W14 booking demand chart.
+     *
+     * @param  array<int, int|float>  $weeklyValues
+     * @return array<string, mixed>
+     */
+    private function buildBookingDemandSplineChart(array $weeklyValues): array
+    {
+        $values = array_values($weeklyValues);
+        $count = count($values);
+        $maxY = 6;
+
+        $width = 560;
+        $height = 192;
+        $padLeft = 26;
+        $padRight = 14;
+        $padTop = 14;
+        $padBottom = 28;
+        $plotWidth = $width - $padLeft - $padRight;
+        $plotHeight = $height - $padTop - $padBottom;
+        $baseY = $padTop + $plotHeight;
+
+        $points = [];
+        for ($i = 0; $i < $count; $i++) {
+            $val = max(0, min($maxY, (float) $values[$i]));
+            $x = $count > 1 ? $padLeft + ($i / ($count - 1)) * $plotWidth : $padLeft;
+            $y = $baseY - ($val / $maxY) * $plotHeight;
+            $points[] = [
+                'week' => 'W' . ($i + 1),
+                'value' => $values[$i],
+                'x' => round($x, 2),
+                'y' => round($y, 2),
+            ];
+        }
+
+        // Fritsch–Carlson monotone cubic spline tangents (smooth without overshoot)
+        $dx = [];
+        $slopes = [];
+        for ($i = 0; $i < $count - 1; $i++) {
+            $dx[$i] = $points[$i + 1]['x'] - $points[$i]['x'];
+            $slopes[$i] = ($points[$i + 1]['y'] - $points[$i]['y']) / ($dx[$i] ?: 1);
+        }
+
+        $tangents = array_fill(0, $count, 0.0);
+        if ($count >= 2) {
+            $tangents[0] = $slopes[0];
+            $tangents[$count - 1] = $slopes[$count - 2];
+            for ($i = 1; $i < $count - 1; $i++) {
+                if ($slopes[$i - 1] * $slopes[$i] <= 0) {
+                    $tangents[$i] = 0.0;
+                } else {
+                    $tangents[$i] = ($slopes[$i - 1] + $slopes[$i]) / 2.0;
+                }
+            }
+            for ($i = 0; $i < $count - 1; $i++) {
+                if (abs($slopes[$i]) < 1e-6) {
+                    $tangents[$i] = 0.0;
+                    $tangents[$i + 1] = 0.0;
+                } else {
+                    $alpha = $tangents[$i] / $slopes[$i];
+                    $beta = $tangents[$i + 1] / $slopes[$i];
+                    $hypot = hypot($alpha, $beta);
+                    if ($hypot > 3.0) {
+                        $scale = 3.0 / $hypot;
+                        $tangents[$i] = $scale * $alpha * $slopes[$i];
+                        $tangents[$i + 1] = $scale * $beta * $slopes[$i];
+                    }
+                }
+            }
+        }
+
+        $linePath = '';
+        if ($count > 0) {
+            $linePath = sprintf('M %.2f %.2f', $points[0]['x'], $points[0]['y']);
+            for ($i = 0; $i < $count - 1; $i++) {
+                $h = $dx[$i];
+                $cp1x = $points[$i]['x'] + $h / 3.0;
+                $cp1y = $points[$i]['y'] + $tangents[$i] * $h / 3.0;
+                $cp2x = $points[$i + 1]['x'] - $h / 3.0;
+                $cp2y = $points[$i + 1]['y'] - $tangents[$i + 1] * $h / 3.0;
+                $linePath .= sprintf(
+                    ' C %.2f %.2f, %.2f %.2f, %.2f %.2f',
+                    $cp1x,
+                    $cp1y,
+                    $cp2x,
+                    $cp2y,
+                    $points[$i + 1]['x'],
+                    $points[$i + 1]['y']
+                );
+            }
+        }
+
+        $firstX = $points[0]['x'] ?? $padLeft;
+        $lastX = $points[$count - 1]['x'] ?? ($padLeft + $plotWidth);
+        $areaPath = $linePath !== ''
+            ? sprintf('%s L %.2f %.2f L %.2f %.2f Z', $linePath, $lastX, $baseY, $firstX, $baseY)
+            : '';
+
+        $yTicks = [];
+        for ($tick = 1; $tick <= $maxY; $tick++) {
+            $yTicks[] = [
+                'value' => $tick,
+                'y' => round($baseY - ($tick / $maxY) * $plotHeight, 2),
+            ];
+        }
+
+        $minVal = !empty($values) ? min($values) : 0;
+        $lowestWeeks = [];
+        foreach ($points as $pt) {
+            if ($pt['value'] == $minVal) {
+                $lowestWeeks[] = $pt['week'];
+            }
+        }
+        $lowestSummary = count($lowestWeeks) > 1
+            ? $lowestWeeks[0] . ' – ' . end($lowestWeeks)
+            : ($lowestWeeks[0] ?? 'W1');
+
+        return [
+            'width' => $width,
+            'height' => $height,
+            'padLeft' => $padLeft,
+            'padRight' => $padRight,
+            'baseY' => $baseY,
+            'points' => $points,
+            'yTicks' => $yTicks,
+            'linePath' => $linePath,
+            'areaPath' => $areaPath,
+            'minValue' => $minVal,
+            'lowestSummary' => $lowestSummary,
+        ];
     }
 }
