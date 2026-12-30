@@ -51,9 +51,12 @@ class LandingPageTest extends TestCase
         $response->assertDontSee('Est. 1922');
         $response->assertDontSee('Evolusi Sejarah 100 Tahun UPSI');
         $response->assertSee('sm:w-[102px] sm:h-[102px] object-contain', false);
-        $response->assertSee('PIONEER OF');
-        $response->assertSee('EDUCATIONAL');
-        $response->assertSee('EXCELLENCE');
+        $response->assertSee('WEBSITE');
+        $response->assertSee('PINJAM UNTUK');
+        $response->assertSee('BELAJAR <span class="text-amber-300">PUB</span>', false);
+        $response->assertDontSee('PIONEER OF');
+        $response->assertDontSee('EDUCATIONAL');
+        $response->assertDontSee('EXCELLENCE');
         $response->assertSee('1922 – 1957');
         $response->assertSee('1957 – 1987');
         $response->assertSee('1987 – 1997');

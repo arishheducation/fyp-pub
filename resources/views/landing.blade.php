@@ -245,9 +245,9 @@
                 <div class="max-w-4xl space-y-6 text-white">
                     <!-- Tajuk Utama Besar & Tebal -->
                     <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] text-white uppercase drop-shadow-sm">
-                        PIONEER OF<br>
-                        EDUCATIONAL<br>
-                        <span class="text-amber-300">EXCELLENCE</span>
+                        WEBSITE<br>
+                        PINJAM UNTUK<br>
+                        BELAJAR <span class="text-amber-300">PUB</span>
                     </h1>
 
                     <!-- Penerangan Ringkas Rasmi -->
