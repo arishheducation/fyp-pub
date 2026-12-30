@@ -77,6 +77,8 @@ class DashboardUpgradeTest extends TestCase
         $response->assertSee('lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm', false);
         $response->assertSee('flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl mx-auto md:-ml-[0.5cm] w-full', false);
         $response->assertSee('flex flex-row items-center justify-between gap-3 md:contents', false);
+        $response->assertSee('order-1 md:order-1 w-20 h-20 sm:w-24 sm:h-24', false);
+        $response->assertSee('order-2 md:order-2 flex-1 min-w-0', false);
         $response->assertSee('md:ml-[1cm]', false);
         $response->assertSee('text-lg xl:text-xl font-extrabold text-[#1B2A4A]', false);
         $response->assertSee('flex flex-row md:flex-col items-center justify-center md:justify-between gap-3 md:gap-0 mx-auto md:mx-0 md:h-[120px] xl:h-[132px]', false);
