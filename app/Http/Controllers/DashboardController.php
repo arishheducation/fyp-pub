@@ -38,8 +38,8 @@ class DashboardController extends Controller
         $returnedCount = (clone $studentLoansBase)->where('status', 'Returned')->count();
         $overdueCount = (clone $studentLoansBase)->where('status', 'Overdue')->count();
 
-        // Booking demand trend across learning weeks W1–W14 (wavy placeholder data, ready for MySQL Railway query replacement)
-        $rawWeeklyCounts = [2, 1, 3, 5, 4, 2, 3, 6, 5, 3, 2, 4, 6, 3];
+        // Booking demand trend across learning weeks W1–W14 (gentle upward wavy placeholder data, ready for MySQL Railway query replacement)
+        $rawWeeklyCounts = [1.2, 1.8, 1.6, 2.5, 2.3, 3.2, 3.0, 4.1, 3.8, 4.6, 4.4, 5.2, 5.6, 5.9];
         $bookingDemandChart = $this->buildBookingDemandSplineChart($rawWeeklyCounts);
 
         $activeLoansCount = $activeCount;

@@ -75,7 +75,7 @@ class DashboardUpgradeTest extends TestCase
         // 4. Equal-height 2-column grid (6+6): Compact 3-block top row (+1cm left offset, no divider) + Headerless Interactive W1-W14 Spline Area Chart
         $response->assertSee('grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch', false);
         $response->assertSee('lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm', false);
-        $response->assertSee('flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl mx-auto w-full', false);
+        $response->assertSee('flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl mx-auto md:-ml-[0.5cm] w-full', false);
         $response->assertSee('md:ml-[1cm]', false);
         $response->assertSee('text-lg xl:text-xl font-extrabold text-[#1B2A4A]', false);
         $response->assertSee('flex flex-col items-center justify-between md:h-[120px] xl:h-[132px]', false);
@@ -98,7 +98,7 @@ class DashboardUpgradeTest extends TestCase
         $response->assertSee("activePoint.week + ' · ' + activePoint.value + ' tempahan'", false);
         $chartData = $response->viewData('bookingDemandChart');
         $this->assertSame(
-            [2, 1, 3, 5, 4, 2, 3, 6, 5, 3, 2, 4, 6, 3],
+            [1.2, 1.8, 1.6, 2.5, 2.3, 3.2, 3.0, 4.1, 3.8, 4.6, 4.4, 5.2, 5.6, 5.9],
             array_column($chartData['points'], 'value')
         );
         for ($w = 1; $w <= 14; $w++) {

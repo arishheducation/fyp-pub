@@ -102,8 +102,8 @@
 
             <!-- Lajur Kiri (6 Kolum): Baris Atas 3 Blok (Foto → Info → Kredit Tengah) + Graf Area Interaktif W1–W14 -->
             <div class="lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <!-- Baris Atas: 3 Blok Mendatar Kompak & Seimbang (Foto Profil Anjak ~1cm → Info Pelajar → Kredit Skor) -->
-                <div class="flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl mx-auto w-full">
+                <!-- Baris Atas: 3 Blok Mendatar Kompak & Seimbang (Anjak Keseluruhan ~0.5cm ke Kiri pada Desktop) -->
+                <div class="flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl mx-auto md:-ml-[0.5cm] w-full">
                     <!-- 1. Kiri: Foto Profil Kompak (Anjak ~1cm ke Kanan pada Desktop) -->
                     @if($user->profile_photo)
                         <img src="{{ asset($user->profile_photo) }}"
