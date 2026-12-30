@@ -296,7 +296,7 @@
         <!-- 2A. SEKSYEN MENGENAL BARISAN PENTADBIR FSM (PENUH LEBAR, BERSAMBUNG TERUS DI BAWAH HERO) -->
         <section aria-label="Mengenal Barisan Pentadbir FSM"
                  class="relative w-full m-0 p-0 overflow-hidden bg-[#071835] leading-none">
-            <img src="{{ asset('images/sepanduk-barisan-pentadbir-fsm-v2.jpg') }}"
+            <img src="{{ asset('images/sepanduk-barisan-pentadbir-fsm-v3.jpg') }}"
                  alt="Mengenal Barisan Pentadbir Fakulti Sains dan Matematik (FSM) UPSI"
                  class="block w-full h-auto m-0 p-0">
         </section>
