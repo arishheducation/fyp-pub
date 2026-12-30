@@ -98,10 +98,10 @@
         @endphp
 
         <section aria-label="Profil Pelajar, Kredit Skor & Rekod Pinjaman"
-                 class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                 class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-            <!-- Lajur Kiri (5 Kolum): Kad Profil Pelajar + Cincin Kredit Skor -->
-            <div class="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <!-- Lajur Kiri (6 Kolum): Kad Profil Pelajar + Kredit Skor & Graf Keaktifan -->
+            <div class="lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <!-- Bahagian Atas: Foto Profil & 4 Baris Ringkas -->
                 <div class="flex items-center gap-4">
                     @if($user->profile_photo)
@@ -133,81 +133,158 @@
                 <!-- Garis Pemisah Nipis -->
                 <div class="border-t border-slate-100 my-5"></div>
 
-                <!-- Bahagian Bawah: Cincin Kredit Skor & Status -->
-                <div class="flex flex-col items-center">
-                    <div class="relative w-32 h-32 flex items-center justify-center">
-                        <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-                            <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="8" fill="transparent" />
-                            <circle cx="50" cy="50" r="42"
-                                    stroke="{{ $ringStrokeColor }}"
-                                    stroke-width="8"
-                                    stroke-linecap="round"
-                                    stroke-dasharray="{{ number_format($ringCircumference, 2, '.', '') }}"
-                                    stroke-dashoffset="{{ number_format($ringOffset, 2, '.', '') }}"
-                                    fill="transparent" />
-                        </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                            <span class="text-2xl font-black text-slate-900 leading-none">{{ $creditScore }}%</span>
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">KREDIT</span>
+                <!-- Bahagian Bawah: Kredit Skor (Kiri) + Graf Keaktifan Pelajar (Kanan) -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center flex-1">
+                    <!-- Kiri (5 Kolum): Bulatan Kredit Skor + Badge Status -->
+                    <div class="sm:col-span-5 flex flex-col items-center sm:items-start sm:pl-1">
+                        <div class="flex flex-col items-center">
+                            <div class="relative w-32 h-32 flex items-center justify-center">
+                                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                                    <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="8" fill="transparent" />
+                                    <circle cx="50" cy="50" r="42"
+                                            stroke="{{ $ringStrokeColor }}"
+                                            stroke-width="8"
+                                            stroke-linecap="round"
+                                            stroke-dasharray="{{ number_format($ringCircumference, 2, '.', '') }}"
+                                            stroke-dashoffset="{{ number_format($ringOffset, 2, '.', '') }}"
+                                            fill="transparent" />
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                    <span class="text-2xl font-black text-slate-900 leading-none">{{ $creditScore }}%</span>
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">KREDIT</span>
+                                </div>
+                            </div>
+
+                            <span class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $creditBadgeClass }}">
+                                {{ $creditBadgeLabel }}
+                            </span>
                         </div>
                     </div>
 
-                    <span class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $creditBadgeClass }}">
-                        {{ $creditBadgeLabel }}
-                    </span>
+                    <!-- Kanan (7 Kolum): Graf Ringkas Keaktifan Pelajar (SVG Ringan) -->
+                    <div class="sm:col-span-7 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                        <div class="flex items-baseline justify-between gap-2 mb-3">
+                            <div class="text-xs font-extrabold text-[#1B2A4A] tracking-tight">
+                                Keaktifan Pelajar
+                            </div>
+                            <span class="text-[11px] font-semibold text-[#6B1D2F]">
+                                {{ $activityTotal }} aktiviti · 6 minggu
+                            </span>
+                        </div>
+
+                        @php
+                            $chartWidth = 240;
+                            $chartHeight = 94;
+                            $barAreaHeight = 64;
+                            $topOffset = 14;
+                            $barWidth = 22;
+                            $slotWidth = $chartWidth / max(1, count($activityWeeks));
+                        @endphp
+
+                        <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}"
+                             class="w-full h-24 overflow-visible"
+                             role="img"
+                             aria-label="Graf Keaktifan Pelajar 6 minggu terkini">
+                            <!-- Garis panduan mendatar halus -->
+                            <line x1="0" y1="{{ $topOffset }}" x2="{{ $chartWidth }}" y2="{{ $topOffset }}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3" />
+                            <line x1="0" y1="{{ $topOffset + ($barAreaHeight / 2) }}" x2="{{ $chartWidth }}" y2="{{ $topOffset + ($barAreaHeight / 2) }}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3" />
+                            <line x1="0" y1="{{ $topOffset + $barAreaHeight }}" x2="{{ $chartWidth }}" y2="{{ $topOffset + $barAreaHeight }}" stroke="#CBD5E1" stroke-width="1" />
+
+                            @foreach($activityWeeks as $idx => $wk)
+                                @php
+                                    $barH = $wk['count'] > 0
+                                        ? max(10, round(($wk['count'] / $activityMax) * $barAreaHeight))
+                                        : 4;
+                                    $barX = round(($idx * $slotWidth) + (($slotWidth - $barWidth) / 2));
+                                    $barY = $topOffset + $barAreaHeight - $barH;
+                                    $centerX = round($barX + ($barWidth / 2));
+                                    $barFill = $wk['is_current'] ? '#6B1D2F' : ($wk['count'] > 0 ? '#1B2A4A' : '#CBD5E1');
+                                @endphp
+                                <g>
+                                    @if($wk['count'] > 0)
+                                        <text x="{{ $centerX }}"
+                                              y="{{ $barY - 4 }}"
+                                              text-anchor="middle"
+                                              fill="{{ $wk['is_current'] ? '#6B1D2F' : '#1B2A4A' }}"
+                                              font-size="9"
+                                              font-weight="700">{{ $wk['count'] }}</text>
+                                    @endif
+                                    <rect x="{{ $barX }}"
+                                          y="{{ $barY }}"
+                                          width="{{ $barWidth }}"
+                                          height="{{ $barH }}"
+                                          rx="5"
+                                          fill="{{ $barFill }}">
+                                        <title>{{ $wk['label'] }} ({{ $wk['range'] }}): {{ $wk['count'] }} aktiviti</title>
+                                    </rect>
+                                    <text x="{{ $centerX }}"
+                                          y="{{ $topOffset + $barAreaHeight + 13 }}"
+                                          text-anchor="middle"
+                                          fill="{{ $wk['is_current'] ? '#6B1D2F' : '#64748B' }}"
+                                          font-size="9"
+                                          font-weight="{{ $wk['is_current'] ? '700' : '600' }}">{{ $wk['label'] }}</text>
+                                </g>
+                            @endforeach
+                        </svg>
+
+                        <div class="mt-2 flex items-center justify-between text-[10px] text-slate-500">
+                            <span>Log masuk, pinjaman &amp; temu janji</span>
+                            <span class="font-semibold text-[#6B1D2F]">Minggu ini</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Lajur Kanan (7 Kolum): Grid Rekod Pelajar (2x2) -->
-            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Lajur Kanan (6 Kolum): Grid Rekod Pelajar 2x2 Sama Tinggi dengan Kolum Kiri -->
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 h-full auto-rows-fr">
                 <!-- 1. SEDANG DIPINJAM -->
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#1B2A4A]/70">
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm h-full flex flex-col justify-between">
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#1B2A4A]/70">
                         SEDANG DIPINJAM
                     </div>
-                    <div class="mt-3 text-3xl font-black text-[#1B2A4A] leading-none">
-                        {{ $activeCount }} <span class="text-base font-bold text-slate-500">unit</span>
+                    <div class="my-4 text-4xl font-black text-[#1B2A4A] leading-none">
+                        {{ $activeCount }} <span class="text-lg font-bold text-slate-500">unit</span>
                     </div>
-                    <div class="mt-2 text-xs font-medium text-[#6B1D2F]">
+                    <div class="text-xs font-semibold text-[#6B1D2F]">
                         {{ $dueSoonCount > 0 ? $dueSoonCount . ' perlu dihantar segera' : 'Dalam tempoh pinjaman' }}
                     </div>
                 </div>
 
                 <!-- 2. MENUNGGU KELULUSAN -->
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#1B2A4A]/70">
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm h-full flex flex-col justify-between">
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#1B2A4A]/70">
                         MENUNGGU KELULUSAN
                     </div>
-                    <div class="mt-3 text-3xl font-black text-[#1B2A4A] leading-none">
-                        {{ $pendingCount }} <span class="text-base font-bold text-slate-500">rekod</span>
+                    <div class="my-4 text-4xl font-black text-[#1B2A4A] leading-none">
+                        {{ $pendingCount }} <span class="text-lg font-bold text-slate-500">rekod</span>
                     </div>
-                    <div class="mt-2 text-xs font-medium text-slate-500">
+                    <div class="text-xs font-medium text-slate-500">
                         Dalam semakan staf makmal
                     </div>
                 </div>
 
                 <!-- 3. SELESAI DIPULANGKAN -->
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#1B2A4A]/70">
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm h-full flex flex-col justify-between">
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#1B2A4A]/70">
                         SELESAI DIPULANGKAN
                     </div>
-                    <div class="mt-3 text-3xl font-black text-[#1B2A4A] leading-none">
-                        {{ $returnedCount }} <span class="text-base font-bold text-slate-500">rekod</span>
+                    <div class="my-4 text-4xl font-black text-[#1B2A4A] leading-none">
+                        {{ $returnedCount }} <span class="text-lg font-bold text-slate-500">rekod</span>
                     </div>
-                    <div class="mt-2 text-xs font-medium text-emerald-700">
+                    <div class="text-xs font-semibold text-emerald-700">
                         Telah disahkan makmal
                     </div>
                 </div>
 
                 <!-- 4. LEWAT (OVERDUE) -->
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#1B2A4A]/70">
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm h-full flex flex-col justify-between">
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#1B2A4A]/70">
                         LEWAT (OVERDUE)
                     </div>
-                    <div class="mt-3 text-3xl font-black {{ $overdueCount > 0 ? 'text-[#6B1D2F]' : 'text-[#1B2A4A]' }} leading-none">
-                        {{ $overdueCount }} <span class="text-base font-bold text-slate-500">unit</span>
+                    <div class="my-4 text-4xl font-black {{ $overdueCount > 0 ? 'text-[#6B1D2F]' : 'text-[#1B2A4A]' }} leading-none">
+                        {{ $overdueCount }} <span class="text-lg font-bold text-slate-500">unit</span>
                     </div>
-                    <div class="mt-2 text-xs font-medium {{ $overdueCount > 0 ? 'text-[#6B1D2F]' : 'text-slate-500' }}">
+                    <div class="text-xs font-semibold {{ $overdueCount > 0 ? 'text-[#6B1D2F]' : 'text-slate-500' }}">
                         {{ $overdueCount > 0 ? 'Sila pulangkan segera' : 'Tiada rekod lewat' }}
                     </div>
                 </div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Equipment;
+use App\Models\LabAppointment;
 use App\Models\Loan;
 use App\Models\Tutorial;
 use Carbon\Carbon;
@@ -37,6 +38,34 @@ class DashboardController extends Controller
         $pendingCount = (clone $studentLoansBase)->where('status', 'Pending')->count();
         $returnedCount = (clone $studentLoansBase)->where('status', 'Returned')->count();
         $overdueCount = (clone $studentLoansBase)->where('status', 'Overdue')->count();
+
+        // Weekly Student Activity Data (last 6 weeks: loans + appointments + active sessions)
+        $activityWeeks = [];
+        $now = Carbon::now();
+        for ($i = 5; $i >= 0; $i--) {
+            $weekStart = $now->copy()->startOfWeek()->subWeeks($i);
+            $weekEnd = $weekStart->copy()->endOfWeek();
+
+            $loansInWeek = Loan::where('user_id', $user->id)
+                ->whereBetween('created_at', [$weekStart, $weekEnd])
+                ->count();
+            $appointmentsInWeek = LabAppointment::where('user_id', $user->id)
+                ->whereBetween('created_at', [$weekStart, $weekEnd])
+                ->count();
+
+            // Count current active session in the current week (i === 0) so active student has live baseline
+            $sessionsBaseline = $i === 0 ? 1 : 0;
+            $scoreCount = $loansInWeek + $appointmentsInWeek + $sessionsBaseline;
+
+            $activityWeeks[] = [
+                'label' => 'M' . (6 - $i),
+                'range' => $weekStart->format('d M'),
+                'count' => $scoreCount,
+                'is_current' => $i === 0,
+            ];
+        }
+        $activityMax = max(1, max(array_column($activityWeeks, 'count')));
+        $activityTotal = array_sum(array_column($activityWeeks, 'count'));
 
         $activeLoansCount = $activeCount;
 
@@ -101,6 +130,9 @@ class DashboardController extends Controller
             'pendingCount',
             'returnedCount',
             'overdueCount',
+            'activityWeeks',
+            'activityMax',
+            'activityTotal',
             'tutorialsCount',
             'userLoans',
             'featuredEquipments',

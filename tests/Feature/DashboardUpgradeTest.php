@@ -71,17 +71,20 @@ class DashboardUpgradeTest extends TestCase
         $response->assertSee('videos/faculty-intro.mp4');
         $response->assertSee('<video', false);
 
-        // 4. New 2-column grid: Left (Student Profile + Credit Ring) & Right (2x2 Loan Metrics Grid)
-        $response->assertSee('grid grid-cols-1 lg:grid-cols-12 gap-6 items-start', false);
-        $response->assertSee('lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm', false);
+        // 4. Equal-height 2-column grid (6+6): Left (Profile + Credit Ring + Keaktifan Pelajar chart) & Right (2x2 auto-rows-fr Loan Metrics)
+        $response->assertSee('grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch', false);
+        $response->assertSee('lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm', false);
         $response->assertSee('w-24 h-24 rounded-xl', false);
         $response->assertSee($student->name);
         $response->assertSee($student->matric_no);
         $response->assertSee($student->email);
         $response->assertSee('border-t border-slate-100 my-5', false);
+        $response->assertSee('grid grid-cols-1 sm:grid-cols-12 gap-4 items-center flex-1', false);
         $response->assertSee(($student->credit_score ?? 100) . '%');
         $response->assertSee('KREDIT');
-        $response->assertSee('lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4', false);
+        $response->assertSee('Keaktifan Pelajar');
+        $response->assertSee('Graf Keaktifan Pelajar 6 minggu terkini');
+        $response->assertSee('lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 h-full auto-rows-fr', false);
         $response->assertSee('SEDANG DIPINJAM');
         $response->assertSee('MENUNGGU KELULUSAN');
         $response->assertSee('SELESAI DIPULANGKAN');
