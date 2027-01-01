@@ -81,27 +81,35 @@ class TutorialVideoTest extends TestCase
         $response->assertDontSee('<iframe', false);
     }
 
-    public function test_sudut_ilmu_index_supports_mobile_layout_categories_safe_overlays_and_9_per_page(): void
+    public function test_sudut_ilmu_tab_redirects_directly_to_random_complete_equipment_detail(): void
     {
+        $this->assertFileDoesNotExist(resource_path('views/tutorials/index.blade.php'));
+
         $student = User::where('role', 'student')->first();
-        $response = $this->actingAs($student)->get('/sudut-ilmu');
-        $response->assertStatus(200);
+        $response = $this->actingAs($student)->get(route('tutorials.index'));
 
-        $tutorials = $response->viewData('tutorials');
-        $this->assertCount(9, $tutorials);
+        $response->assertStatus(302);
+        $targetUrl = $response->headers->get('Location');
+        $this->assertNotNull($targetUrl);
+        $this->assertMatchesRegularExpression('#/sudut-ilmu/\d+$#', $targetUrl);
 
-        // Verify mobile 1-column full cards + desktop md:grid-cols-2 lg:grid-cols-3 preserved
-        $response->assertSee('grid-cols-1 md:grid-cols-2 lg:grid-cols-3', false);
-        $response->assertSee('flex-nowrap', false);
-        $response->assertSee('whitespace-nowrap', false);
-        $response->assertSee('hidden pointer-events-none', false);
-        $response->assertSee('Navigasi Halaman Sudut Ilmu', false);
-        $response->assertSee('bg-[#1B2A4A]', false);
+        // Verify selected equipment is an active real-photo equipment with complete tutorial
+        preg_match('#/sudut-ilmu/(\d+)$#', $targetUrl, $matches);
+        $selectedId = (int) ($matches[1] ?? 0);
+        $selectedEquipment = Equipment::with('tutorial')->find($selectedId);
+        $this->assertNotNull($selectedEquipment);
+        $this->assertTrue((bool) $selectedEquipment->is_available);
+        $this->assertContains($selectedId, Equipment::realImageIds());
+        $this->assertNotNull($selectedEquipment->tutorial);
 
-        // Verify sort & page 2 work cleanly
-        $page2 = $this->actingAs($student)->get('/sudut-ilmu?page=2&sort=title_asc');
-        $page2->assertStatus(200);
-        $this->assertCount(9, $page2->viewData('tutorials'));
+        // Following redirect renders clean Sudut Ilmu detail page with Kembali ke Cari Alat
+        $detail = $this->actingAs($student)->get($targetUrl);
+        $detail->assertStatus(200);
+        $detail->assertSee('Kembali ke Cari Alat');
+        $detail->assertSee('Sudut Ilmu');
+        $detail->assertDontSee('Sudut Ilmu & Perincian Instrumen');
+        $detail->assertSee($selectedEquipment->name_en);
+        $detail->assertSee('Pinjam Sekarang');
     }
 }
 

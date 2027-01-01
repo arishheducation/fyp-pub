@@ -2,73 +2,54 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use App\Models\Equipment;
 use App\Models\Tutorial;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TutorialController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): RedirectResponse
     {
-        $search = $request->query('q');
-        $categorySlug = $request->query('category', 'semua');
-        $difficulty = $request->query('difficulty');
-        $sort = $request->query('sort', 'terbaharu');
+        $realImageIds = Equipment::realImageIds();
 
-        $query = Tutorial::with(['equipment.category']);
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('subtitle', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhereHas('equipment', function ($eq) use ($search) {
-                      $eq->where('name_en', 'like', "%{$search}%")
-                         ->orWhere('name_ms', 'like', "%{$search}%")
-                         ->orWhere('code', 'like', "%{$search}%");
-                  });
+        $completeQuery = Equipment::query()
+            ->where('is_available', true)
+            ->whereNotNull('location')
+            ->where('location', '!=', '')
+            ->whereHas('tutorial', function ($q) {
+                $q->whereNotNull('content_main_function')
+                  ->whereNotNull('content_specifications')
+                  ->whereNotNull('content_usage');
             });
+
+        $selected = null;
+        if (!empty($realImageIds)) {
+            $selected = (clone $completeQuery)
+                ->whereIn('id', $realImageIds)
+                ->inRandomOrder()
+                ->first();
         }
 
-        if ($categorySlug && $categorySlug !== 'semua') {
-            $query->whereHas('equipment.category', function ($q) use ($categorySlug) {
-                $q->where('slug', $categorySlug);
-            });
+        // Fallback 1: mana-mana peralatan aktif yang mempunyai tutorial lengkap
+        if (!$selected) {
+            $selected = (clone $completeQuery)->inRandomOrder()->first();
         }
 
-        if ($difficulty) {
-            $query->where('difficulty_level', $difficulty);
+        // Fallback 2: peralatan aktif pertama atau rekod pertama dalam katalog
+        if (!$selected) {
+            $selected = Equipment::where('is_available', true)->orderBy('id')->first()
+                ?? Equipment::orderBy('id')->first();
         }
 
-        switch ($sort) {
-            case 'title_asc':
-                $query->orderBy('title', 'asc');
-                break;
-            case 'title_desc':
-                $query->orderBy('title', 'desc');
-                break;
-            case 'code_asc':
-                $query->orderBy('equipment_id', 'asc');
-                break;
-            case 'terbaharu':
-            default:
-                $query->latest();
-                break;
+        // Fallback selamat jika tiada sebarang rekod peralatan
+        if (!$selected) {
+            return redirect()->route('equipments.index')
+                ->with('info', 'Tiada peralatan aktif ditemui buat masa ini.');
         }
 
-        $tutorials = $query->paginate(9)->withQueryString();
-        $categories = Category::withCount('equipments')->get();
-
-        return view('tutorials.index', compact(
-            'tutorials',
-            'categories',
-            'categorySlug',
-            'search',
-            'difficulty',
-            'sort'
-        ));
+        return redirect()->route('tutorials.show', $selected->id);
     }
 
     public function show(string $id): View
