@@ -109,7 +109,20 @@ class TutorialVideoTest extends TestCase
         $detail->assertSee('Sudut Ilmu');
         $detail->assertDontSee('Sudut Ilmu & Perincian Instrumen');
         $detail->assertSee($selectedEquipment->name_en);
+        $detail->assertSee($selectedEquipment->tutorial->title);
         $detail->assertSee('Pinjam Sekarang');
+
+        // Ensure equipment description is NOT duplicated inside Tab 1 (FUNGSI) below tutorial title
+        $html = $detail->getContent();
+        $tab1Pos = strpos($html, "x-show=\"activeTab === 'fungsi'\"");
+        $tab2Pos = strpos($html, "x-show=\"activeTab === 'spesifikasi'\"");
+        $this->assertNotFalse($tab1Pos);
+        $this->assertNotFalse($tab2Pos);
+        $tab1Html = substr($html, $tab1Pos, $tab2Pos - $tab1Pos);
+        $dupDesc = trim((string) ($selectedEquipment->tutorial->description ?? $selectedEquipment->description));
+        if ($dupDesc !== '') {
+            $this->assertStringNotContainsString($dupDesc, $tab1Html);
+        }
     }
 }
 

@@ -201,14 +201,9 @@
                         
                         <!-- TAB 1: FUNGSI -->
                         <div x-show="activeTab === 'fungsi'" class="space-y-4 animate-in fade-in duration-150">
-                            <div>
-                                <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                                    {{ $tutorial->title }}
-                                </h3>
-                                <p class="text-sm sm:text-base text-slate-600 mt-1.5 leading-relaxed">
-                                    {{ $tutorial->description ?? $equipment->description }}
-                                </p>
-                            </div>
+                            <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                                {{ $tutorial->title }}
+                            </h3>
 
                             <!-- Senarai Poin Fungsi Utama dengan Ikon Semakan Hijau (p-3.5 sm:p-4) -->
                             <div class="space-y-3 pt-1">
