@@ -58,10 +58,11 @@
                 <!-- Mini Profil Pelajar / Pengguna pada Sidebar -->
                 <div class="mt-5 p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center text-center shadow-xs">
                     <!-- Foto Profil Bulat -->
-                    @if(auth()->user()->profile_photo)
-                        <img src="{{ asset(auth()->user()->profile_photo) }}" 
+                    @if(auth()->user()->avatar_url)
+                        <img src="{{ auth()->user()->avatar_url }}" 
                              alt="{{ auth()->user()->name }}" 
-                             class="w-16 h-16 rounded-full border-2 border-white/20 object-cover mx-auto shadow-md">
+                             onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';"
+                             class="w-16 h-16 rounded-full border-2 border-white/20 object-cover object-top mx-auto shadow-md">
                     @else
                         <div class="w-16 h-16 rounded-full border-2 border-white/20 bg-[#24365D] text-white flex items-center justify-center font-bold text-lg mx-auto shadow-md">
                             {{ auth()->user()->initials ?? 'NA' }}
@@ -363,10 +364,11 @@
 
                 <!-- Mini Profil Pelajar (Mobile Drawer) -->
                 <div class="mt-4 p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-                    @if(auth()->user()->profile_photo)
-                        <img src="{{ asset(auth()->user()->profile_photo) }}"
+                    @if(auth()->user()->avatar_url)
+                        <img src="{{ auth()->user()->avatar_url }}"
                              alt="{{ auth()->user()->name }}"
-                             class="w-12 h-12 rounded-full border-2 border-white/20 object-cover shrink-0 shadow-md">
+                             onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';"
+                             class="w-12 h-12 rounded-full border-2 border-white/20 object-cover object-top shrink-0 shadow-md">
                     @else
                         <div class="w-12 h-12 rounded-full border-2 border-white/20 bg-[#24365D] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-md">
                             {{ auth()->user()->initials ?? 'NA' }}

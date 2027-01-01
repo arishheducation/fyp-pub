@@ -80,6 +80,29 @@ class User extends Authenticatable
         return $value ?: (string) ($this->attributes['username'] ?? '');
     }
 
+    /**
+     * Resolve a verified static asset URL or external URL for the user's avatar.
+     * Returns null when the file is missing on disk so views fall back cleanly to initials/default avatar.
+     */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        $photo = trim((string) ($this->attributes['profile_photo'] ?? ''));
+        if ($photo === '') {
+            return null;
+        }
+
+        if (preg_match('#^(https?://|data:image/)#i', $photo)) {
+            return $photo;
+        }
+
+        $relative = ltrim($photo, '/');
+        if (str_starts_with($relative, 'storage/') || !is_file(public_path($relative))) {
+            return null;
+        }
+
+        return asset($relative);
+    }
+
     public function getInitialsAttribute(): string
     {
         $parts = explode(' ', trim($this->name));

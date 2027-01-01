@@ -95,8 +95,8 @@
                         <img :src="avatarPreview" alt="Pratonton Avatar" class="w-24 h-24 rounded-full object-cover object-top border-4 border-white shadow-md ring-2 ring-[#6B1D2F]/20">
                     </template>
                     <template x-if="!avatarPreview">
-                        @if($user->profile_photo)
-                            <img src="{{ asset($user->profile_photo) }}" alt="{{ $user->name }}" class="w-24 h-24 rounded-full object-cover object-top border-4 border-white shadow-md ring-2 ring-[#6B1D2F]/20">
+                        @if($user->avatar_url)
+                            <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';" class="w-24 h-24 rounded-full object-cover object-top border-4 border-white shadow-md ring-2 ring-[#6B1D2F]/20">
                         @else
                             <div class="w-24 h-24 rounded-full bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-2xl border-4 border-white shadow-md ring-2 ring-[#6B1D2F]/20">
                                 {{ $user->initials ?? 'NA' }}

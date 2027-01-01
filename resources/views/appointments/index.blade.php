@@ -23,10 +23,11 @@
                     <!-- 1. MAKLUMAT PELAJAR AUTOMATIK (READ-ONLY) -->
                     <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-5 sm:p-6">
                         <div class="flex items-center gap-4">
-                            @if($user->profile_photo)
-                                <img src="{{ asset($user->profile_photo) }}"
+                            @if($user->avatar_url)
+                                <img src="{{ $user->avatar_url }}"
                                      alt="{{ $user->name }}"
-                                     class="w-14 h-14 rounded-xl object-cover border border-slate-200 shadow-2xs shrink-0">
+                                     onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';"
+                                     class="w-14 h-14 rounded-xl object-cover object-top border border-slate-200 shadow-2xs shrink-0">
                             @else
                                 <div class="w-14 h-14 rounded-xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-base shrink-0 shadow-2xs">
                                     {{ $user->initials }}

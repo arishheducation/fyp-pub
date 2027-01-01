@@ -202,9 +202,10 @@
 
                     <!-- Profile Monogram Badge (matches DH Dr. Haslinda) -->
                     <div class="flex items-center gap-3 pl-3 border-l border-slate-200">
-                        @if(auth()->user()->profile_photo)
-                            <img src="{{ asset(auth()->user()->profile_photo) }}" 
+                        @if(auth()->user()->avatar_url)
+                            <img src="{{ auth()->user()->avatar_url }}" 
                                  alt="{{ auth()->user()->name }}" 
+                                 onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';"
                                  class="w-11 h-11 rounded-xl object-cover object-top border border-slate-200 shadow-sm">
                         @else
                             <div class="w-11 h-11 rounded-xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-sm shadow-sm">

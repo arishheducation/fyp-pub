@@ -107,9 +107,10 @@
                     <!-- Pembungkus Mobile (Bertingkat & Berpusat: Foto di Atas, Info di Bawah) — Telus pada Desktop (md:contents) -->
                     <div class="flex flex-col items-center text-center gap-3 md:contents">
                         <!-- 1. Foto Profil (Atas Tengah di Mobile, Kiri + Anjak ~1cm di Desktop) -->
-                        @if($user->profile_photo)
-                            <img src="{{ asset($user->profile_photo) }}"
+                        @if($user->avatar_url)
+                            <img src="{{ $user->avatar_url }}"
                                  alt="{{ $user->name }}"
+                                 onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';"
                                  class="order-1 md:order-1 w-28 h-28 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square object-cover object-top rounded-2xl shrink-0 border border-slate-200 mx-auto md:mx-0 md:ml-[1cm]">
                         @else
                             <div class="order-1 md:order-1 w-28 h-28 md:w-[120px] md:h-[120px] xl:w-[132px] xl:h-[132px] aspect-square rounded-2xl bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-3xl shrink-0 mx-auto md:mx-0 md:ml-[1cm]">
