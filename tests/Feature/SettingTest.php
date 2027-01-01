@@ -40,6 +40,8 @@ class SettingTest extends TestCase
         $response->assertSee('Tukar Bahasa');
         $response->assertSee('Simpan Profil');
         $response->assertSee('Kemas Kini Kata Laluan');
+        $response->assertSee('grid grid-cols-1 lg:grid-cols-12 gap-6 items-start', false);
+        $response->assertSeeInOrder(['Kata Laluan Semasa', 'Kata Laluan Baharu', 'Sahkan Kata Laluan Baharu', 'Panduan Keselamatan:']);
         $response->assertSee('<span>Profile</span>', false);
     }
 

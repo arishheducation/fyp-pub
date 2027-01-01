@@ -292,89 +292,93 @@
         <form action="{{ $passwordAction }}" method="POST" class="p-6 sm:p-7 space-y-5">
             @csrf
 
-            <!-- Information Advisory -->
-            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-amber-900 flex items-start gap-3">
-                <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <div class="text-xs leading-relaxed">
-                    <strong class="font-bold">Panduan Keselamatan:</strong> Sila gunakan gabungan kata laluan sekurang-kurangnya 6 aksara. Elakkan berkongsi kata laluan anda dengan pengguna lain bagi melindungi integriti rekod makmal.
-                </div>
-            </div>
+            <!-- Susun Atur 2 Lajur Desktop (Kiri: Input Kata Laluan, Kanan: Panduan Keselamatan) | Mobile: Menegak -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Kiri (7 Kolum): Borang Input Kata Laluan -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- Kata Laluan Semasa -->
+                    <div class="space-y-1.5" x-data="{ show: false }">
+                        <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                            {{ __('Kata Laluan Semasa') }} <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input :type="show ? 'text' : 'password'"
+                                   name="current_password"
+                                   required
+                                   placeholder="Masukkan kata laluan semasa anda"
+                                   class="w-full pl-4 pr-11 py-2.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all">
+                            <button type="button"
+                                    @click="show = !show"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                                <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
 
-            <div class="space-y-4 max-w-xl">
-                <!-- Kata Laluan Semasa -->
-                <div class="space-y-1.5" x-data="{ show: false }">
-                    <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        {{ __('Kata Laluan Semasa') }} <span class="text-rose-500">*</span>
-                    </label>
-                    <div class="relative">
-                        <input :type="show ? 'text' : 'password'"
-                               name="current_password"
-                               required
-                               placeholder="Masukkan kata laluan semasa anda"
-                               class="w-full pl-4 pr-11 py-2.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all">
-                        <button type="button"
-                                @click="show = !show"
-                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
-                            <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                            <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                            </svg>
-                        </button>
+                    <!-- Kata Laluan Baharu -->
+                    <div class="space-y-1.5" x-data="{ show: false }">
+                        <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                            {{ __('Kata Laluan Baharu') }} <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input :type="show ? 'text' : 'password'"
+                                   name="password"
+                                   required
+                                   placeholder="Minimum 6 aksara"
+                                   class="w-full pl-4 pr-11 py-2.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all">
+                            <button type="button"
+                                    @click="show = !show"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                                <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pengesahan Kata Laluan Baharu -->
+                    <div class="space-y-1.5" x-data="{ show: false }">
+                        <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                            {{ __('Sahkan Kata Laluan Baharu') }} <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input :type="show ? 'text' : 'password'"
+                                   name="password_confirmation"
+                                   required
+                                   placeholder="Ulangi kata laluan baharu"
+                                   class="w-full pl-4 pr-11 py-2.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all">
+                            <button type="button"
+                                    @click="show = !show"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                                <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Kata Laluan Baharu -->
-                <div class="space-y-1.5" x-data="{ show: false }">
-                    <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        {{ __('Kata Laluan Baharu') }} <span class="text-rose-500">*</span>
-                    </label>
-                    <div class="relative">
-                        <input :type="show ? 'text' : 'password'"
-                               name="password"
-                               required
-                               placeholder="Minimum 6 aksara"
-                               class="w-full pl-4 pr-11 py-2.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all">
-                        <button type="button"
-                                @click="show = !show"
-                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
-                            <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                            <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Pengesahan Kata Laluan Baharu -->
-                <div class="space-y-1.5" x-data="{ show: false }">
-                    <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        {{ __('Sahkan Kata Laluan Baharu') }} <span class="text-rose-500">*</span>
-                    </label>
-                    <div class="relative">
-                        <input :type="show ? 'text' : 'password'"
-                               name="password_confirmation"
-                               required
-                               placeholder="Ulangi kata laluan baharu"
-                               class="w-full pl-4 pr-11 py-2.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all">
-                        <button type="button"
-                                @click="show = !show"
-                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
-                            <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                            <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                            </svg>
-                        </button>
+                <!-- Kanan (5 Kolum): Kotak Panduan Keselamatan -->
+                <div class="lg:col-span-5 lg:mt-6 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-amber-900 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div class="text-xs leading-relaxed">
+                        <strong class="font-bold">Panduan Keselamatan:</strong> Sila gunakan gabungan kata laluan sekurang-kurangnya 6 aksara. Elakkan berkongsi kata laluan anda dengan pengguna lain bagi melindungi integriti rekod makmal.
                     </div>
                 </div>
             </div>
