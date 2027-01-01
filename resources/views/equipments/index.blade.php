@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="flex-1 flex flex-col w-full max-w-7xl lg:max-w-none lg:px-2 xl:px-4 mx-auto pb-6"
+    <div class="flex-1 flex flex-col w-full max-w-7xl lg:max-w-none lg:px-6 xl:px-8 mx-auto pb-6"
          x-data="{ filterDrawerOpen: false }"
          @keydown.escape.window="filterDrawerOpen = false">
 
@@ -98,13 +98,13 @@
             </div>
         </div>
 
-        <!-- GRID KATALOG ALAT (1 lajur di telefon, 2 di tablet, 3 penuh lebar di desktop, 4 di 2xl) -->
+        <!-- GRID KATALOG ALAT (1 lajur di telefon, 2 di tablet, 3x3 tepat di desktop; 9 alat/halaman) -->
         @if($equipments->count() > 0)
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-4 lg:gap-6 my-1">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-4 lg:gap-5 my-1">
                 @foreach($equipments as $equipment)
                     <article class="flex flex-col justify-between rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden group">
-                        <!-- Top Full-Width Equipment Image (Lebih Tinggi & Seimbang pada Desktop lg:/xl:) -->
-                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] lg:aspect-auto lg:h-56 xl:h-60 overflow-hidden rounded-t-2xl bg-slate-100 shrink-0">
+                        <!-- Top Full-Width Equipment Image (Lebih Lebar & Rendah/Kompak pada Desktop lg:/xl:) -->
+                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] lg:aspect-auto lg:h-40 xl:h-44 overflow-hidden rounded-t-2xl bg-slate-100 shrink-0">
                             <img src="{{ $equipment->image ?? '/images/equipments/micrometer.jpg' }}"
                                  alt="{{ $equipment->name_en }}"
                                  loading="lazy"
@@ -122,9 +122,9 @@
                             @endif
                         </div>
 
-                        <!-- Card Body Details -->
-                        <div class="p-4 bg-white flex-1 flex flex-col justify-between">
-                            <div class="space-y-1">
+                        <!-- Card Body Details (Padding & Jarak Menegak Lebih Kompak pada Desktop) -->
+                        <div class="p-4 lg:p-3.5 bg-white flex-1 flex flex-col justify-between">
+                            <div class="space-y-1 lg:space-y-0.5">
                                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6B1D2F]">
                                     {{ $equipment->category->name }}
                                 </div>
@@ -137,7 +137,7 @@
                             </div>
 
                             <!-- Info Row: ID & Units -->
-                            <div class="flex items-center justify-between text-xs text-slate-500 pt-3 mt-2 border-t border-slate-100 font-mono">
+                            <div class="flex items-center justify-between text-xs text-slate-500 pt-3 mt-2 lg:pt-2.5 lg:mt-1.5 border-t border-slate-100 font-mono">
                                 <span>ID: {{ $equipment->code }}</span>
                                 <span class="font-serif font-bold {{ $equipment->canBeBorrowed() ? 'text-slate-800' : 'text-rose-600' }}">
                                     {{ $equipment->available_quantity }} / {{ $equipment->total_quantity }} unit
@@ -146,9 +146,9 @@
                         </div>
 
                         <!-- Card Full-Width Button "Belajar >" -->
-                        <div class="px-4 pb-4 pt-0 bg-white shrink-0">
+                        <div class="px-4 pb-4 lg:px-3.5 lg:pb-3.5 pt-0 bg-white shrink-0">
                             <a href="{{ route('tutorials.show', $equipment->id) }}"
-                               class="w-full py-2.5 px-4 rounded-xl bg-[#1B2A4A] hover:bg-[#6B1D2F] active:bg-[#4A0E17] text-sm sm:text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 shadow-2xs touch-manipulation">
+                               class="w-full py-2.5 lg:py-2 px-4 rounded-xl bg-[#1B2A4A] hover:bg-[#6B1D2F] active:bg-[#4A0E17] text-sm sm:text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 shadow-2xs touch-manipulation">
                                 <span>Belajar &gt;</span>
                             </a>
                         </div>
