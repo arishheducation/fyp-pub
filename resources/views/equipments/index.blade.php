@@ -98,17 +98,17 @@
             </div>
         </div>
 
-        <!-- GRID KATALOG ALAT (1 lajur di telefon, 2 di tablet, 3x3 tepat di desktop; 9 alat/halaman) -->
+        <!-- GRID KATALOG ALAT (1 lajur di telefon, 2 lajur x 3 baris di desktop; 6 alat/halaman) -->
         @if($equipments->count() > 0)
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-4 lg:gap-5 my-1">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-5 lg:gap-6 my-1">
                 @foreach($equipments as $equipment)
-                    <article class="flex flex-col justify-between rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden group">
-                        <!-- Top Full-Width Equipment Image (Lebih Lebar & Rendah/Kompak pada Desktop lg:/xl:) -->
-                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] lg:aspect-auto lg:h-40 xl:h-44 overflow-hidden rounded-t-2xl bg-slate-100 shrink-0">
+                    <article class="h-full flex flex-col justify-between rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden group">
+                        <!-- Top Full-Width Equipment Image (Lebih Tinggi & Penuh tanpa Terpotong pada Desktop lg:/xl:) -->
+                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] lg:aspect-auto lg:h-52 xl:h-56 overflow-hidden rounded-t-2xl bg-slate-100 lg:bg-slate-50 shrink-0">
                             <img src="{{ $equipment->image ?? '/images/equipments/micrometer.jpg' }}"
                                  alt="{{ $equipment->name_en }}"
                                  loading="lazy"
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                 class="w-full h-full object-cover lg:object-contain lg:p-3 group-hover:scale-105 transition-transform duration-300">
 
                             <!-- Status Badge (Top-Right) -->
                             @if($equipment->canBeBorrowed())
@@ -122,22 +122,22 @@
                             @endif
                         </div>
 
-                        <!-- Card Body Details (Padding & Jarak Menegak Lebih Kompak pada Desktop) -->
-                        <div class="p-4 lg:p-3.5 bg-white flex-1 flex flex-col justify-between">
-                            <div class="space-y-1 lg:space-y-0.5">
+                        <!-- Card Body Details (Ruang Info Lebih Selesa pada Desktop lg:p-5) -->
+                        <div class="p-4 lg:p-5 bg-white flex-1 flex flex-col justify-between">
+                            <div class="space-y-1">
                                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6B1D2F]">
                                     {{ $equipment->category->name }}
                                 </div>
-                                <h3 class="text-base font-bold text-slate-900 group-hover:text-[#6B1D2F] transition-colors leading-snug line-clamp-1 font-serif">
+                                <h3 class="text-base lg:text-lg font-bold text-slate-900 group-hover:text-[#6B1D2F] transition-colors leading-snug line-clamp-1 font-serif">
                                     {{ $equipment->name_en }}
                                 </h3>
-                                <div class="text-xs text-slate-500 font-medium truncate">
+                                <div class="text-xs lg:text-sm text-slate-500 font-medium truncate">
                                     {{ $equipment->name_ms }}
                                 </div>
                             </div>
 
                             <!-- Info Row: ID & Units -->
-                            <div class="flex items-center justify-between text-xs text-slate-500 pt-3 mt-2 lg:pt-2.5 lg:mt-1.5 border-t border-slate-100 font-mono">
+                            <div class="flex items-center justify-between text-xs text-slate-500 pt-3 mt-2 lg:pt-3.5 lg:mt-3 border-t border-slate-100 font-mono">
                                 <span>ID: {{ $equipment->code }}</span>
                                 <span class="font-serif font-bold {{ $equipment->canBeBorrowed() ? 'text-slate-800' : 'text-rose-600' }}">
                                     {{ $equipment->available_quantity }} / {{ $equipment->total_quantity }} unit
@@ -146,9 +146,9 @@
                         </div>
 
                         <!-- Card Full-Width Button "Belajar >" -->
-                        <div class="px-4 pb-4 lg:px-3.5 lg:pb-3.5 pt-0 bg-white shrink-0">
+                        <div class="px-4 pb-4 lg:px-5 lg:pb-5 pt-0 bg-white shrink-0">
                             <a href="{{ route('tutorials.show', $equipment->id) }}"
-                               class="w-full py-2.5 lg:py-2 px-4 rounded-xl bg-[#1B2A4A] hover:bg-[#6B1D2F] active:bg-[#4A0E17] text-sm sm:text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 shadow-2xs touch-manipulation">
+                               class="w-full py-2.5 px-4 rounded-xl bg-[#1B2A4A] hover:bg-[#6B1D2F] active:bg-[#4A0E17] text-sm sm:text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 shadow-2xs touch-manipulation">
                                 <span>Belajar &gt;</span>
                             </a>
                         </div>
