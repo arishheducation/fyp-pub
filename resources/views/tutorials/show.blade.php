@@ -16,6 +16,7 @@
                  this.videoModalOpen = false;
                  if (this.$refs.videoPlayer) {
                      this.$refs.videoPlayer.pause();
+                     this.$refs.videoPlayer.currentTime = 0;
                  }
              }
          }">
@@ -661,8 +662,8 @@
                  x-transition:leave-end="opacity-0"
                  @click="closeVideoModal()"></div>
 
-            <!-- Modal Dialog Container (Floating Tab Kaca Lutsinar Frosted Glass) -->
-            <div class="relative bg-slate-950/80 backdrop-blur-2xl text-white rounded-2xl max-w-4xl w-full shadow-2xl shadow-black/70 border border-white/20 ring-1 ring-white/10 overflow-hidden z-10 flex flex-col"
+            <!-- Modal Video Floating Container (Tanpa Bar Header, Butang Tutup X di Penjuru Atas Kanan) -->
+            <div class="relative bg-black text-white rounded-2xl max-w-4xl w-full shadow-2xl shadow-black/70 border border-white/20 ring-1 ring-white/10 overflow-hidden z-10"
                  x-show="videoModalOpen"
                  x-transition:enter="ease-out duration-200"
                  x-transition:enter-start="opacity-0 scale-95 translate-y-2"
@@ -670,40 +671,20 @@
                  x-transition:leave="ease-in duration-150"
                  x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                  x-transition:leave-end="opacity-0 scale-95 translate-y-2">
-                
-                <!-- Modal Floating Header (Kaca Lutsinar Frosted Glass) -->
-                <div class="flex items-center justify-between px-5 py-3.5 sm:px-6 sm:py-4 bg-white/5 backdrop-blur-md border-b border-white/10">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <!-- Ikon Bulat Tona Warna Blue Black + Maroon (Tema Rasmi PUB) -->
-                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#0F172A]/90 via-[#1B2A4A]/90 to-[#6B1D2F]/90 text-white flex items-center justify-center shadow-md border border-white/20 ring-1 ring-inset ring-white/15 shrink-0">
-                            <svg class="w-3.5 h-3.5 fill-current ml-0.5 text-white" viewBox="0 0 24 24">
-                                <path d="M8 5v14l11-7z"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0">
-                            <!-- Tajuk Modal Dinamik: "Cara penggunaan [Nama Alatan]" -->
-                            <h3 class="font-bold text-white text-sm sm:text-base tracking-tight truncate">
-                                Cara penggunaan {{ $equipment->name_en }}
-                            </h3>
-                            <p class="text-[11px] sm:text-xs text-slate-400 truncate mt-0.5">
-                                {{ $equipment->name_ms }} • <span class="font-mono text-slate-300">{{ $equipment->code }}</span>
-                            </p>
-                        </div>
-                    </div>
 
-                    <!-- Butang Tutup (X) Terapung Kaca Lutsinar -->
-                    <button type="button" 
-                            @click="closeVideoModal()" 
-                            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0 ml-3 border border-white/20 backdrop-blur-md shadow-sm"
-                            title="Tutup (Esc)">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </button>
-                </div>
+                <!-- Butang Tutup (X) Terapung di Penjuru Atas Kanan Video -->
+                <button type="button"
+                        @click="closeVideoModal()"
+                        aria-label="Tutup video"
+                        title="Tutup (Esc)"
+                        class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-[#1B2A4A]/75 hover:bg-[#6B1D2F]/90 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/25 backdrop-blur-md shadow-lg">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
 
                 <!-- Video Player Container (Pemain Video Tempatan HTML5 Sahaja) -->
-                <div class="bg-black/90 w-full relative flex items-center justify-center overflow-hidden">
+                <div class="bg-black w-full relative flex items-center justify-center overflow-hidden">
                     <video x-ref="videoPlayer" 
                            controls 
                            autoplay 

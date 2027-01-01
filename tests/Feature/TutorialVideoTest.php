@@ -49,11 +49,13 @@ class TutorialVideoTest extends TestCase
         $response->assertSee('openVideoModal()');
         $response->assertSee('Poster Video ' . $equipment->name_en);
 
-        // Assert modal elements exist
+        // Assert floating headerless video modal with top-right X button & playback reset
         $response->assertSee('videoModalOpen');
         $response->assertSee('closeVideoModal()');
+        $response->assertSee('currentTime = 0', false);
+        $response->assertSee('absolute top-3 right-3 z-20', false);
         $response->assertSee('backdrop-blur-md');
-        $response->assertSee('Cara penggunaan ' . $equipment->name_en);
+        $response->assertDontSee('Cara penggunaan ' . $equipment->name_en);
         $response->assertDontSee('Pemain Video Tempatan:');
         $response->assertDontSee('<iframe', false);
     }
