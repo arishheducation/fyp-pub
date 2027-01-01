@@ -1,10 +1,10 @@
 <x-app-layout>
-    <div class="flex-1 flex flex-col max-w-7xl w-full mx-auto pb-6"
+    <div class="flex-1 flex flex-col w-full max-w-7xl lg:max-w-none lg:px-2 xl:px-4 mx-auto pb-6"
          x-data="{ filterDrawerOpen: false }"
          @keydown.escape.window="filterDrawerOpen = false">
 
-        <!-- BARIS 1: BAR CARIAN & BUTANG TAPIS (SEBARIS DI KANAN) -->
-        <div class="flex items-stretch gap-2.5 mb-2.5 shrink-0">
+        <!-- BARIS 1 (MOBILE < lg SAHAJA): BAR CARIAN & BUTANG TAPIS — DISEMBUNYIKAN PADA DESKTOP (GUNA BAR CARIAN HEADER ATAS) -->
+        <div class="flex lg:hidden items-stretch gap-2.5 mb-2.5 shrink-0">
             <!-- Search Input Box -->
             <form action="{{ route('equipments.index') }}" method="GET" class="flex-1 min-w-0 relative">
                 @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
@@ -32,7 +32,7 @@
                 </div>
             </form>
 
-            <!-- Tapis Button (Filter Drawer — Sebaris Kanan Bar Carian) -->
+            <!-- Tapis Button (Mobile < lg Sahaja) -->
             <button @click="filterDrawerOpen = true"
                     type="button"
                     class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2.5 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200/90 text-slate-700 text-xs font-semibold rounded-xl shadow-2xs transition-colors cursor-pointer touch-manipulation shrink-0">
@@ -46,8 +46,8 @@
             </button>
         </div>
 
-        <!-- BARIS 2: KATEGORI (KIRI) & DROPDOWN SUSUNAN (HUJUNG KANAN SEBARIS) -->
-        <div class="flex items-center justify-between gap-2.5 mb-3 shrink-0">
+        <!-- BARIS KATEGORI (KIRI) & KAWALAN TAPIS + SUSUNAN (KANAN) -->
+        <div class="flex items-center justify-between gap-2.5 lg:gap-4 mb-3 lg:mb-5 shrink-0">
             <!-- Pill Badges: Kategori (Horizontal scroll tanpa teks terpotong di telefon) -->
             <div class="flex-1 min-w-0 flex items-center flex-nowrap gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x text-xs">
                 <!-- Semua Alat -->
@@ -65,31 +65,46 @@
                 @endforeach
             </div>
 
-            <!-- Sort Dropdown (Sebaris di Hujung Kanan Barisan Kategori) -->
-            <form action="{{ route('equipments.index') }}" method="GET" id="sortForm" class="shrink-0">
-                @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
-                @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
-                @if(request('status')) <input type="hidden" name="status" value="{{ request('status') }}"> @endif
+            <!-- Kanan: Butang Tapis (Desktop lg: Sebelah Kiri Dropdown) + Dropdown Paling Relevan -->
+            <div class="flex items-center gap-3 shrink-0">
+                <button @click="filterDrawerOpen = true"
+                        type="button"
+                        class="hidden lg:inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200/90 text-slate-700 text-xs font-semibold rounded-xl shadow-2xs transition-colors cursor-pointer shrink-0">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                    <span>Tapis</span>
+                    @if(request('status'))
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B4A]"></span>
+                    @endif
+                </button>
 
-                <select name="sort"
-                        aria-label="Susunan peralatan"
-                        onchange="this.form.submit()"
-                        class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] cursor-pointer shadow-2xs touch-manipulation">
-                    <option value="relevan" {{ $sort === 'relevan' ? 'selected' : '' }}>Paling relevan</option>
-                    <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Nama A - Z</option>
-                    <option value="name_desc" {{ $sort === 'name_desc' ? 'selected' : '' }}>Nama Z - A</option>
-                    <option value="code_asc" {{ $sort === 'code_asc' ? 'selected' : '' }}>ID Inventori</option>
-                </select>
-            </form>
+                <!-- Sort Dropdown -->
+                <form action="{{ route('equipments.index') }}" method="GET" id="sortForm" class="shrink-0">
+                    @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
+                    @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
+                    @if(request('status')) <input type="hidden" name="status" value="{{ request('status') }}"> @endif
+
+                    <select name="sort"
+                            aria-label="Susunan peralatan"
+                            onchange="this.form.submit()"
+                            class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] cursor-pointer shadow-2xs touch-manipulation">
+                        <option value="relevan" {{ $sort === 'relevan' ? 'selected' : '' }}>Paling relevan</option>
+                        <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Nama A - Z</option>
+                        <option value="name_desc" {{ $sort === 'name_desc' ? 'selected' : '' }}>Nama Z - A</option>
+                        <option value="code_asc" {{ $sort === 'code_asc' ? 'selected' : '' }}>ID Inventori</option>
+                    </select>
+                </form>
+            </div>
         </div>
 
-        <!-- GRID KATALOG ALAT (1 lajur kad penuh di telefon, 2 di tablet, 3 di desktop; 9 alat/halaman) -->
+        <!-- GRID KATALOG ALAT (1 lajur di telefon, 2 di tablet, 3 penuh lebar di desktop, 4 di 2xl) -->
         @if($equipments->count() > 0)
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-4 my-1">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-4 lg:gap-6 my-1">
                 @foreach($equipments as $equipment)
                     <article class="flex flex-col justify-between rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden group">
-                        <!-- Top Full-Width Equipment Image -->
-                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] overflow-hidden rounded-t-2xl bg-slate-100 shrink-0">
+                        <!-- Top Full-Width Equipment Image (Lebih Tinggi & Seimbang pada Desktop lg:/xl:) -->
+                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] lg:aspect-auto lg:h-56 xl:h-60 overflow-hidden rounded-t-2xl bg-slate-100 shrink-0">
                             <img src="{{ $equipment->image ?? '/images/equipments/micrometer.jpg' }}"
                                  alt="{{ $equipment->name_en }}"
                                  loading="lazy"
