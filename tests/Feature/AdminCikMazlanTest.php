@@ -190,7 +190,9 @@ class AdminCikMazlanTest extends TestCase
             $res->assertSee('Overview / Dashboard Admin');
             $res->assertSee('Pengesahan Pinjaman');
             $res->assertDontSee('Tetapan Pentadbir &amp; Profil', false);
-            $res->assertSee('Bahasa Antara Muka');
+            $res->assertDontSee('Bahasa Antara Muka');
+            $res->assertSee('Tukar Bahasa');
+            $res->assertSee('<span>Profile</span>', false);
             $res->assertSee($admin->name);
             $res->assertSee($admin->username);
 

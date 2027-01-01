@@ -30,9 +30,17 @@ class SettingTest extends TestCase
         $response = $this->actingAs($user)->get(route('settings.index'));
         $response->assertStatus(200);
         $response->assertDontSee('Tetapan Sistem & Profil');
-        $response->assertSee('Pilihan Bahasa Antara Muka');
-        $response->assertSee('Maklumat Diri & Foto Profil');
-        $response->assertSee('Keselamatan & Tukar Kata Laluan');
+        $response->assertDontSee('Pilihan Bahasa Antara Muka');
+        $response->assertDontSee('Pilih bahasa paparan sistem kegemaran anda');
+        $response->assertDontSee('Maklumat Diri & Foto Profil');
+        $response->assertDontSee('Kemas kini nombor telefon dan foto avatar makmal anda');
+        $response->assertDontSee('Keselamatan & Tukar Kata Laluan');
+        $response->assertDontSee('Lindungi akses akaun anda dengan mengemas kini kata laluan secara berkala');
+        $response->assertSee('p-6 sm:p-7 flex items-center justify-start', false);
+        $response->assertSee('Tukar Bahasa');
+        $response->assertSee('Simpan Profil');
+        $response->assertSee('Kemas Kini Kata Laluan');
+        $response->assertSee('<span>Profile</span>', false);
     }
 
     public function test_user_can_update_language(): void

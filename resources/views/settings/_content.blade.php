@@ -49,28 +49,12 @@
     @endif
 
     <!-- ========================================== -->
-    <!-- BAHAGIAN 1: TETAPAN BAHASA (DROPDOWN KEMAS)-->
+    <!-- BAHAGIAN 1: PENUKAR BAHASA (JAJAR KIRI)    -->
     <!-- ========================================== -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div class="p-6 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-            <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-2xl bg-[#1B2A4A] text-white flex items-center justify-center shadow-xs shrink-0">
-                    <svg class="w-5 h-5 text-[#FF6B4A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-                    </svg>
-                </div>
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <span>1. {{ __('Pilihan Bahasa Antara Muka') }}</span>
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        {{ __('Pilih bahasa paparan sistem kegemaran anda') }}
-                    </p>
-                </div>
-            </div>
-
+        <div class="p-6 sm:p-7 flex items-center justify-start">
             <!-- Minimalist Language Dropdown Form -->
-            <form action="{{ $langAction }}" method="POST" id="langForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <form action="{{ $langAction }}" method="POST" id="langForm" class="mr-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-2.5 w-full sm:w-auto">
                 @csrf
                 <div class="relative min-w-[240px]">
                     <select name="locale"
@@ -97,21 +81,9 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- BAHAGIAN 2: KEMAS KINI MAKLUMAT DIRI & FOTO-->
+    <!-- BAHAGIAN 2: BORANG PROFIL & FOTO           -->
     <!-- ========================================== -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div class="p-6 sm:p-7 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-[#6B1D2F] text-white flex items-center justify-center shadow-xs shrink-0">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-            </div>
-            <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">2. {{ __('Maklumat Diri & Foto Profil') }}</h2>
-                <p class="text-xs text-slate-500 mt-0.5">{{ __('Kemas kini nombor telefon dan foto avatar makmal anda') }}</p>
-            </div>
-        </div>
-
         <form action="{{ $profileAction }}" method="POST" enctype="multipart/form-data" class="p-6 sm:p-7 space-y-6">
             @csrf
 
@@ -314,21 +286,9 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- BAHAGIAN 3: KESELAMATAN & TUKAR KATA LALUAN-->
+    <!-- BAHAGIAN 3: BORANG TUKAR KATA LALUAN       -->
     <!-- ========================================== -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div class="p-6 sm:p-7 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-[#1B2A4A] text-white flex items-center justify-center shadow-xs shrink-0">
-                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-            </div>
-            <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">3. {{ __('Keselamatan & Tukar Kata Laluan') }}</h2>
-                <p class="text-xs text-slate-500 mt-0.5">{{ __('Lindungi akses akaun anda dengan mengemas kini kata laluan secara berkala') }}</p>
-            </div>
-        </div>
-
         <form action="{{ $passwordAction }}" method="POST" class="p-6 sm:p-7 space-y-5">
             @csrf
 
