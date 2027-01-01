@@ -121,21 +121,21 @@ class User extends Authenticatable
         $score = $this->credit_score ?? 100;
         if ($score >= 90) {
             return [
-                'label' => 'Cemerlang / Berdisiplin',
+                'label' => __('Cemerlang / Berdisiplin'),
                 'color' => 'emerald',
                 'hex' => '#10B981',
                 'bg' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
             ];
         } elseif ($score >= 70) {
             return [
-                'label' => 'Amaran',
+                'label' => __('Amaran'),
                 'color' => 'amber',
                 'hex' => '#F59E0B',
                 'bg' => 'bg-amber-50 text-amber-700 border-amber-200',
             ];
         } else {
             return [
-                'label' => 'Berisiko Tinggi',
+                'label' => __('Berisiko Tinggi'),
                 'color' => 'rose',
                 'hex' => '#EF4444',
                 'bg' => 'bg-rose-50 text-rose-700 border-rose-200',

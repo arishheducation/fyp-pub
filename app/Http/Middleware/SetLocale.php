@@ -10,21 +10,23 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SetLocale
 {
+    public const SUPPORTED_LOCALES = ['ms', 'en', 'zh', 'ar', 'ru', 'uz'];
+
     public function handle(Request $request, Closure $next): Response
     {
-        $supported = ['ms', 'en', 'zh', 'ar', 'ru'];
-        
-        $locale = session('locale');
-        
+        $locale = session('locale') ?: $request->cookie('pub_locale');
+
         if (!$locale && Auth::check() && Auth::user()->locale) {
             $locale = Auth::user()->locale;
-            session(['locale' => $locale]);
         }
-        
-        if ($locale && in_array($locale, $supported)) {
+
+        if ($locale && in_array($locale, self::SUPPORTED_LOCALES, true)) {
+            if (session('locale') !== $locale) {
+                session(['locale' => $locale]);
+            }
             App::setLocale($locale);
         }
-        
+
         return $next($request);
     }
 }

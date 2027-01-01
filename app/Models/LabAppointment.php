@@ -51,17 +51,17 @@ class LabAppointment extends Model
     {
         return match ($this->status) {
             'Diluluskan' => [
-                'label' => 'Diluluskan',
+                'label' => __('Diluluskan'),
                 'class' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
                 'dot' => 'bg-emerald-500',
             ],
             'Ditolak' => [
-                'label' => 'Ditolak',
+                'label' => __('Ditolak'),
                 'class' => 'bg-rose-50 text-rose-700 border border-rose-200',
                 'dot' => 'bg-rose-500',
             ],
             default => [
-                'label' => 'Menunggu Kelulusan',
+                'label' => __('Menunggu Kelulusan'),
                 'class' => 'bg-amber-50 text-amber-700 border border-amber-200',
                 'dot' => 'bg-amber-500',
             ],

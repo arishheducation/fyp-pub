@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ms" class="h-full bg-slate-50">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" class="h-full bg-slate-50">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'PUB - Sistem Pengurusan Makmal Fizik' }} | Universiti Pendidikan Sultan Idris</title>
+    <title>{{ $title ?? __('PUB - Sistem Pengurusan Makmal Fizik') }} | Universiti Pendidikan Sultan Idris</title>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
@@ -51,7 +51,7 @@
                          class="w-10 h-10 object-contain rounded-lg shrink-0 drop-shadow-sm group-hover:scale-105 transition-transform">
                     <div>
                         <div class="font-extrabold text-lg tracking-tight leading-none text-white">PUB</div>
-                        <div class="text-[10px] tracking-wider font-semibold text-slate-200 uppercase mt-1">Pinjam Untuk Belajar</div>
+                        <div class="text-[10px] tracking-wider font-semibold text-slate-200 uppercase mt-1">{{ __('Pinjam Untuk Belajar') }}</div>
                     </div>
                 </a>
 
@@ -88,104 +88,378 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 </svg>
-                                <span>Konsol Pentadbir</span>
+                                <span>{{ __('Konsol Pentadbir') }}</span>
                             </span>
-                            <span class="text-[9px] bg-[#FF6B4A] text-white px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">Admin</span>
+                            <span class="text-[9px] bg-[#FF6B4A] text-white px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">{{ __('Admin') }}</span>
                         </a>
                     </div>
                 @endif
 
                 <!-- Navigation Section -->
+                @php
+                    $activeNavKey = match (true) {
+                        request()->routeIs('dashboard') || request()->is('dashboard', '*/dashboard') => 'dashboard',
+                        request()->routeIs('tutorials.*', 'equipments.alias', 'equipment.alias') || request()->is('sudut-ilmu*', '*/sudut-ilmu*') => 'sudut-ilmu',
+                        request()->routeIs('equipments.*') || request()->is('cari-alat*', '*/cari-alat*', 'alat/*') => 'cari-alat',
+                        request()->routeIs('scan.*') || request()->is('imbas-qr*', '*/imbas-qr*') => 'imbas-qr',
+                        request()->routeIs('appointments.*') || request()->is('isi-borang*', '*/isi-borang*') => 'isi-borang',
+                        request()->routeIs('loans.*') || request()->is('sejarah-pinjam*', '*/sejarah-pinjam*') => 'sejarah-pinjam',
+                        request()->routeIs('settings.*') || request()->is('tetapan*', '*/tetapan*') => 'profile',
+                        default => '',
+                    };
+                    $currentRouteName = \Illuminate\Support\Facades\Route::currentRouteName() ?? '';
+                @endphp
                 <div class="mt-6">
                     <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider px-3 mb-3">
                         {{ __('Menu Utama') }}
                     </div>
-                    <nav class="space-y-1.5">
+                    <nav id="pubDesktopNav"
+                         data-pub-liquid-nav="desktop"
+                         data-active-key="{{ $activeNavKey }}"
+                         data-route-name="{{ $currentRouteName }}"
+                         class="relative flex flex-col gap-1.5">
+
+                        <!-- Floating Liquid Glass Active Indicator (GPU transform sahaja) -->
+                        <div data-liquid-pill
+                             aria-hidden="true"
+                             class="pub-liquid-pill">
+                            <div class="pub-liquid-pill-body">
+                                <span class="pub-liquid-accent"></span>
+                            </div>
+                        </div>
+
                         <!-- Dashboard -->
-                        <a href="{{ route('dashboard') }}" 
-                           class="relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('dashboard') ? 'bg-white text-slate-800 shadow-md font-semibold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('dashboard') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('dashboard') }}"
+                           data-nav-key="dashboard"
+                           @if($activeNavKey === 'dashboard') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-11 flex items-center gap-3.5 px-3.5 rounded-xl text-sm {{ $activeNavKey === 'dashboard' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                             </svg>
                             <span>{{ __('Dashboard') }}</span>
-                            @if(request()->routeIs('dashboard'))
-                                <span class="absolute right-1 w-1.5 h-6 bg-[#FF6B4A] rounded-full"></span>
+                            @if($activeNavKey === 'dashboard')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-6 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- Cari Alat -->
-                        <a href="{{ route('equipments.index') }}" 
-                           class="relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('equipments.*') ? 'bg-white text-slate-800 shadow-md font-semibold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('equipments.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('equipments.index') }}"
+                           data-nav-key="cari-alat"
+                           @if($activeNavKey === 'cari-alat') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-11 flex items-center gap-3.5 px-3.5 rounded-xl text-sm {{ $activeNavKey === 'cari-alat' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                             <span>{{ __('Cari Alat') }}</span>
-                            @if(request()->routeIs('equipments.*'))
-                                <span class="absolute right-1 w-1.5 h-6 bg-[#FF6B4A] rounded-full"></span>
+                            @if($activeNavKey === 'cari-alat')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-6 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- Sudut Ilmu -->
-                        <a href="{{ route('tutorials.index') }}" 
-                           class="relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('tutorials.*') ? 'bg-white text-slate-800 shadow-md font-semibold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('tutorials.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('tutorials.index') }}"
+                           data-nav-key="sudut-ilmu"
+                           @if($activeNavKey === 'sudut-ilmu') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-11 flex items-center gap-3.5 px-3.5 rounded-xl text-sm {{ $activeNavKey === 'sudut-ilmu' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                             </svg>
                             <span>{{ __('Sudut Ilmu') }}</span>
-                            @if(request()->routeIs('tutorials.*'))
-                                <span class="absolute right-1 w-1.5 h-6 bg-[#FF6B4A] rounded-full"></span>
+                            @if($activeNavKey === 'sudut-ilmu')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-6 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- Imbas QR -->
-                        <a href="{{ route('scan.index') }}" 
-                           class="relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('scan.*') ? 'bg-white text-slate-800 shadow-md font-semibold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('scan.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('scan.index') }}"
+                           data-nav-key="imbas-qr"
+                           @if($activeNavKey === 'imbas-qr') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-11 flex items-center gap-3.5 px-3.5 rounded-xl text-sm {{ $activeNavKey === 'imbas-qr' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                             </svg>
                             <span>{{ __('Imbas QR') }}</span>
-                            @if(request()->routeIs('scan.*'))
-                                <span class="absolute right-1 w-1.5 h-6 bg-[#FF6B4A] rounded-full"></span>
+                            @if($activeNavKey === 'imbas-qr')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-6 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- Isi Borang (Temu Janji Makmal) -->
-                        <a href="{{ route('appointments.index') }}" 
-                           class="relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('appointments.*') ? 'bg-white text-slate-800 shadow-md font-semibold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('appointments.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('appointments.index') }}"
+                           data-nav-key="isi-borang"
+                           @if($activeNavKey === 'isi-borang') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-11 flex items-center gap-3.5 px-3.5 rounded-xl text-sm {{ $activeNavKey === 'isi-borang' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                             <span>{{ __('Isi Borang') }}</span>
-                            @if(request()->routeIs('appointments.*'))
-                                <span class="absolute right-1 w-1.5 h-6 bg-[#FF6B4A] rounded-full"></span>
+                            @if($activeNavKey === 'isi-borang')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-6 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- Sejarah Pinjam -->
-                        <a href="{{ route('loans.index') }}" 
-                           class="relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('loans.*') ? 'bg-white text-slate-800 shadow-md font-semibold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('loans.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('loans.index') }}"
+                           data-nav-key="sejarah-pinjam"
+                           @if($activeNavKey === 'sejarah-pinjam') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-11 flex items-center gap-3.5 px-3.5 rounded-xl text-sm {{ $activeNavKey === 'sejarah-pinjam' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             <span>{{ __('Sejarah Pinjam') }}</span>
-                            @if(request()->routeIs('loans.*'))
-                                <span class="absolute right-1 w-1.5 h-6 bg-[#FF6B4A] rounded-full"></span>
+                            @if($activeNavKey === 'sejarah-pinjam')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-6 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- Profile -->
-                        <a href="{{ route('settings.index') }}" 
-                           class="relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('settings.*') ? 'bg-white text-slate-800 shadow-md font-semibold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('settings.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('settings.index') }}"
+                           data-nav-key="profile"
+                           @if($activeNavKey === 'profile') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-11 flex items-center gap-3.5 px-3.5 rounded-xl text-sm {{ $activeNavKey === 'profile' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            <span>Profile</span>
-                            @if(request()->routeIs('settings.*'))
-                                <span class="absolute right-1 w-1.5 h-6 bg-[#FF6B4A] rounded-full"></span>
+                            <span>{{ __('Profile') }}</span>
+                            @if($activeNavKey === 'profile')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-6 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
                     </nav>
+                    <script>
+                        /* Enjin Indikator Liquid Glass Bersepadu (Desktop & Mobile) — Capture-Phase Tracking + Post-DOMContentLoaded Glide */
+                        window.initPubLiquidNav = window.initPubLiquidNav || function (nav, scope) {
+                            if (!nav) return null;
+                            var pill = nav.querySelector('[data-liquid-pill]');
+                            if (!pill) return null;
+
+                            var storageKey = 'pub_nav_transition_' + scope;
+                            var routeName = nav.getAttribute('data-route-name') || '';
+                            var target = nav.querySelector('[aria-current="page"]')
+                                || (nav.getAttribute('data-active-key') ? nav.querySelector('[data-nav-key="' + nav.getAttribute('data-active-key') + '"]') : null);
+
+                            if (!target) {
+                                console.warn('[PUB LiquidNav] Tiada item data-nav-key yang sepadan untuk laluan semasa:', {
+                                    scope: scope,
+                                    route: routeName,
+                                    pathname: window.location.pathname,
+                                    activeKey: nav.getAttribute('data-active-key') || ''
+                                });
+                                return null;
+                            }
+
+                            var toKey = target.getAttribute('data-nav-key') || '';
+                            var reduced = function () {
+                                return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                            };
+
+                            var getRectRelativeToNav = function (el) {
+                                if (!el) return null;
+                                var navBox = nav.getBoundingClientRect();
+                                var elBox = el.getBoundingClientRect();
+                                if (elBox.height > 0 && navBox.height > 0) {
+                                    return {
+                                        top: Math.round((elBox.top - navBox.top) * 100) / 100,
+                                        height: Math.round(elBox.height * 100) / 100
+                                    };
+                                }
+                                if (el.offsetHeight > 0) {
+                                    return { top: el.offsetTop, height: el.offsetHeight };
+                                }
+                                return null;
+                            };
+
+                            var saveLeavingState = function () {
+                                var rect = getRectRelativeToNav(target);
+                                if (!rect || rect.height <= 0) return;
+                                try {
+                                    sessionStorage.setItem(storageKey, JSON.stringify({
+                                        fromKey: toKey,
+                                        fromTop: rect.top,
+                                        fromHeight: rect.height,
+                                        ts: Date.now()
+                                    }));
+                                } catch (e) {}
+                            };
+
+                            var glideTimer = null;
+                            var isGlidingNow = false;
+
+                            var snapToTarget = function () {
+                                if (isGlidingNow) return;
+                                var rect = getRectRelativeToNav(target);
+                                if (!rect || rect.height <= 0) return;
+                                pill.classList.remove('is-animated', 'is-gliding');
+                                pill.style.top = rect.top + 'px';
+                                pill.style.height = rect.height + 'px';
+                                pill.style.transform = 'translate3d(0, 0, 0) scaleY(1)';
+                                nav.classList.add('pub-nav-ready');
+                                pill.classList.add('is-visible');
+                            };
+
+                            var runMount = function () {
+                                var toRect = getRectRelativeToNav(target);
+                                if (!toRect || toRect.height <= 0) return false;
+
+                                /* Baca & buang terus dari sessionStorage supaya refresh biasa tidak mengulang animasi */
+                                var saved = null;
+                                try {
+                                    var raw = sessionStorage.getItem(storageKey);
+                                    if (raw) {
+                                        sessionStorage.removeItem(storageKey);
+                                        var parsed = JSON.parse(raw);
+                                        if (parsed && parsed.fromKey && typeof parsed.fromTop === 'number' && typeof parsed.fromHeight === 'number' && parsed.fromHeight > 0) {
+                                            saved = parsed;
+                                        }
+                                    }
+                                } catch (e) {}
+
+                                var fromKey = saved ? saved.fromKey : null;
+                                var shouldGlide = Boolean(saved && fromKey !== toKey && !reduced());
+                                var fromItem = shouldGlide ? nav.querySelector('[data-nav-key="' + fromKey + '"]') : null;
+                                var liveFromRect = fromItem ? getRectRelativeToNav(fromItem) : null;
+                                var fromRect = liveFromRect || (saved ? { top: saved.fromTop, height: saved.fromHeight } : null);
+
+                                /* Tetapkan posisi asas pill pada toRect (top kekal statik, hanya transform berubah 60fps!) */
+                                pill.classList.remove('is-animated', 'is-gliding');
+                                pill.style.top = toRect.top + 'px';
+                                pill.style.height = toRect.height + 'px';
+
+                                if (shouldGlide && fromRect) {
+                                    var deltaY = Math.round((fromRect.top - toRect.top) * 100) / 100;
+                                    var startScaleY = Math.max(0.75, Math.min(1.35, fromRect.height / toRect.height));
+
+                                    /* Frame 0: letak pill tepat di posisi item lama dengan transition: none (tiada flash/jump) */
+                                    pill.style.transform = 'translate3d(0, ' + deltaY + 'px, 0) scaleY(' + startScaleY.toFixed(4) + ')';
+
+                                    target.classList.remove('is-active');
+                                    target.classList.add('is-pending-active');
+                                    if (fromItem) fromItem.classList.add('is-active');
+
+                                    nav.classList.add('pub-nav-ready');
+                                    pill.classList.add('is-visible');
+                                    isGlidingNow = true;
+
+                                    var triggerGlide = function () {
+                                        /* Ukur semula selepas DOM & Paint Holding selesai supaya deltaY tepat 100% */
+                                        var freshToRect = getRectRelativeToNav(target) || toRect;
+                                        var freshFromRect = (fromItem && getRectRelativeToNav(fromItem)) || fromRect;
+                                        var freshDeltaY = Math.round((freshFromRect.top - freshToRect.top) * 100) / 100;
+                                        var freshScaleY = Math.max(0.75, Math.min(1.35, freshFromRect.height / freshToRect.height));
+
+                                        pill.style.top = freshToRect.top + 'px';
+                                        pill.style.height = freshToRect.height + 'px';
+                                        pill.style.transform = 'translate3d(0, ' + freshDeltaY + 'px, 0) scaleY(' + freshScaleY.toFixed(4) + ')';
+
+                                        /* Paksa reflow sebelum menghidupkan transisi GPU */
+                                        void pill.getBoundingClientRect();
+
+                                        console.debug('[PUB LiquidNav] Glide', {
+                                            scope: scope,
+                                            fromKey: fromKey,
+                                            toKey: toKey,
+                                            fromRect: freshFromRect,
+                                            toRect: freshToRect,
+                                            deltaY: freshDeltaY
+                                        });
+
+                                        requestAnimationFrame(function () {
+                                            requestAnimationFrame(function () {
+                                                pill.classList.add('is-animated', 'is-gliding');
+                                                pill.style.transform = 'translate3d(0, 0, 0) scaleY(1)';
+
+                                                /* Selaraskan warna teks & ikon serentak dengan pergerakan pill */
+                                                if (fromItem) fromItem.classList.remove('is-active');
+                                                target.classList.remove('is-pending-active');
+                                                target.classList.add('is-active');
+
+                                                clearTimeout(glideTimer);
+                                                glideTimer = setTimeout(function () {
+                                                    pill.classList.remove('is-gliding');
+                                                    isGlidingNow = false;
+                                                }, 370);
+                                            });
+                                        });
+                                    };
+
+                                    /* Tunggu DOMContentLoaded supaya animasi dimainkan SELEPAS halaman baharu (cth: Cari Alat) dilepaskan dari Paint Holding */
+                                    if (document.readyState === 'loading') {
+                                        document.addEventListener('DOMContentLoaded', triggerGlide, { once: true });
+                                    } else {
+                                        triggerGlide();
+                                    }
+                                } else {
+                                    /* Tiada rekod sebelumnya atau fromKey === toKey: letak terus tanpa flash/jump */
+                                    pill.style.transform = 'translate3d(0, 0, 0) scaleY(1)';
+                                    nav.classList.add('pub-nav-ready');
+                                    pill.classList.add('is-visible');
+                                    console.debug('[PUB LiquidNav] Snap (no glide)', {
+                                        scope: scope,
+                                        fromKey: fromKey,
+                                        toKey: toKey,
+                                        toRect: toRect
+                                    });
+                                    if (!reduced()) {
+                                        requestAnimationFrame(function () {
+                                            pill.classList.add('is-animated');
+                                        });
+                                    }
+                                }
+
+                                return true;
+                            };
+
+                            if (!nav.dataset.pubLiquidBound) {
+                                nav.dataset.pubLiquidBound = '1';
+
+                                /* Fasa capture pada document memastikan fromKey/fromTop/fromHeight PASTI disimpan sebelum navigasi berlaku */
+                                var captureNavigation = function (event) {
+                                    var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+                                    if (!link) return;
+                                    if (link.target === '_blank' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                                    var href = link.getAttribute('href') || '';
+                                    if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
+                                    saveLeavingState();
+                                };
+
+                                document.addEventListener('pointerdown', captureNavigation, true);
+                                document.addEventListener('click', captureNavigation, true);
+                                window.addEventListener('pagehide', saveLeavingState);
+                                window.addEventListener('beforeunload', saveLeavingState);
+                                window.addEventListener('pageshow', function (e) {
+                                    if (e.persisted) snapToTarget();
+                                });
+
+                                if (typeof ResizeObserver !== 'undefined') {
+                                    var ro = new ResizeObserver(function () {
+                                        if (!isGlidingNow && nav.classList.contains('pub-nav-ready')) {
+                                            snapToTarget();
+                                        }
+                                    });
+                                    ro.observe(nav);
+                                }
+
+                                if (document.fonts && document.fonts.ready) {
+                                    document.fonts.ready.then(function () {
+                                        if (!isGlidingNow && nav.classList.contains('pub-nav-ready')) {
+                                            snapToTarget();
+                                        }
+                                    });
+                                }
+                            }
+
+                            runMount();
+
+                            return {
+                                sync: runMount,
+                                save: saveLeavingState
+                            };
+                        };
+
+                        /* Jalankan segerak untuk Frame 0 bebas-flicker, kemudian glide selepas DOMContentLoaded */
+                        window.pubDesktopLiquidNav = window.initPubLiquidNav(document.getElementById('pubDesktopNav'), 'desktop');
+                    </script>
                 </div>
             </div>
 
@@ -228,7 +502,7 @@
                     <!-- Toggle Sidebar Button (Desktop & Mobile) -->
                     <button @click="toggleSidebar()" 
                             type="button"
-                            title="Togol Bar Sisi" 
+                            title="{{ __('Togol Bar Sisi') }}" 
                             class="p-2.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -277,19 +551,19 @@
                              :class="open ? 'pointer-events-auto' : 'hidden pointer-events-none'"
                              class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-slate-100 py-3 z-50">
                             <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                                <span class="font-bold text-xs text-slate-900">Notifikasi Terkini</span>
-                                <span class="text-[10px] bg-coral-light text-[#FF6B4A] px-2 py-0.5 rounded-full font-semibold">2 Baru</span>
+                                <span class="font-bold text-xs text-slate-900">{{ __('Notifikasi Terkini') }}</span>
+                                <span class="text-[10px] bg-coral-light text-[#FF6B4A] px-2 py-0.5 rounded-full font-semibold">{{ __('2 Baru') }}</span>
                             </div>
                             <div class="divide-y divide-slate-50 text-xs">
                                 <div class="p-3.5 hover:bg-slate-50/70 transition-colors">
-                                    <div class="font-semibold text-slate-800">Peringatan Pemulangan</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5">Arduino Uno R3 perlu dipulangkan sebelum esok.</div>
-                                    <div class="text-[9px] text-slate-400 mt-1">2 jam yang lalu</div>
+                                    <div class="font-semibold text-slate-800">{{ __('Peringatan Pemulangan') }}</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">{{ __('Arduino Uno R3 perlu dipulangkan sebelum esok.') }}</div>
+                                    <div class="text-[9px] text-slate-400 mt-1">{{ __('2 jam yang lalu') }}</div>
                                 </div>
                                 <div class="p-3.5 hover:bg-slate-50/70 transition-colors">
-                                    <div class="font-semibold text-slate-800">Tutorial Baru Diterbitkan</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5">Sudut Ilmu: Kenali fungsi Tolok Skru Mikrometer.</div>
-                                    <div class="text-[9px] text-slate-400 mt-1">1 hari yang lalu</div>
+                                    <div class="font-semibold text-slate-800">{{ __('Tutorial Baru Diterbitkan') }}</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">{{ __('Sudut Ilmu: Kenali fungsi Tolok Skru Mikrometer.') }}</div>
+                                    <div class="text-[9px] text-slate-400 mt-1">{{ __('1 hari yang lalu') }}</div>
                                 </div>
                             </div>
                         </div>
@@ -352,10 +626,10 @@
                              class="w-9 h-9 object-contain rounded-lg shrink-0 drop-shadow-sm">
                         <div>
                             <div class="font-extrabold text-white text-base">PUB</div>
-                            <div class="text-[10px] text-slate-300 font-semibold">PINJAM UNTUK BELAJAR</div>
+                            <div class="text-[10px] text-slate-300 font-semibold">{{ __('PINJAM UNTUK BELAJAR') }}</div>
                         </div>
                     </div>
-                    <button type="button" @click="mobileMenuOpen = false" aria-label="Tutup Menu" class="p-1.5 text-slate-300 hover:text-white rounded-lg touch-manipulation">
+                    <button type="button" @click="mobileMenuOpen = false" aria-label="{{ __('Tutup Menu') }}" class="p-1.5 text-slate-300 hover:text-white rounded-lg touch-manipulation">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -380,20 +654,35 @@
                     </div>
                 </div>
 
-                <nav class="mt-6 space-y-2">
-                    <a href="{{ route('dashboard') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Dashboard') }}</a>
-                    <a href="{{ route('equipments.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('equipments.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Cari Alat') }}</a>
-                    <a href="{{ route('tutorials.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('tutorials.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Sudut Ilmu') }}</a>
-                    <a href="{{ route('scan.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('scan.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Imbas QR') }}</a>
-                    <a href="{{ route('appointments.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('appointments.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Isi Borang') }}</a>
-                    <a href="{{ route('loans.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('loans.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">{{ __('Sejarah Pinjam') }}</a>
-                    <a href="{{ route('settings.index') }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('settings.*') ? 'bg-white text-slate-800 font-semibold' : 'text-slate-100 hover:bg-white/10' }}">Profile</a>
+                <nav id="pubMobileNav"
+                     data-pub-liquid-nav="mobile"
+                     data-active-key="{{ $activeNavKey }}"
+                     data-route-name="{{ $currentRouteName }}"
+                     class="relative mt-6 flex flex-col gap-2"
+                     x-init="$watch('mobileMenuOpen', (open) => { if (open) { $nextTick(() => { window.pubMobileLiquidNav = window.initPubLiquidNav(document.getElementById('pubMobileNav'), 'mobile'); }); } })">
+
+                    <!-- Floating Liquid Glass Indicator (Mobile Drawer, GPU transform sahaja) -->
+                    <div data-liquid-pill
+                         aria-hidden="true"
+                         class="pub-liquid-pill">
+                        <div class="pub-liquid-pill-body">
+                            <span class="pub-liquid-accent"></span>
+                        </div>
+                    </div>
+
+                    <a href="{{ route('dashboard') }}" data-nav-key="dashboard" @if($activeNavKey === 'dashboard') aria-current="page" @endif @click="window.pubMobileLiquidNav && window.pubMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-11 flex items-center gap-3 px-3 rounded-xl text-sm {{ $activeNavKey === 'dashboard' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Dashboard') }}</a>
+                    <a href="{{ route('equipments.index') }}" data-nav-key="cari-alat" @if($activeNavKey === 'cari-alat') aria-current="page" @endif @click="window.pubMobileLiquidNav && window.pubMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-11 flex items-center gap-3 px-3 rounded-xl text-sm {{ $activeNavKey === 'cari-alat' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Cari Alat') }}</a>
+                    <a href="{{ route('tutorials.index') }}" data-nav-key="sudut-ilmu" @if($activeNavKey === 'sudut-ilmu') aria-current="page" @endif @click="window.pubMobileLiquidNav && window.pubMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-11 flex items-center gap-3 px-3 rounded-xl text-sm {{ $activeNavKey === 'sudut-ilmu' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Sudut Ilmu') }}</a>
+                    <a href="{{ route('scan.index') }}" data-nav-key="imbas-qr" @if($activeNavKey === 'imbas-qr') aria-current="page" @endif @click="window.pubMobileLiquidNav && window.pubMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-11 flex items-center gap-3 px-3 rounded-xl text-sm {{ $activeNavKey === 'imbas-qr' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Imbas QR') }}</a>
+                    <a href="{{ route('appointments.index') }}" data-nav-key="isi-borang" @if($activeNavKey === 'isi-borang') aria-current="page" @endif @click="window.pubMobileLiquidNav && window.pubMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-11 flex items-center gap-3 px-3 rounded-xl text-sm {{ $activeNavKey === 'isi-borang' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Isi Borang') }}</a>
+                    <a href="{{ route('loans.index') }}" data-nav-key="sejarah-pinjam" @if($activeNavKey === 'sejarah-pinjam') aria-current="page" @endif @click="window.pubMobileLiquidNav && window.pubMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-11 flex items-center gap-3 px-3 rounded-xl text-sm {{ $activeNavKey === 'sejarah-pinjam' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Sejarah Pinjam') }}</a>
+                    <a href="{{ route('settings.index') }}" data-nav-key="profile" @if($activeNavKey === 'profile') aria-current="page" @endif @click="window.pubMobileLiquidNav && window.pubMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-11 flex items-center gap-3 px-3 rounded-xl text-sm {{ $activeNavKey === 'profile' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Profile') }}</a>
                 </nav>
             </div>
 
             <form action="{{ route('logout') }}" method="POST" class="mt-6">
                 @csrf
-                <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white">Log Keluar</button>
+                <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white">{{ __('Log Keluar') }}</button>
             </form>
         </div>
     </div>
@@ -412,22 +701,22 @@
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-[#FF6B4A] text-white flex items-center justify-center font-bold text-sm">?</div>
-                    <div class="font-bold text-slate-900 text-sm">Pusat Sokongan Makmal Fizik</div>
+                    <div class="font-bold text-slate-900 text-sm">{{ __('Pusat Sokongan Makmal Fizik') }}</div>
                 </div>
                 <button @click="helpModalOpen = false" class="text-slate-400 hover:text-slate-600">&times;</button>
             </div>
             <div class="mt-4 space-y-3.5 text-xs text-slate-600">
-                <p>Jika anda memerlukan panduan eksperimen, penggantian komponen, atau bantuan sistem:</p>
+                <p>{{ __('Jika anda memerlukan panduan eksperimen, penggantian komponen, atau bantuan sistem:') }}</p>
                 <div class="p-3 bg-slate-50 rounded-xl space-y-2 border border-slate-100">
-                    <div class="font-semibold text-slate-800">Pegawai Makmal Bertugas:</div>
+                    <div class="font-semibold text-slate-800">{{ __('Pegawai Makmal Bertugas:') }}</div>
                     <div class="flex items-center gap-3 pt-0.5">
                         <img src="/images/avatars/pegawai_noormazlan.png" 
                              alt="Encik Noor Mazlan Bin Mohamed" 
                              class="w-12 h-16 rounded-xl object-cover border border-slate-900 shadow-xs shrink-0">
                         <div class="space-y-0.5 min-w-0">
                             <div class="font-bold text-slate-900 text-xs sm:text-sm">Encik Noor Mazlan Bin Mohamed</div>
-                            <div class="text-[11px] font-medium text-slate-600">Penolong Pegawai Sains C5</div>
-                            <div class="text-[11px] text-slate-500">Fakulti Sains Dan Matematik</div>
+                            <div class="text-[11px] font-medium text-slate-600">{{ \App\Support\PubTranslator::term('Penolong Pegawai Sains C5') }}</div>
+                            <div class="text-[11px] text-slate-500">{{ \App\Support\PubTranslator::term('Fakulti Sains Dan Matematik') }}</div>
                             <div class="text-[11px] text-slate-700 font-mono pt-0.5">
                                 <a href="mailto:noormazlan@upsi.edu.my" class="text-[#2563EB] hover:underline">noormazlan@upsi.edu.my</a>
                                 <span class="text-slate-300 mx-1">|</span>
@@ -437,9 +726,9 @@
                     </div>
                 </div>
                 <div class="p-3 bg-slate-50 rounded-xl space-y-1.5 border border-slate-100">
-                    <div class="font-semibold text-slate-800">Waktu Operasi Makmal:</div>
-                    <div>Isnin – Jumaat: 8:00 Pagi – 5:00 Petang</div>
-                    <div>Sabtu & Ahad: Tutup (Kecuali Tempahan Khas)</div>
+                    <div class="font-semibold text-slate-800">{{ __('Waktu Operasi Makmal:') }}</div>
+                    <div>{{ __('Isnin – Jumaat: 8:00 Pagi – 5:00 Petang') }}</div>
+                    <div>{{ __('Sabtu & Ahad: Tutup (Kecuali Tempahan Khas)') }}</div>
                 </div>
                 <div class="flex items-center gap-2 text-slate-700 font-medium">
                     <svg class="w-4 h-4 text-[#6B1D2F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -450,7 +739,7 @@
             </div>
             <div class="mt-5">
                 <button @click="helpModalOpen = false" class="w-full py-2.5 rounded-xl bg-[#1B2A4A] text-white font-medium text-xs hover:bg-[#24365D] transition-colors">
-                    Tutup
+                    {{ __('Tutup') }}
                 </button>
             </div>
         </div>

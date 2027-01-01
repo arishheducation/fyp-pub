@@ -40,7 +40,7 @@ class DashboardController extends Controller
 
         // Booking demand trend across learning weeks W1–W14 (gentle upward wavy placeholder data, ready for MySQL Railway query replacement)
         $rawWeeklyCounts = [1.2, 1.8, 1.6, 2.5, 2.3, 3.2, 3.0, 4.1, 3.8, 4.6, 4.4, 5.2, 5.6, 5.9];
-        $bookingDemandChart = $this->buildBookingDemandSplineChart($rawWeeklyCounts, 560, 192, 26, 14, 14, 28);
+        $bookingDemandChart = $this->buildBookingDemandSplineChart($rawWeeklyCounts, 640, 240, 26, 14, 14, 28);
         $bookingDemandChartMobile = $this->buildBookingDemandSplineChart($rawWeeklyCounts, 360, 215, 22, 10, 10, 26);
 
         $activeLoansCount = $activeCount;

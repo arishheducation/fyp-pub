@@ -36,7 +36,9 @@ class SettingTest extends TestCase
         $response->assertDontSee('Kemas kini nombor telefon dan foto avatar makmal anda');
         $response->assertDontSee('Keselamatan & Tukar Kata Laluan');
         $response->assertDontSee('Lindungi akses akaun anda dengan mengemas kini kata laluan secara berkala');
-        $response->assertSee('p-6 sm:p-7 flex items-center justify-start', false);
+        $response->assertSee('flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4', false);
+        $response->assertSee('lg:ml-auto', false);
+        $response->assertSee('form="langForm"', false);
         $response->assertSee('Tukar Bahasa');
         $response->assertSee('Simpan Profil');
         $response->assertSee('Kemas Kini Kata Laluan');
@@ -157,5 +159,90 @@ class SettingTest extends TestCase
         $response->assertSessionHasErrors('current_password');
         $user->refresh();
         $this->assertTrue(Hash::check('1', $user->password));
+    }
+
+    public function test_user_can_switch_to_uzbek_and_all_student_pages_translate_with_ltr_direction(): void
+    {
+        $user = $this->getStudentUser();
+
+        // 1. Switch language to Uzbek (uz)
+        $switchRes = $this->actingAs($user)->post(route('settings.language.update'), [
+            'locale' => 'uz',
+        ]);
+        $switchRes->assertRedirect();
+        $switchRes->assertSessionHas('locale', 'uz');
+        $switchRes->assertCookie('pub_locale', 'uz');
+        $this->assertEquals('uz', $user->fresh()->locale);
+
+        // 2. Profile page shows Uzbek dropdown option, LTR direction, and Uzbek microcopy
+        $profileRes = $this->actingAs($user)->withSession(['locale' => 'uz'])->get(route('settings.index'));
+        $profileRes->assertStatus(200);
+        $profileRes->assertSee('lang="uz" dir="ltr"', false);
+        $profileRes->assertSee('🇺🇿 Oʻzbekcha / Uzbek (uz)');
+        $profileRes->assertSee('Tilni oʻzgartirish');
+        $profileRes->assertSee('Profilni saqlash');
+        $profileRes->assertSee('Xavfsizlik boʻyicha koʻrsatma:');
+        $profileRes->assertSee('Asosiy menyu');
+        $profileRes->assertSee('Boshqaruv paneli');
+        $profileRes->assertSee('Jihoz qidirish');
+        $profileRes->assertSee('Bilimlar burchagi');
+        $profileRes->assertSee('QR skanerlash');
+        $profileRes->assertSee('Ariza toʻldirish');
+        $profileRes->assertSee('Ijara tarixi');
+        $profileRes->assertSee('<span>Profil</span>', false);
+        $profileRes->assertSee('Yordam kerakmi?');
+
+        // 3. Dashboard translates greetings, status cards, and chart tooltip unit
+        $dashRes = $this->actingAs($user)->withSession(['locale' => 'uz'])->get(route('dashboard'));
+        $dashRes->assertStatus(200);
+        $dashRes->assertSee('Xush kelibsiz,');
+        $dashRes->assertSee('IJARADA');
+        $dashRes->assertSee('TASDIQLASH KUTILMOQDA');
+        $dashRes->assertSee('QAYTARILGAN');
+        $dashRes->assertSee('MUDDATI OʻTGAN');
+
+        // 4. Cari Alat translates categories, availability badges, and CTA button
+        $equipRes = $this->actingAs($user)->withSession(['locale' => 'uz'])->get(route('equipments.index'));
+        $equipRes->assertStatus(200);
+        $equipRes->assertSee('Barcha jihozlar');
+        $equipRes->assertSee('Oʻlchov asboblari');
+        $equipRes->assertSee('Mavjud');
+        $equipRes->assertSee('Oʻrganish &gt;', false);
+
+        // 5. Sudut Ilmu translates tabs, reading time, rack location, and borrow button
+        $tutRes = $this->actingAs($user)->withSession(['locale' => 'uz'])->followingRedirects()->get(route('tutorials.index'));
+        $tutRes->assertStatus(200);
+        $tutRes->assertSee('Jihoz qidirishga qaytish');
+        $tutRes->assertSee('Bilimlar burchagi');
+        $tutRes->assertSee('VAZIFASI');
+        $tutRes->assertSee('XUSUSIYATLAR');
+        $tutRes->assertSee('daq oʻqish');
+        $tutRes->assertSee('Javon');
+
+        // 6. Imbas QR translates scanner UI & tips
+        $scanRes = $this->actingAs($user)->withSession(['locale' => 'uz'])->get(route('scan.index'));
+        $scanRes->assertStatus(200);
+        $scanRes->assertSee('Tezda skanerlang va oʻrganing');
+        $scanRes->assertSee('Kamera tayyor');
+        $scanRes->assertSee('Skanerlash maslahati');
+
+        // 7. Isi Borang translates form labels, lab options, and operating hours
+        $aptRes = $this->actingAs($user)->withSession(['locale' => 'uz'])->get(route('appointments.index'));
+        $aptRes->assertStatus(200);
+        $aptRes->assertSee('Fizika laboratoriyasi turi');
+        $aptRes->assertSee('Laboratoriya va ustaxonadan foydalanish');
+        $aptRes->assertSee('FSM fizika laboratoriyasi ish vaqti');
+
+        // 8. Sejarah Pinjam translates credit details, filters, and statuses
+        $loanRes = $this->actingAs($user)->withSession(['locale' => 'uz'])->get(route('loans.index'));
+        $loanRes->assertStatus(200);
+        $loanRes->assertSee('Talaba intizom holati');
+        $loanRes->assertSee('Jarimalar tarixi');
+        $loanRes->assertSee('Barcha holatlar');
+
+        // 9. Verify Arabic uses RTL while Uzbek uses LTR
+        $arRes = $this->actingAs($user)->withSession(['locale' => 'ar'])->get(route('settings.index'));
+        $arRes->assertStatus(200);
+        $arRes->assertSee('lang="ar" dir="rtl"', false);
     }
 }

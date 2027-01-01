@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ms" class="h-full bg-slate-50">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" class="h-full bg-slate-50">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Konsol Pentadbir' }} | PUB Makmal Fizik UPSI</title>
+    <title>{{ $title ?? __('Konsol Pentadbir') }} | PUB Makmal Fizik UPSI</title>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
@@ -32,7 +32,7 @@
                          class="w-10 h-10 object-contain rounded-lg shrink-0 drop-shadow-sm group-hover:scale-105 transition-transform">
                     <div>
                         <div class="font-extrabold text-xl tracking-tight leading-none text-white">PUB</div>
-                        <div class="text-[11px] tracking-wider font-semibold text-slate-200 uppercase mt-1">Pinjam Untuk Belajar</div>
+                        <div class="text-[11px] tracking-wider font-semibold text-slate-200 uppercase mt-1">{{ __('Pinjam Untuk Belajar') }}</div>
                     </div>
                 </a>
 
@@ -44,7 +44,7 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="text-[10px] font-bold text-slate-300 uppercase tracking-widest leading-none">PENTADBIR / ADMIN MODE</div>
+                        <div class="text-[10px] font-bold text-slate-300 uppercase tracking-widest leading-none">{{ __('PENTADBIR / ADMIN MODE') }}</div>
                         <div class="text-sm font-bold text-white mt-1 leading-tight">{{ Auth::user()->name }}</div>
                     </div>
                 </div>
@@ -52,7 +52,7 @@
                 <!-- Navigation Section -->
                 <div class="mt-8">
                     <div class="text-xs font-bold text-slate-300 uppercase tracking-wider px-3 mb-3.5">
-                        Pengurusan Makmal
+                        {{ __('Pengurusan Makmal') }}
                     </div>
                     <nav class="space-y-2">
                         <!-- 1. Overview / Dashboard Admin -->
@@ -61,7 +61,7 @@
                             <svg class="w-5 h-5 {{ request()->routeIs('admin.dashboard') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                             </svg>
-                            <span class="truncate">Overview / Dashboard Admin</span>
+                            <span class="truncate">{{ __('Overview / Dashboard Admin') }}</span>
                             @if(request()->routeIs('admin.dashboard'))
                                 <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
                             @endif
@@ -73,7 +73,7 @@
                             <svg class="w-5 h-5 {{ request()->routeIs('admin.loans.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <span>Pengesahan Pinjaman</span>
+                            <span>{{ __('Pengesahan Pinjaman') }}</span>
                             @if(request()->routeIs('admin.loans.*'))
                                 <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
                             @endif
@@ -85,7 +85,7 @@
                             <svg class="w-5 h-5 {{ request()->routeIs('admin.inventory.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                             </svg>
-                            <span>Senarai Inventori</span>
+                            <span>{{ __('Senarai Inventori') }}</span>
                             @if(request()->routeIs('admin.inventory.*'))
                                 <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
                             @endif
@@ -97,7 +97,7 @@
                             <svg class="w-5 h-5 {{ request()->routeIs('admin.students.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <span>Sejarah & Rekod Pelajar</span>
+                            <span>{{ __('Sejarah & Rekod Pelajar') }}</span>
                             @if(request()->routeIs('admin.students.*'))
                                 <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
                             @endif
@@ -109,7 +109,7 @@
                             <svg class="w-5 h-5 {{ request()->routeIs('admin.qrcode.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                             </svg>
-                            <span>Pusat Kod QR</span>
+                            <span>{{ __('Pusat Kod QR') }}</span>
                             @if(request()->routeIs('admin.qrcode.*'))
                                 <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
                             @endif
@@ -121,7 +121,7 @@
                             <svg class="w-5 h-5 {{ request()->routeIs('admin.maintenance.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                             </svg>
-                            <span>Selenggaraan Alat</span>
+                            <span>{{ __('Selenggaraan Alat') }}</span>
                             @if(request()->routeIs('admin.maintenance.*'))
                                 <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
                             @endif
@@ -134,7 +134,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            <span>Profile</span>
+                            <span>{{ __('Profile') }}</span>
                             @if(request()->routeIs('admin.settings.*'))
                                 <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
                             @endif
@@ -151,8 +151,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                     </svg>
                     <div class="text-[11px] leading-tight font-medium">
-                        <strong class="font-bold text-white block">Sesi pentadbir selamat</strong>
-                        Aktiviti direkodkan untuk audit
+                        <strong class="font-bold text-white block">{{ __('Sesi pentadbir selamat') }}</strong>
+                        {{ __('Aktiviti direkodkan untuk audit') }}
                     </div>
                 </div>
 
@@ -163,7 +163,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
-                        <span>Log Keluar</span>
+                        <span>{{ __('Log Keluar') }}</span>
                     </button>
                 </form>
             </div>
@@ -287,19 +287,19 @@
                 </div>
 
                 <nav class="mt-8 space-y-2.5">
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Overview / Dashboard Admin</a>
-                    <a href="{{ route('admin.loans.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.loans.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Pengesahan Pinjaman</a>
-                    <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.inventory.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Senarai Inventori</a>
-                    <a href="{{ route('admin.students.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.students.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Sejarah & Rekod Pelajar</a>
-                    <a href="{{ route('admin.qrcode.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.qrcode.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Pusat Kod QR</a>
-                    <a href="{{ route('admin.maintenance.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.maintenance.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Selenggaraan Alat</a>
-                    <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.settings.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">Profile</a>
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Overview / Dashboard Admin') }}</a>
+                    <a href="{{ route('admin.loans.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.loans.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Pengesahan Pinjaman') }}</a>
+                    <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.inventory.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Senarai Inventori') }}</a>
+                    <a href="{{ route('admin.students.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.students.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Sejarah & Rekod Pelajar') }}</a>
+                    <a href="{{ route('admin.qrcode.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.qrcode.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Pusat Kod QR') }}</a>
+                    <a href="{{ route('admin.maintenance.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.maintenance.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Selenggaraan Alat') }}</a>
+                    <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.settings.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Profile') }}</a>
                 </nav>
             </div>
 
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-white/10 text-sm font-bold text-white">Log Keluar</button>
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-white/10 text-sm font-bold text-white">{{ __('Log Keluar') }}</button>
             </form>
         </div>
     </div>

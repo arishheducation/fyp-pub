@@ -5,7 +5,7 @@
     $passwordAction = $isAdminView ? route('admin.settings.password.update') : route('settings.password.update');
 @endphp
 
-<div class="space-y-6 max-w-5xl w-full mx-auto pb-12" x-data="settingsManager()">
+<div class="space-y-6 w-full max-w-5xl lg:max-w-none lg:px-6 xl:px-8 mx-auto pb-12" x-data="settingsManager()">
 
     <!-- NOTIFICATIONS (GLOBAL FLASH) -->
     @if(session('success_profile') || session('success_language') || session('success_password'))
@@ -17,7 +17,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div class="font-bold text-sm text-emerald-900">Perubahan Berjaya Disimpan</div>
+                    <div class="font-bold text-sm text-emerald-900">{{ __('Perubahan Berjaya Disimpan') }}</div>
                     <div class="text-xs text-emerald-700 mt-0.5">
                         {{ session('success_profile') ?? (session('success_language') ?? session('success_password')) }}
                     </div>
@@ -36,7 +36,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div class="font-bold text-sm text-rose-900">Terdapat Ralat Input</div>
+                    <div class="font-bold text-sm text-rose-900">{{ __('Terdapat Ralat Input') }}</div>
                     <ul class="text-xs text-rose-700 mt-1 list-disc list-inside space-y-0.5">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -48,102 +48,106 @@
         </div>
     @endif
 
-    <!-- ========================================== -->
-    <!-- BAHAGIAN 1: PENUKAR BAHASA (JAJAR KIRI)    -->
-    <!-- ========================================== -->
-    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div class="p-6 sm:p-7 flex items-center justify-start">
-            <!-- Minimalist Language Dropdown Form -->
-            <form action="{{ $langAction }}" method="POST" id="langForm" class="mr-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-2.5 w-full sm:w-auto">
-                @csrf
-                <div class="relative min-w-[240px]">
-                    <select name="locale"
-                            id="localeSelect"
-                            onchange="document.getElementById('langForm').submit()"
-                            class="w-full appearance-none pl-4 pr-10 py-2.5 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border-2 border-slate-300 focus:border-[#6B1D2F] rounded-xl text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 transition-all cursor-pointer shadow-2xs">
-                        <option value="ms" {{ $currentLocale === 'ms' ? 'selected' : '' }}>🇲🇾 Bahasa Melayu (ms)</option>
-                        <option value="en" {{ $currentLocale === 'en' ? 'selected' : '' }}>🇬🇧 English (en)</option>
-                        <option value="zh" {{ $currentLocale === 'zh' ? 'selected' : '' }}>🇨🇳 中文 / Mandarin (zh)</option>
-                        <option value="ar" {{ $currentLocale === 'ar' ? 'selected' : '' }}>🇸🇦 العربية / Arabic (ar)</option>
-                        <option value="ru" {{ $currentLocale === 'ru' ? 'selected' : '' }}>🇷🇺 Русский / Russian (ru)</option>
-                    </select>
-                    <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-500">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </div>
-                </div>
-                <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#6B1D2F] hover:bg-[#541524] text-white text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer">
-                    {{ __('Tukar Bahasa') }}
-                </button>
-            </form>
-        </div>
-    </div>
+    <!-- Borang terpisah (HTML5 form="langForm") supaya tidak bersarang di dalam borang Profil -->
+    <form action="{{ $langAction }}" method="POST" id="langForm" class="hidden">
+        @csrf
+    </form>
 
     <!-- ========================================== -->
-    <!-- BAHAGIAN 2: BORANG PROFIL & FOTO           -->
+    <!-- BAHAGIAN 1: BORANG PROFIL, FOTO & BAHASA   -->
     <!-- ========================================== -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
         <form action="{{ $profileAction }}" method="POST" enctype="multipart/form-data" class="p-6 sm:p-7 space-y-6">
             @csrf
 
-            <!-- FOTO PROFIL SECTION (EDITABLE) -->
-            <div class="p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex flex-col sm:flex-row items-center gap-6">
-                <!-- Avatar Preview Box -->
-                <div class="relative shrink-0">
-                    <template x-if="avatarPreview">
-                        <img :src="avatarPreview" alt="Pratonton Avatar" class="w-24 h-24 rounded-full object-cover object-top border-4 border-white shadow-md ring-2 ring-[#6B1D2F]/20">
-                    </template>
-                    <template x-if="!avatarPreview">
-                        @if($user->avatar_url)
-                            <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';" class="w-24 h-24 rounded-full object-cover object-top border-4 border-white shadow-md ring-2 ring-[#6B1D2F]/20">
-                        @else
-                            <div class="w-24 h-24 rounded-full bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-2xl border-4 border-white shadow-md ring-2 ring-[#6B1D2F]/20">
-                                {{ $user->initials ?? 'NA' }}
-                            </div>
-                        @endif
-                    </template>
+            <!-- FOTO PROFIL & PENUKAR BAHASA (SEBARIS PADA DESKTOP lg:) -->
+            <div class="p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Kiri: Avatar + Kawalan Muat Naik Gambar -->
+                <div class="flex flex-col sm:flex-row items-center gap-6 flex-1 min-w-0">
+                    <!-- Avatar Preview Box -->
+                    <div class="relative shrink-0">
+                        <template x-if="avatarPreview">
+                            <img :src="avatarPreview" alt="Pratonton Avatar" class="w-24 h-24 rounded-full object-cover object-top border-4 border-white shadow-md ring-2 ring-[#6B1D2F]/20">
+                        </template>
+                        <template x-if="!avatarPreview">
+                            @if($user->avatar_url)
+                                <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';" class="w-24 h-24 rounded-full object-cover object-top border-4 border-white shadow-md ring-2 ring-[#6B1D2F]/20">
+                            @else
+                                <div class="w-24 h-24 rounded-full bg-[#1B2A4A] text-white flex items-center justify-center font-bold text-2xl border-4 border-white shadow-md ring-2 ring-[#6B1D2F]/20">
+                                    {{ $user->initials ?? 'NA' }}
+                                </div>
+                            @endif
+                        </template>
 
-                    <!-- Camera Badge Indicator -->
-                    <span class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#FF6B4A] text-white flex items-center justify-center shadow-sm border-2 border-white">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                    </span>
+                        <!-- Camera Badge Indicator -->
+                        <span class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#FF6B4A] text-white flex items-center justify-center shadow-sm border-2 border-white">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </span>
+                    </div>
+
+                    <!-- Upload Controls & Info -->
+                    <div class="flex-1 min-w-0 text-center sm:text-left space-y-2">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                            <!-- Hidden File Input -->
+                            <input type="file"
+                                   id="avatarInput"
+                                   name="avatar"
+                                   accept="image/png,image/jpeg,image/jpg,image/webp"
+                                   class="hidden"
+                                   @change="handleAvatarChange($event)">
+
+                            <button type="button"
+                                    onclick="document.getElementById('avatarInput').click()"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-[#6B1D2F] hover:text-[#6B1D2F] text-slate-700 text-xs font-bold shadow-2xs transition-all cursor-pointer">
+                                <svg class="w-4 h-4 text-[#6B1D2F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                </svg>
+                                <span>{{ __('Muat Naik Gambar Baharu') }}</span>
+                            </button>
+
+                            <template x-if="avatarPreview">
+                                <button type="button"
+                                        @click="clearAvatarPreview()"
+                                        class="px-3 py-2 text-xs font-semibold text-rose-600 hover:text-rose-800 hover:underline cursor-pointer">
+                                    {{ __('Batal Pratonton') }}
+                                </button>
+                            </template>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            {{ __('Format disokong: PNG, JPG, JPEG, WEBP (Maksimum 3MB). Nisbah 1:1 disyorkan.') }}
+                        </p>
+                    </div>
                 </div>
 
-                <!-- Upload Controls & Info -->
-                <div class="flex-1 text-center sm:text-left space-y-2">
-                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                        <!-- Hidden File Input -->
-                        <input type="file"
-                               id="avatarInput"
-                               name="avatar"
-                               accept="image/png,image/jpeg,image/jpg,image/webp"
-                               class="hidden"
-                               @change="handleAvatarChange($event)">
-
-                        <button type="button"
-                                onclick="document.getElementById('avatarInput').click()"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-[#6B1D2F] hover:text-[#6B1D2F] text-slate-700 text-xs font-bold shadow-2xs transition-all cursor-pointer">
-                            <svg class="w-4 h-4 text-[#6B1D2F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                <!-- Kanan: Kawalan Tukar Bahasa (Hujung Kanan Baris Avatar pada Desktop lg:) -->
+                <div class="lg:ml-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full lg:w-auto">
+                    <div class="relative min-w-[230px]">
+                        <select name="locale"
+                                id="localeSelect"
+                                form="langForm"
+                                onchange="document.getElementById('langForm').submit()"
+                                class="w-full appearance-none pl-4 pr-10 py-2.5 bg-white hover:bg-slate-50 focus:bg-white border-2 border-slate-300 focus:border-[#6B1D2F] rounded-xl text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 transition-all cursor-pointer shadow-2xs">
+                            <option value="ms" {{ $currentLocale === 'ms' ? 'selected' : '' }}>🇲🇾 Bahasa Melayu (ms)</option>
+                            <option value="en" {{ $currentLocale === 'en' ? 'selected' : '' }}>🇬🇧 English (en)</option>
+                            <option value="zh" {{ $currentLocale === 'zh' ? 'selected' : '' }}>🇨🇳 中文 / Mandarin (zh)</option>
+                            <option value="ar" {{ $currentLocale === 'ar' ? 'selected' : '' }}>🇸🇦 العربية / Arabic (ar)</option>
+                            <option value="ru" {{ $currentLocale === 'ru' ? 'selected' : '' }}>🇷🇺 Русский / Russian (ru)</option>
+                            <option value="uz" {{ $currentLocale === 'uz' ? 'selected' : '' }}>🇺🇿 Oʻzbekcha / Uzbek (uz)</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
-                            <span>{{ __('Muat Naik Gambar Baharu') }}</span>
-                        </button>
-
-                        <template x-if="avatarPreview">
-                            <button type="button"
-                                    @click="clearAvatarPreview()"
-                                    class="px-3 py-2 text-xs font-semibold text-rose-600 hover:text-rose-800 hover:underline cursor-pointer">
-                                {{ __('Batal Pratonton') }}
-                            </button>
-                        </template>
+                        </div>
                     </div>
-                    <p class="text-[11px] text-slate-500 leading-relaxed">
-                        {{ __('Format disokong: PNG, JPG, JPEG, WEBP (Maksimum 3MB). Nisbah 1:1 disyorkan.') }}
-                    </p>
+                    <button type="submit"
+                            form="langForm"
+                            class="px-4 py-2.5 rounded-xl bg-[#6B1D2F] hover:bg-[#541524] text-white text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer">
+                        {{ __('Tukar Bahasa') }}
+                    </button>
                 </div>
             </div>
 
@@ -229,7 +233,7 @@
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between">
                         <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">
-                            {{ $isAdminView ? 'ID Log Masuk Pentadbir' : __('ID Log Masuk / No. Matrik') }}
+                            {{ $isAdminView ? __('ID Log Masuk Pentadbir') : __('ID Log Masuk / No. Matrik') }}
                         </label>
                         <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
                             <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -256,7 +260,7 @@
                 <div class="space-y-1.5 md:col-span-2">
                     <div class="flex items-center justify-between">
                         <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">
-                            {{ $isAdminView ? 'Jawatan / Jabatan' : __('Fakulti / Jabatan') }}
+                            {{ $isAdminView ? __('Jawatan / Jabatan') : __('Fakulti / Jabatan') }}
                         </label>
                         <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
                             <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -266,7 +270,7 @@
                         </span>
                     </div>
                     <input type="text"
-                           value="{{ $user->department }}"
+                           value="{{ \App\Support\PubTranslator::term($user->department) }}"
                            readonly
                            disabled
                            class="w-full px-4 py-2.5 bg-slate-100 border border-slate-200 text-slate-500 rounded-xl text-xs sm:text-sm cursor-not-allowed select-none">
@@ -305,7 +309,7 @@
                             <input :type="show ? 'text' : 'password'"
                                    name="current_password"
                                    required
-                                   placeholder="Masukkan kata laluan semasa anda"
+                                   placeholder="{{ __('Masukkan kata laluan semasa anda') }}"
                                    class="w-full pl-4 pr-11 py-2.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all">
                             <button type="button"
                                     @click="show = !show"
@@ -330,7 +334,7 @@
                             <input :type="show ? 'text' : 'password'"
                                    name="password"
                                    required
-                                   placeholder="Minimum 6 aksara"
+                                   placeholder="{{ __('Minimum 6 aksara') }}"
                                    class="w-full pl-4 pr-11 py-2.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all">
                             <button type="button"
                                     @click="show = !show"
@@ -355,7 +359,7 @@
                             <input :type="show ? 'text' : 'password'"
                                    name="password_confirmation"
                                    required
-                                   placeholder="Ulangi kata laluan baharu"
+                                   placeholder="{{ __('Ulangi kata laluan baharu') }}"
                                    class="w-full pl-4 pr-11 py-2.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all">
                             <button type="button"
                                     @click="show = !show"
@@ -378,7 +382,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <div class="text-xs leading-relaxed">
-                        <strong class="font-bold">Panduan Keselamatan:</strong> Sila gunakan gabungan kata laluan sekurang-kurangnya 6 aksara. Elakkan berkongsi kata laluan anda dengan pengguna lain bagi melindungi integriti rekod makmal.
+                        <strong class="font-bold">{{ __('Panduan Keselamatan:') }}</strong> {{ __('Sila gunakan gabungan kata laluan sekurang-kurangnya 6 aksara. Elakkan berkongsi kata laluan anda dengan pengguna lain bagi melindungi integriti rekod makmal.') }}
                     </div>
                 </div>
             </div>
@@ -407,12 +411,12 @@
                 if (!file) return;
 
                 if (!file.type.match('image.*')) {
-                    alert('Sila pilih fail imej sahaja (PNG, JPG, JPEG, WEBP).');
+                    alert(@js(__('Sila pilih fail imej sahaja (PNG, JPG, JPEG, WEBP).')));
                     return;
                 }
 
                 if (file.size > 3 * 1024 * 1024) {
-                    alert('Saiz imej melebihi had 3MB. Sila pilih fail yang lebih kecil.');
+                    alert(@js(__('Saiz imej melebihi had 3MB. Sila pilih fail yang lebih kecil.')));
                     return;
                 }
 

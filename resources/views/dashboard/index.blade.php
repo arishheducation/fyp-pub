@@ -19,38 +19,38 @@
         </div>
     </x-slot>
 
-    <div class="w-full max-w-7xl mx-auto space-y-6 pb-8">
+    <div class="w-full max-w-7xl lg:max-w-none lg:px-6 xl:px-8 mx-auto space-y-6 pb-8">
 
         <!-- 1. BAHAGIAN ATAS: TEKS SAPAAN + LOGO FSM + PENERANGAN (KIRI) & VIDEO AUTOPLAY (KANAN) -->
         <section aria-label="Sapaan & Video Korporat Fakulti Sains dan Matematik"
                  class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-            <div class="p-5 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
-                <!-- Blok Teks Sapaan, Logo FSM (Float Left Padat) & Aliran Teks Penerangan di Sebelah Kiri (6 Kolum) -->
-                <div class="lg:col-span-6 flex flex-col">
+            <div class="p-5 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-5 items-start lg:items-stretch">
+                <!-- Blok Teks Sapaan, Logo FSM (Float Left Padat) & Aliran Teks Penerangan di Sebelah Kiri (7 Kolum pada Desktop) -->
+                <div class="lg:col-span-7 flex flex-col justify-center">
                     <h1 class="leading-tight">
-                        <span class="block font-greeting-script text-5xl lg:text-[56px] font-bold text-slate-900 tracking-[0.06em] leading-tight">{{ $greeting }},</span>
+                        <span class="block font-greeting-script text-5xl lg:text-[56px] font-bold text-slate-900 tracking-[0.06em] leading-tight">{{ __($greeting) }},</span>
                         <span class="block font-serif text-3xl lg:text-[42px] font-bold text-[#1B2A4A] tracking-[0.05em] leading-tight mt-1">{{ $user->name }}</span>
                     </h1>
 
                     <!-- Logo FSM Float-Left Rapat (Sepadan 3 Baris Teks) + Teks Penerangan Justify Padat -->
-                    <div class="mt-2.5 max-w-xl text-xs lg:text-[13px] leading-snug text-slate-600 text-justify hyphens-none flow-root">
+                    <div class="mt-2.5 max-w-xl lg:max-w-none text-xs lg:text-[13px] leading-snug text-slate-600 text-justify hyphens-none flow-root">
                         @if($fsmLogoUrl)
                             <img src="{{ $fsmLogoUrl }}"
                                  alt="Fakulti Sains dan Matematik (FSM) UPSI"
                                  class="float-left mr-3 mb-0 pb-0 mt-0.5 block leading-none h-15 lg:h-16 w-auto object-contain mix-blend-multiply">
                         @endif
                         <p>
-                            Fakulti Sains dan Matematik (FSM) menawarkan program yang mengintegrasikan sains, matematik, pendidikan, penyelidikan, dan teknologi baharu secara lancar bagi melahirkan graduan dan pendidik yang bersedia menghadapi masa depan dengan daya ingin tahu intelektual, kecemerlangan analitik, serta minat mendalam terhadap pembelajaran sepanjang hayat.
+                            {{ __('Fakulti Sains dan Matematik (FSM) menawarkan program yang mengintegrasikan sains, matematik, pendidikan, penyelidikan, dan teknologi baharu secara lancar bagi melahirkan graduan dan pendidik yang bersedia menghadapi masa depan dengan daya ingin tahu intelektual, kecemerlangan analitik, serta minat mendalam terhadap pembelajaran sepanjang hayat.') }}
                         </p>
                         <p class="mt-2">
-                            Melalui pengajaran inovatif, kolaborasi antara disiplin, penerokaan saintifik, dan penglibatan dunia sebenar, FSM memperkasa pelajar untuk menterjemahkan ilmu kepada penyelesaian bermakna, memajukan pembangunan lestari, serta memberikan sumbangan berpanjangan kepada pendidikan, industri, dan masyarakat sambil membentuk masa depan melalui kecemerlangan dalam sains, teknologi, dan inovasi.
+                            {{ __('Melalui pengajaran inovatif, kolaborasi antara disiplin, penerokaan saintifik, dan penglibatan dunia sebenar, FSM memperkasa pelajar untuk menterjemahkan ilmu kepada penyelesaian bermakna, memajukan pembangunan lestari, serta memberikan sumbangan berpanjangan kepada pendidikan, industri, dan masyarakat sambil membentuk masa depan melalui kecemerlangan dalam sains, teknologi, dan inovasi.') }}
                         </p>
                     </div>
                 </div>
 
-                <!-- Pemain Video HTML5 Tempatan Autoplay di Sebelah Kanan (6 Kolum — Seimbang dengan Blok Kiri) -->
-                <div class="lg:col-span-6 flex justify-end">
-                    <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 shadow-lg ring-1 ring-slate-900/10 group"
+                <!-- Pemain Video HTML5 Tempatan Autoplay di Sebelah Kanan (5 Kolum — Penuh Tinggi Kad pada Desktop) -->
+                <div class="lg:col-span-5 flex">
+                    <div class="relative w-full aspect-video lg:aspect-auto lg:h-full lg:min-h-[260px] rounded-2xl overflow-hidden bg-slate-950 shadow-lg ring-1 ring-slate-900/10 group"
                          x-data="{ muted: true }">
                         <video x-ref="facultyVideo"
                                autoplay
@@ -60,13 +60,13 @@
                                preload="auto"
                                class="w-full h-full object-cover">
                             <source src="{{ $facultyVideoUrl }}" type="video/mp4">
-                            Pelayar anda tidak menyokong tayangan video HTML5.
+                            {{ __('Pelayar anda tidak menyokong tayangan video HTML5.') }}
                         </video>
 
                         <!-- Kawalan Audio Halus di Bucu Bawah Kanan (Muncul Ketika Hover) -->
                         <button type="button"
                                 @click="muted = !muted; $refs.facultyVideo.muted = muted"
-                                :aria-label="muted ? 'Nyahsenyap video' : 'Senyapkan video'"
+                                :aria-label="muted ? @js(__('Nyahsenyap video')) : @js(__('Senyapkan video'))"
                                 class="absolute bottom-3 right-3 z-10 px-2.5 py-1.5 rounded-xl bg-slate-900/55 hover:bg-slate-900/80 text-white backdrop-blur-md border border-white/20 text-[11px] font-semibold flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer">
                             <svg x-show="muted" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
@@ -75,7 +75,7 @@
                             <svg x-show="!muted" x-cloak class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                             </svg>
-                            <span x-text="muted ? 'Bunyi' : 'Senyap'">Bunyi</span>
+                            <span x-text="muted ? @js(__('Bunyi')) : @js(__('Senyap'))">{{ __('Bunyi') }}</span>
                         </button>
                     </div>
                 </div>
@@ -88,22 +88,23 @@
             $ringCircumference = 2 * pi() * 42;
             $ringOffset = $ringCircumference - ($creditScore / 100) * $ringCircumference;
             $ringStrokeColor = $creditScore >= 90 ? '#10B981' : ($creditScore >= 70 ? '#F59E0B' : '#EF4444');
-            $creditBadgeLabel = $creditScore >= 90 ? 'Cemerlang' : ($creditScore >= 70 ? 'Amaran' : 'Berisiko Tinggi');
+            $creditBadgeLabel = $creditScore >= 90 ? __('Cemerlang') : ($creditScore >= 70 ? __('Amaran') : __('Berisiko Tinggi'));
             $creditBadgeClass = $creditScore >= 90
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 : ($creditScore >= 70
                     ? 'bg-amber-50 text-amber-700 border-amber-200'
                     : 'bg-rose-50 text-rose-700 border-rose-200');
-            $studentFaculty = $user->faculty ?: ($user->department ?: 'Fakulti Sains dan Matematik');
+            $studentFaculty = \App\Support\PubTranslator::term($user->faculty ?: ($user->department ?: 'Fakulti Sains dan Matematik'));
+            $bookingUnitLabel = __('tempahan');
         @endphp
 
         <section aria-label="Profil Pelajar, Kredit Skor & Rekod Pinjaman"
-                 class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                 class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-5 items-stretch">
 
-            <!-- Lajur Kiri (6 Kolum): Baris Atas 3 Blok (Foto → Info → Kredit Tengah) + Graf Area Interaktif W1–W14 -->
-            <div class="lg:col-span-6 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <!-- Lajur Kiri (7 Kolum pada Desktop): Baris Atas 3 Blok (Foto → Info → Kredit Tengah) + Graf Area Interaktif W1–W14 -->
+            <div class="lg:col-span-7 h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <!-- Baris Atas: Mobile (Baris 1: Info Kiri + Foto Kanan, Baris 2: Kredit + Cemerlang Bersebelahan Tengah) | Desktop md: Kekal 3 Blok Mendatar -->
-                <div class="flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl mx-auto md:-ml-[0.5cm] w-full">
+                <div class="flex flex-col md:flex-row items-stretch justify-between gap-4 xl:gap-6 max-w-5xl lg:max-w-none mx-auto md:-ml-[0.5cm] w-full">
                     <!-- Pembungkus Mobile (Bertingkat & Berpusat: Foto di Atas, Info di Bawah) — Telus pada Desktop (md:contents) -->
                     <div class="flex flex-col items-center text-center gap-3 md:contents">
                         <!-- 1. Foto Profil (Atas Tengah di Mobile, Kiri + Anjak ~1cm di Desktop) -->
@@ -211,7 +212,7 @@
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
                                 <span class="text-xl font-black text-slate-900 leading-none tabular-nums"
                                       x-text="displayScore + '%'">{{ $creditScore }}%</span>
-                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">KREDIT</span>
+                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{{ __('KREDIT') }}</span>
                             </div>
                         </div>
 
@@ -318,7 +319,7 @@
                              :style="activePoint ? ('left: ' + ((activePoint.x / svgWidth) * 100) + '%; top: ' + Math.max(2, ((activePoint.y / svgHeight) * 100) - 16) + '%;') : ''">
                             <div class="px-3 py-1.5 rounded-xl bg-[#111827] text-white shadow-lg border border-white/10 whitespace-nowrap text-center">
                                 <div class="text-xs font-extrabold tracking-tight"
-                                     x-text="activePoint ? (activePoint.week + ' · ' + activePoint.value + ' tempahan') : ''"></div>
+                                     x-text="activePoint ? (activePoint.week + ' · ' + activePoint.value + ' ' + @js($bookingUnitLabel)) : ''"></div>
                             </div>
                         </div>
 
@@ -526,13 +527,13 @@
                              :style="activePoint ? ('left: ' + ((activePoint.x / svgWidth) * 100) + '%; top: ' + Math.max(4, ((activePoint.y / svgHeight) * 100) - 18) + '%;') : ''">
                             <div class="px-3 py-1.5 rounded-xl bg-[#111827] text-white shadow-lg border border-white/10 whitespace-nowrap text-center">
                                 <div class="text-xs font-extrabold tracking-tight"
-                                     x-text="activePoint ? (activePoint.week + ' · ' + activePoint.value + ' tempahan') : ''"></div>
+                                     x-text="activePoint ? (activePoint.week + ' · ' + activePoint.value + ' ' + @js($bookingUnitLabel)) : ''"></div>
                             </div>
                         </div>
 
                         <svg x-ref="bookingSvg"
                              viewBox="0 0 {{ $bookingDemandChart['width'] }} {{ $bookingDemandChart['height'] }}"
-                             class="w-full h-48 sm:h-52 overflow-visible cursor-crosshair"
+                             class="w-full h-56 lg:h-64 overflow-visible cursor-crosshair"
                              role="img"
                              aria-label="Graf interaktif permintaan tempahan makmal W1 hingga W14">
                             <defs>
@@ -640,57 +641,57 @@
                 </div>
             </div>
 
-            <!-- Lajur Kanan (6 Kolum): Grid Rekod Pelajar 2x2 Sama Tinggi dengan Kolum Kiri -->
-            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 h-full auto-rows-fr">
+            <!-- Lajur Kanan (5 Kolum pada Desktop): Grid Rekod Pelajar 2x2 Sama Tinggi dengan Kolum Kiri -->
+            <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4 h-full auto-rows-fr">
                 <!-- 1. SEDANG DIPINJAM -->
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm h-full flex flex-col justify-between">
                     <div class="text-xs font-bold uppercase tracking-wider text-[#1B2A4A]/70">
-                        SEDANG DIPINJAM
+                        {{ __('SEDANG DIPINJAM') }}
                     </div>
                     <div class="my-4 text-4xl font-black text-[#1B2A4A] leading-none">
-                        {{ $activeCount }} <span class="text-lg font-bold text-slate-500">unit</span>
+                        {{ $activeCount }} <span class="text-lg font-bold text-slate-500">{{ __('unit') }}</span>
                     </div>
                     <div class="text-xs font-semibold text-[#6B1D2F]">
-                        {{ $dueSoonCount > 0 ? $dueSoonCount . ' perlu dihantar segera' : 'Dalam tempoh pinjaman' }}
+                        {{ $dueSoonCount > 0 ? $dueSoonCount . ' ' . __('perlu dihantar segera') : __('Dalam tempoh pinjaman') }}
                     </div>
                 </div>
 
                 <!-- 2. MENUNGGU KELULUSAN -->
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm h-full flex flex-col justify-between">
                     <div class="text-xs font-bold uppercase tracking-wider text-[#1B2A4A]/70">
-                        MENUNGGU KELULUSAN
+                        {{ __('MENUNGGU KELULUSAN') }}
                     </div>
                     <div class="my-4 text-4xl font-black text-[#1B2A4A] leading-none">
-                        {{ $pendingCount }} <span class="text-lg font-bold text-slate-500">rekod</span>
+                        {{ $pendingCount }} <span class="text-lg font-bold text-slate-500">{{ __('rekod') }}</span>
                     </div>
                     <div class="text-xs font-medium text-slate-500">
-                        Dalam semakan staf makmal
+                        {{ __('Dalam semakan staf makmal') }}
                     </div>
                 </div>
 
                 <!-- 3. SELESAI DIPULANGKAN -->
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm h-full flex flex-col justify-between">
                     <div class="text-xs font-bold uppercase tracking-wider text-[#1B2A4A]/70">
-                        SELESAI DIPULANGKAN
+                        {{ __('SELESAI DIPULANGKAN') }}
                     </div>
                     <div class="my-4 text-4xl font-black text-[#1B2A4A] leading-none">
-                        {{ $returnedCount }} <span class="text-lg font-bold text-slate-500">rekod</span>
+                        {{ $returnedCount }} <span class="text-lg font-bold text-slate-500">{{ __('rekod') }}</span>
                     </div>
                     <div class="text-xs font-semibold text-emerald-700">
-                        Telah disahkan makmal
+                        {{ __('Telah disahkan makmal') }}
                     </div>
                 </div>
 
                 <!-- 4. LEWAT (OVERDUE) -->
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm h-full flex flex-col justify-between">
                     <div class="text-xs font-bold uppercase tracking-wider text-[#1B2A4A]/70">
-                        LEWAT (OVERDUE)
+                        {{ __('LEWAT (OVERDUE)') }}
                     </div>
                     <div class="my-4 text-4xl font-black {{ $overdueCount > 0 ? 'text-[#6B1D2F]' : 'text-[#1B2A4A]' }} leading-none">
-                        {{ $overdueCount }} <span class="text-lg font-bold text-slate-500">unit</span>
+                        {{ $overdueCount }} <span class="text-lg font-bold text-slate-500">{{ __('unit') }}</span>
                     </div>
                     <div class="text-xs font-semibold {{ $overdueCount > 0 ? 'text-[#6B1D2F]' : 'text-slate-500' }}">
-                        {{ $overdueCount > 0 ? 'Sila pulangkan segera' : 'Tiada rekod lewat' }}
+                        {{ $overdueCount > 0 ? __('Sila pulangkan segera') : __('Tiada rekod lewat') }}
                     </div>
                 </div>
             </div>

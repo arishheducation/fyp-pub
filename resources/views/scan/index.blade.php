@@ -26,10 +26,10 @@
                     </div>
                     <div>
                         <div class="text-xs font-bold text-white leading-tight">
-                            Imbas dan belajar dengan pantas
+                            {{ __('Imbas dan belajar dengan pantas') }}
                         </div>
                         <div class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
-                            Arahkan kamera peranti ke Kod QR pada kotak komponen untuk menyemak inventori atau menonton tutorial.
+                            {{ __('Arahkan kamera peranti ke Kod QR pada kotak komponen untuk menyemak inventori atau menonton tutorial.') }}
                         </div>
                     </div>
                 </div>
@@ -56,8 +56,8 @@
                         <div id="camera-placeholder" class="text-center space-y-3 z-10">
                             <div class="w-2.5 h-2.5 bg-[#FF6B4A] rounded-full mx-auto animate-pulse shadow-[0_0_10px_#FF6B4A]"></div>
                             <div>
-                                <div class="text-xs font-bold text-white tracking-wide">Kamera sedia</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">Letakkan kod QR di dalam bingkai</div>
+                                <div class="text-xs font-bold text-white tracking-wide">{{ __('Kamera sedia') }}</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">{{ __('Letakkan kod QR di dalam bingkai') }}</div>
                             </div>
                         </div>
 
@@ -72,7 +72,7 @@
                             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                             </svg>
-                            <span id="camera-btn-text">Aktifkan Kamera Sebenar</span>
+                            <span id="camera-btn-text">{{ __('Aktifkan Kamera Sebenar') }}</span>
                         </button>
                     </div>
                 </div>
@@ -82,7 +82,7 @@
                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
-                    <span>Imbasan selamat — Imej tidak disimpan</span>
+                    <span>{{ __('Imbasan selamat — Imej tidak disimpan') }}</span>
                 </div>
 
             </div>
@@ -93,13 +93,13 @@
                 <!-- Section Header -->
                 <div>
                     <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#6B1D2F]">
-                        CARA LAIN
+                        {{ __('CARA LAIN') }}
                     </div>
                     <h2 class="text-xl font-extrabold text-slate-900 mt-1">
-                        Tidak dapat mengimbas?
+                        {{ __('Tidak dapat mengimbas?') }}
                     </h2>
                     <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                        Gunakan gambar sedia ada atau masukkan ID inventori secara manual.
+                        {{ __('Gunakan gambar sedia ada atau masukkan ID inventori secara manual.') }}
                     </p>
                 </div>
 
@@ -112,7 +112,7 @@
                         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
-                        <span>Muat Naik Gambar QR</span>
+                        <span>{{ __('Muat Naik Gambar QR') }}</span>
                     </button>
                 </div>
 
@@ -120,7 +120,7 @@
                 <div class="relative flex items-center justify-center">
                     <div class="border-t border-slate-200 w-full"></div>
                     <span class="bg-white px-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest absolute">
-                        ATAU
+                        {{ __('ATAU') }}
                     </span>
                 </div>
 
@@ -128,13 +128,13 @@
                 <form action="{{ route('scan.search') }}" method="POST" id="manualSearchForm" class="space-y-2">
                     @csrf
                     <label for="inventory_code_input" class="block text-xs font-bold text-slate-700">
-                        ID Inventori
+                        {{ __('ID Inventori') }}
                     </label>
                     <div class="flex items-center gap-2">
                         <input type="text" 
                                id="inventory_code_input" 
                                name="inventory_code" 
-                               placeholder="Contoh: PHY-2048" 
+                               placeholder="{{ __('Contoh: PHY-2048') }}" 
                                required 
                                class="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F]">
                         <button type="submit" 
@@ -149,14 +149,14 @@
                 <!-- Quick Test Chips -->
                 <div class="pt-1">
                     <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                        ID Demo Untuk Ujian Pantas:
+                        {{ __('ID Demo Untuk Ujian Pantas:') }}
                     </div>
                     <div class="flex flex-wrap gap-1.5">
                         <button type="button" @click="triggerSimulation('PHY-1001')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-mono rounded-lg transition-colors font-semibold">
-                            PHY-1001 (Tolok Skru)
+                            PHY-1001 ({{ \App\Support\PubTranslator::equipmentSubtitle('Tolok Skru', 'Micrometer Screw Gauge') }})
                         </button>
                         <button type="button" @click="triggerSimulation('PHY-1002')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-mono rounded-lg transition-colors font-semibold">
-                            PHY-1002 (Vernier)
+                            PHY-1002 ({{ \App\Support\PubTranslator::equipmentSubtitle('Vernier', 'Vernier Caliper') }})
                         </button>
                         <button type="button" @click="triggerSimulation('PHY-2048')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-mono rounded-lg transition-colors font-semibold">
                             PHY-2048 (Arduino)
@@ -166,9 +166,9 @@
 
                 <!-- Tip Imbasan Card (matches screenshot) -->
                 <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-100 space-y-1">
-                    <div class="text-xs font-bold text-slate-800">Tip Imbasan</div>
+                    <div class="text-xs font-bold text-slate-800">{{ __('Tip Imbasan') }}</div>
                     <div class="text-[11px] text-slate-500 leading-relaxed">
-                        Pastikan pencahayaan mencukupi dan kod QR tidak terlindung atau tercalar.
+                        {{ __('Pastikan pencahayaan mencukupi dan kod QR tidak terlindung atau tercalar.') }}
                     </div>
                 </div>
 
@@ -200,11 +200,11 @@
                 html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess)
                     .then(() => {
                         isCameraRunning = true;
-                        btnText.innerText = "Hentikan Kamera";
+                        btnText.innerText = @js(__('Hentikan Kamera'));
                     })
                     .catch(err => {
                         console.error("Camera access error:", err);
-                        alert("Kamera tidak dapat diakses atau kebenaran disekat. Sila gunakan input ID Inventori manual.");
+                        alert(@js(__('Kamera tidak dapat diakses atau kebenaran disekat. Sila gunakan input ID Inventori manual.')));
                         readerDiv.classList.add('hidden');
                         placeholder.classList.remove('hidden');
                     });
@@ -213,7 +213,7 @@
                     isCameraRunning = false;
                     readerDiv.classList.add('hidden');
                     placeholder.classList.remove('hidden');
-                    btnText.innerText = "Aktifkan Kamera Sebenar";
+                    btnText.innerText = @js(__('Aktifkan Kamera Sebenar'));
                 });
             }
         }
@@ -259,7 +259,7 @@
                     onScanSuccess(decodedText);
                 })
                 .catch(err => {
-                    alert("Kod QR tidak dapat dikesan dalam gambar ini. Sila cuba gambar lain atau gunakan ID manual.");
+                    alert(@js(__('Kod QR tidak dapat dikesan dalam gambar ini. Sila cuba gambar lain atau gunakan ID manual.')));
                 });
         }
     </script>

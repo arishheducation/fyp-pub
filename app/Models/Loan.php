@@ -84,38 +84,38 @@ class Loan extends Model
             case 'pending_return':
             case 'Pending Return':
                 return [
-                    'label' => 'Menunggu Pengesahan Pentadbir',
+                    'label' => __('Menunggu Pengesahan Pentadbir'),
                     'class' => 'bg-indigo-50 text-indigo-700 border border-indigo-200',
                     'dot' => '#6366F1',
                 ];
             case 'Approved':
                 return [
-                    'label' => 'Dalam Pinjaman',
+                    'label' => __('Dalam Pinjaman'),
                     'class' => 'bg-[#FF6B4A]/10 text-[#FF6B4A] border border-[#FF6B4A]/20',
                     'dot' => '#FF6B4A',
                 ];
             case 'Returned':
                 return [
-                    'label' => 'Dipulangkan',
+                    'label' => __('Dipulangkan'),
                     'class' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
                     'dot' => '#10B981',
                 ];
             case 'Overdue':
                 return [
-                    'label' => 'Lewat (Overdue)',
+                    'label' => __('Lewat (Overdue)'),
                     'class' => 'bg-rose-50 text-rose-700 border border-rose-200',
                     'dot' => '#EF4444',
                 ];
             case 'Rejected':
                 return [
-                    'label' => 'Ditolak',
+                    'label' => __('Ditolak'),
                     'class' => 'bg-slate-100 text-slate-700 border border-slate-200',
                     'dot' => '#64748B',
                 ];
             case 'Pending':
             default:
                 return [
-                    'label' => 'Menunggu Kelulusan',
+                    'label' => __('Menunggu Kelulusan'),
                     'class' => 'bg-amber-50 text-amber-700 border border-amber-200',
                     'dot' => '#F59E0B',
                 ];

@@ -232,18 +232,20 @@ class DatabaseSeeder extends Seeder
             'notes' => 'Memerlukan kabel prob hitam dan merah lengkap.',
         ]);
 
-        // REQ-3039: Siti Hajar -> Convex Lens (2 unit)
-        $lens = Equipment::where('code', 'PHY-1032')->first();
-        $loanPending3 = Loan::create([
-            'user_id' => $student3->id,
-            'equipment_id' => $lens ? $lens->id : 32,
-            'quantity' => 2,
-            'status' => 'Pending',
-            'loan_date' => Carbon::parse('2026-04-16 08:15:00'),
-            'return_date' => Carbon::parse('2026-04-17 17:00:00'),
-            'purpose' => 'Amali Optik: Penentuan Titik Fokus Kanta',
-            'notes' => 'Disertakan pemegang kanta meja optik.',
-        ]);
+        // REQ-3039: Siti Hajar -> Glass Prism (2 unit)
+        $prism = Equipment::where('code', 'PHY-1036')->first();
+        if ($prism) {
+            Loan::create([
+                'user_id' => $student3->id,
+                'equipment_id' => $prism->id,
+                'quantity' => 2,
+                'status' => 'Pending',
+                'loan_date' => Carbon::parse('2026-04-16 08:15:00'),
+                'return_date' => Carbon::parse('2026-04-17 17:00:00'),
+                'purpose' => 'Amali Optik: Penyebaran Spektrum Cahaya Prisma',
+                'notes' => 'Disertakan pemegang prisma meja optik.',
+            ]);
+        }
 
         // 5. Seed Approved / Active Loans
         // Student1 active loan

@@ -81,6 +81,229 @@ body {
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* ================================================================
+   LIQUID GLASS SIDEBAR ACTIVE INDICATOR (60FPS GPU-ONLY, ALL ROUTES)
+   ================================================================ */
+.pub-nav-glass-item {
+    position: relative;
+    z-index: 10;
+    color: rgba(226, 232, 240, 0.85);
+    font-weight: 500;
+    transition:
+        color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 180ms ease;
+}
+
+.pub-nav-glass-item svg {
+    color: rgba(203, 213, 225, 0.82);
+    transition: color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Keadaan aktif diselaraskan serentak dengan pergerakan pill */
+.pub-nav-glass-item.is-active {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.pub-nav-glass-item.is-active svg {
+    color: #FFFFFF;
+}
+
+/* Semasa frame-0 sebelum glide bermula (menyamai halaman lama tanpa flash) */
+.pub-nav-glass-item.is-pending-active {
+    color: rgba(226, 232, 240, 0.85);
+    font-weight: 500;
+}
+
+.pub-nav-glass-item.is-pending-active svg {
+    color: rgba(203, 213, 225, 0.82);
+}
+
+/* Ringan tanpa backdrop-filter pada item tidak aktif (elak lag GPU) */
+.pub-nav-glass-item:not(.is-active):hover {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.pub-nav-glass-item:not(.is-active):hover svg {
+    color: #FFFFFF;
+}
+
+/* SSR fallback (hanya aktif jika JS belum/tidak berjalan) */
+.pub-nav-ssr-active {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.16) 55%,
+        rgba(255, 255, 255, 0.20) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+        0 8px 20px -6px rgba(6, 12, 28, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.46),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.10);
+}
+
+.pub-nav-ready .pub-nav-ssr-active {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.pub-nav-ready .pub-nav-ssr-accent {
+    display: none;
+}
+
+/* Satu elemen floating pill aktif sahaja yang menggunakan backdrop-filter */
+.pub-liquid-pill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2.75rem; /* Sepadan h-11 item navigasi — hanya transform dianimasikan */
+    z-index: 1;
+    opacity: 0;
+    will-change: transform;
+    transform: translate3d(0, 0, 0) scaleY(1);
+    transform-origin: center top;
+    pointer-events: none;
+    contain: layout style;
+}
+
+.pub-nav-ready .pub-liquid-pill.is-visible {
+    opacity: 1;
+}
+
+/* Hanya animasikan transform (GPU-composited 60fps, ~340ms) */
+.pub-liquid-pill.is-animated {
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Kapsul kaca separa lutsinar (Liquid Glass rim + inner specular) */
+.pub-liquid-pill-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.16) 55%,
+        rgba(255, 255, 255, 0.21) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    box-shadow:
+        0 8px 20px -6px rgba(6, 12, 28, 0.44),
+        inset 0 1px 1px rgba(255, 255, 255, 0.48),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.10);
+    will-change: transform;
+    transform: scale3d(1, 1, 1);
+    transform-origin: center center;
+}
+
+/* Sorotan rim atas kaca yang halus */
+.pub-liquid-pill-body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.04) 45%,
+        rgba(255, 255, 255, 0.00) 70%,
+        rgba(255, 255, 255, 0.08) 100%
+    );
+}
+
+/* Kilauan lensa nipis semasa meluncur */
+.pub-liquid-pill-body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+        112deg,
+        rgba(255, 255, 255, 0) 20%,
+        rgba(255, 255, 255, 0.36) 50%,
+        rgba(255, 255, 255, 0) 80%
+    );
+    transform: translate3d(-110%, 0, 0);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+/* Bar aksen oren lembut di sebelah kanan pill aktif (bergerak seiring pill) */
+.pub-liquid-accent {
+    position: absolute;
+    right: 0.32rem;
+    top: 50%;
+    width: 0.3125rem;
+    height: 1.45rem;
+    transform: translate3d(0, -50%, 0);
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #FF8A6B 0%, #FF6B4A 100%);
+    box-shadow: 0 0 10px rgba(255, 107, 74, 0.65);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Kesan lensa kaca mengangkat & meregang ringan (GPU transform sahaja) */
+@keyframes pubLiquidLensGlide {
+    0% {
+        transform: scale3d(1, 1, 1);
+    }
+    38% {
+        transform: scale3d(1.025, 1.075, 1);
+    }
+    75% {
+        transform: scale3d(0.995, 0.985, 1);
+    }
+    100% {
+        transform: scale3d(1, 1, 1);
+    }
+}
+
+@keyframes pubLiquidSheenPass {
+    0% {
+        transform: translate3d(-110%, 0, 0);
+        opacity: 0;
+    }
+    30% {
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(115%, 0, 0);
+        opacity: 0;
+    }
+}
+
+.pub-liquid-pill.is-gliding .pub-liquid-pill-body {
+    animation: pubLiquidLensGlide 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pub-liquid-pill.is-gliding .pub-liquid-pill-body::after {
+    animation: pubLiquidSheenPass 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pub-liquid-pill,
+    .pub-liquid-pill.is-animated,
+    .pub-nav-glass-item,
+    .pub-nav-glass-item svg {
+        transition: none !important;
+    }
+    .pub-liquid-pill.is-gliding .pub-liquid-pill-body,
+    .pub-liquid-pill.is-gliding .pub-liquid-pill-body::after {
+        animation: none !important;
+    }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 6px;

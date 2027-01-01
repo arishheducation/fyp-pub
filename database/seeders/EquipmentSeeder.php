@@ -232,20 +232,6 @@ class EquipmentSeeder extends Seeder
                 'usage' => 'Pilih julat yang sesuai sebelum mengukur. Terminal merah untuk positif, hitam untuk COM.',
                 'tutorial' => 'https://www.youtube.com/watch?v=example18',
             ],
-            // 19. Analog Multimeter
-            [
-                'code' => 'PHY-1019',
-                'name_en' => 'Analog Multimeter',
-                'name_ms' => 'Multimeter Analog',
-                'category' => 'Elektrik & Elektronik',
-                'stock' => 12,
-                'status' => 'Available',
-                'image' => '/images/equipments/analog-multimeter.jpg',
-                'location' => 'Rak 3 | Layer 1 | Kotak 2',
-                'spec' => 'Pergerakan: Gegelung Bergerak D’Arsonval | Cermin Parallaks Terbina',
-                'usage' => 'Laraskan skru sifar mekanikal dan pelaras Ohm sifar setiap kali menukar julat rintangan.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example19',
-            ],
             // 20. Cathode Ray Oscilloscope (CRO)
             [
                 'code' => 'PHY-1020',
@@ -273,20 +259,6 @@ class EquipmentSeeder extends Seeder
                 'spec' => 'Bentuk Gelombang: Sinus, Segi Empat, Segi Tiga | Julat: 0.1 Hz - 2 MHz',
                 'usage' => 'Pilih bentuk gelombang yang dikehendaki dan laraskan frekuensi serta amplitud output.',
                 'tutorial' => 'https://www.youtube.com/watch?v=example21',
-            ],
-            // 22. AC/DC Power Supply
-            [
-                'code' => 'PHY-1022',
-                'name_en' => 'AC/DC Power Supply',
-                'name_ms' => 'Bekalan Kuasa AC/DC',
-                'category' => 'Elektrik & Elektronik',
-                'stock' => 16,
-                'status' => 'Available',
-                'image' => '/images/equipments/power-supply.jpg',
-                'location' => 'Rak 3 | Layer 2 | Kotak 1',
-                'spec' => 'Output: 2, 4, 6, 8, 10, 12 V AC & DC | Arus Maksimum: 5 A Berfius',
-                'usage' => 'Pastikan litar telah disambung dengan betul sebelum menekan suis hidupkan bekalan kuasa.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example22',
             ],
             // 23. Ammeter
             [
@@ -344,20 +316,6 @@ class EquipmentSeeder extends Seeder
                 'usage' => 'Gelongsor pengelungsur sesentuh untuk mengubah rintangan efektif dalam litar.',
                 'tutorial' => 'https://www.youtube.com/watch?v=example26',
             ],
-            // 27. Resistance Box
-            [
-                'code' => 'PHY-1027',
-                'name_en' => 'Resistance Box',
-                'name_ms' => 'Kotak Rintangan',
-                'category' => 'Elektrik & Elektronik',
-                'stock' => 12,
-                'status' => 'Available',
-                'image' => '/images/equipments/resistance-box.jpg',
-                'location' => 'Rak 3 | Layer 3 | Kotak 4',
-                'spec' => 'Julat Dail: 1 - 9999 Ohm (4 Dekad) | Ketepatan: ± 1%',
-                'usage' => 'Putar suis dail ke nilai rintangan tepat yang diperlukan bagi eksperimen Hukum Ohm.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example27',
-            ],
             // 29. Crocodile Clip Wires
             [
                 'code' => 'PHY-1029',
@@ -400,62 +358,6 @@ class EquipmentSeeder extends Seeder
                 'usage' => 'Selitkan plat celah ke dalam alur kotak sinar untuk menghasilkan alur sinar cahaya selari yang tajam.',
                 'tutorial' => 'https://www.youtube.com/watch?v=example31',
             ],
-            // 32. Convex Lens
-            [
-                'code' => 'PHY-1032',
-                'name_en' => 'Convex Lens',
-                'name_ms' => 'Kanta Cembung',
-                'category' => 'Optik (Cahaya)',
-                'stock' => 25,
-                'status' => 'Available',
-                'image' => '/images/equipments/convex-lens.jpg',
-                'location' => 'Rak 4 | Layer 2 | Kotak 1',
-                'spec' => 'Panjang Fokus: f = +10 cm, +15 cm, +20 cm | Diameter: 50 mm Kaca Optik',
-                'usage' => 'Gunakan kanta cembung untuk membentuk imej nyata di atas skrin putih dan kira panjang fokus.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example32',
-            ],
-            // 33. Concave Lens
-            [
-                'code' => 'PHY-1033',
-                'name_en' => 'Concave Lens',
-                'name_ms' => 'Kanta Cekung',
-                'category' => 'Optik (Cahaya)',
-                'stock' => 20,
-                'status' => 'Available',
-                'image' => '/images/equipments/concave-lens.jpg',
-                'location' => 'Rak 4 | Layer 2 | Kotak 2',
-                'spec' => 'Panjang Fokus: f = -10 cm, -15 cm | Diameter: 50 mm Kaca Cekung Dwi-Sisi',
-                'usage' => 'Mencapahkan sinar cahaya selari dan sentiasa menghasilkan imej maya yang tegak dan mengecil.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example33',
-            ],
-            // 34. Convex Mirror
-            [
-                'code' => 'PHY-1034',
-                'name_en' => 'Convex Mirror',
-                'name_ms' => 'Cermin Cembung',
-                'category' => 'Optik (Cahaya)',
-                'stock' => 15,
-                'status' => 'Available',
-                'image' => '/images/equipments/convex-mirror.jpg',
-                'location' => 'Rak 4 | Layer 2 | Kotak 3',
-                'spec' => 'Diameter: 50 mm | Jejari Lengkungan: R = 20 cm | Medan Penglihatan Luas',
-                'usage' => 'Pegang tegak untuk memerhati pembentukan imej cermin keselamatan jalan raya.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example34',
-            ],
-            // 35. Concave Mirror
-            [
-                'code' => 'PHY-1035',
-                'name_en' => 'Concave Mirror',
-                'name_ms' => 'Cermin Cekung',
-                'category' => 'Optik (Cahaya)',
-                'stock' => 15,
-                'status' => 'Available',
-                'image' => '/images/equipments/concave-mirror.jpg',
-                'location' => 'Rak 4 | Layer 2 | Kotak 4',
-                'spec' => 'Diameter: 50 mm | Panjang Fokus: f = 10 cm | Pemantulan Permukaan Depan',
-                'usage' => 'Fokuskan imej objek jauh ke atas skrin untuk mencari titik fokus cermin.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example35',
-            ],
             // 36. Glass Prism
             [
                 'code' => 'PHY-1036',
@@ -469,20 +371,6 @@ class EquipmentSeeder extends Seeder
                 'spec' => 'Bentuk: Segi Tiga Sama Sisi (60° x 60° x 60°) | Bahan: Kaca Silika Flint',
                 'usage' => 'Arahkan alur sinar putih ke permukaan condong prisma untuk memerhati spektrum penyebaran warna.',
                 'tutorial' => 'https://www.youtube.com/watch?v=example36',
-            ],
-            // 41. Calorimeter
-            [
-                'code' => 'PHY-1041',
-                'name_en' => 'Calorimeter',
-                'name_ms' => 'Kalorimeter',
-                'category' => 'Termodinamik & Haba',
-                'stock' => 14,
-                'status' => 'Available',
-                'image' => '/images/equipments/calorimeter.jpg',
-                'location' => 'Rak 5 | Layer 1 | Kotak 1',
-                'spec' => 'Bahan: Bejana Kuprum Tulen 99.9% | Jaket Penebat Luar & Pengacau Kuprum',
-                'usage' => 'Tutup rapat penutup berpenebat dan kacau cecair perlahan-lahan untuk meratakan suhu.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example41',
             ],
             // 42. Laboratory Thermometer
             [
@@ -525,48 +413,6 @@ class EquipmentSeeder extends Seeder
                 'spec' => 'Bahan: Tiub Loyang & Tapak Besi Tuang Berat | Kolar Udara Boleh Laras',
                 'usage' => 'Tutup lubang udara semasa menyalakan mancis, kemudian buka kolar udara untuk api biru tanpa jelaga.',
                 'tutorial' => 'https://www.youtube.com/watch?v=example45',
-            ],
-            // 46. Beaker
-            [
-                'code' => 'PHY-1046',
-                'name_en' => 'Beaker',
-                'name_ms' => 'Bikar',
-                'category' => 'Termodinamik & Haba',
-                'stock' => 40,
-                'status' => 'Available',
-                'image' => '/images/equipments/beaker.jpg',
-                'location' => 'Rak 5 | Layer 3 | Kotak 1',
-                'spec' => 'Kapasiti: 100 ml, 250 ml, 500 ml | Bahan: Kaca Borosilikat Tahan Haba Pyrex',
-                'usage' => 'Gunakan kasa dawai di atas tungku kaki tiga apabila memanaskan cecair dalam bikar.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example46',
-            ],
-            // 47. Measuring Cylinder
-            [
-                'code' => 'PHY-1047',
-                'name_en' => 'Measuring Cylinder',
-                'name_ms' => 'Silinder Penyukat',
-                'category' => 'Pengukuran',
-                'stock' => 30,
-                'status' => 'Available',
-                'image' => '/images/equipments/measuring-cylinder.jpg',
-                'location' => 'Rak 1 | Layer 4 | Kotak 1',
-                'spec' => 'Kapasiti: 50 ml & 100 ml | Kejituan: 1 ml | Bahan: Kaca Borosilikat Graduasi Biru',
-                'usage' => 'Letakkan di atas permukaan mendatar dan baca paras bawah meniskus cecair secara tepat.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example47',
-            ],
-            // 48. Bar / Horseshoe Magnet
-            [
-                'code' => 'PHY-1048',
-                'name_en' => 'Bar / Horseshoe Magnet',
-                'name_ms' => 'Magnet Bar / Magnet U',
-                'category' => 'Magnetisme & Nuklear',
-                'stock' => 25,
-                'status' => 'Available',
-                'image' => '/images/equipments/magnet.jpg',
-                'location' => 'Rak 6 | Layer 1 | Kotak 1',
-                'spec' => 'Bahan: Aloi Alnico Berkuasa Kuat | Kutub: Utara (Merah) & Selatan (Biru)',
-                'usage' => 'Simpan magnet berpasangan dengan pemegang besi lembut (keeper) untuk kekalkan kemagnetan.',
-                'tutorial' => 'https://www.youtube.com/watch?v=example48',
             ],
             // 49. Plotting Compass
             [

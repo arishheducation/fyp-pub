@@ -79,6 +79,13 @@ class SettingController extends Controller
                 'flag' => '🇷🇺',
                 'description' => 'Russian Standard',
             ],
+            'uz' => [
+                'code' => 'uz',
+                'name' => 'Oʻzbekcha',
+                'native' => 'Oʻzbek tili (Lotin)',
+                'flag' => '🇺🇿',
+                'description' => 'Uzbek Standard',
+            ],
         ];
 
         return compact('user', 'currentLocale', 'languages');
@@ -90,7 +97,7 @@ class SettingController extends Controller
     public function updateLanguage(Request $request): RedirectResponse
     {
         $request->validate([
-            'locale' => ['required', 'string', Rule::in(['ms', 'en', 'zh', 'ar', 'ru'])],
+            'locale' => ['required', 'string', Rule::in(['ms', 'en', 'zh', 'ar', 'ru', 'uz'])],
         ]);
 
         $locale = $request->input('locale');
@@ -109,11 +116,14 @@ class SettingController extends Controller
             'zh' => '界面语言偏好设置已成功更新为中文 (Mandarin)。',
             'ar' => 'تم تحديث تفضيلات لغة الواجهة بنجاح إلى اللغة العربية.',
             'ru' => 'Языковые настройки интерфейса успешно обновлены на Русский.',
+            'uz' => 'Interfeys tili Oʻzbek tiliga muvaffaqiyatli yangilandi.',
         ];
 
-        $message = $messages[$locale] ?? 'Pilihan bahasa antara muka berjaya dikemas kini.';
+        $message = $messages[$locale] ?? __('Pilihan bahasa antara muka berjaya dikemas kini.');
 
-        return back()->with('success_language', $message);
+        return back()
+            ->withCookie(cookie('pub_locale', $locale, 60 * 24 * 365))
+            ->with('success_language', $message);
     }
 
     /**
@@ -128,9 +138,9 @@ class SettingController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3072'],
         ], [
-            'avatar.image' => 'Fail yang dimuat naik mestilah fail imej.',
-            'avatar.mimes' => 'Format imej yang disokong adalah JPEG, PNG, JPG atau WEBP.',
-            'avatar.max' => 'Saiz imej tidak boleh melebihi 3MB.',
+            'avatar.image' => __('Fail yang dimuat naik mestilah fail imej.'),
+            'avatar.mimes' => __('Format imej yang disokong adalah JPEG, PNG, JPG atau WEBP.'),
+            'avatar.max' => __('Saiz imej tidak boleh melebihi 3MB.'),
         ]);
 
         // Handle Avatar upload
@@ -164,7 +174,7 @@ class SettingController extends Controller
 
         $user->save();
 
-        return back()->with('success_profile', 'Maklumat profil peribadi anda telah berjaya disimpan.');
+        return back()->with('success_profile', __('Maklumat profil peribadi anda telah berjaya disimpan.'));
     }
 
     /**
@@ -178,22 +188,22 @@ class SettingController extends Controller
             'current_password' => ['required', 'string'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
-            'current_password.required' => 'Sila masukkan kata laluan semasa anda.',
-            'password.required' => 'Sila masukkan kata laluan baharu.',
-            'password.min' => 'Kata laluan baharu mestilah sekurang-kurangnya 6 aksara.',
-            'password.confirmed' => 'Pengesahan kata laluan baharu tidak sepadan.',
+            'current_password.required' => __('Sila masukkan kata laluan semasa anda.'),
+            'password.required' => __('Sila masukkan kata laluan baharu.'),
+            'password.min' => __('Kata laluan baharu mestilah sekurang-kurangnya 6 aksara.'),
+            'password.confirmed' => __('Pengesahan kata laluan baharu tidak sepadan.'),
         ]);
 
         if (!Hash::check($request->input('current_password'), $user->password)) {
             return back()->withErrors([
-                'current_password' => 'Kata laluan semasa yang dimasukkan adalah salah.',
+                'current_password' => __('Kata laluan semasa yang dimasukkan adalah salah.'),
             ])->withInput();
         }
 
         $user->password = Hash::make($request->input('password'));
         $user->save();
 
-        return back()->with('success_password', 'Kata laluan akaun anda telah berjaya dikemas kini. Sila gunakan kata laluan baharu ini pada log masuk seterusnya.');
+        return back()->with('success_password', __('Kata laluan akaun anda telah berjaya dikemas kini. Sila gunakan kata laluan baharu ini pada log masuk seterusnya.'));
     }
 }
 

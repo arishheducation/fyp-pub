@@ -294,8 +294,8 @@ class PUBSystemTest extends TestCase
         $response->assertDontSee('type="range"', false);
         $response->assertSee('Navigasi Halaman');
         $response->assertSee('grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5', false);
-        $response->assertSee('lg:h-52 xl:h-56', false);
-        $response->assertSee('lg:object-contain', false);
+        $response->assertSee('lg:h-44 xl:h-48', false);
+        $response->assertSee('object-cover object-center', false);
         $response->assertSee('flex-nowrap', false);
         $response->assertSee('whitespace-nowrap', false);
         $response->assertSee('hidden pointer-events-none', false);
@@ -344,26 +344,23 @@ class PUBSystemTest extends TestCase
     {
         $student = User::where('role', 'student')->first();
 
-        // Pages 1..4 (24 items with paginate(6)) must ALL have real equipment photos
-        for ($page = 1; $page <= 4; $page++) {
+        // All 5 pages (30 active items with paginate(6)) must have real equipment photos and zero removed placeholder codes
+        $removedCodes = ['PHY-1019', 'PHY-1022', 'PHY-1027', 'PHY-1032', 'PHY-1033', 'PHY-1034', 'PHY-1035', 'PHY-1041', 'PHY-1046', 'PHY-1047', 'PHY-1048'];
+        for ($page = 1; $page <= 5; $page++) {
             $res = $this->actingAs($student)->get("/cari-alat?page={$page}");
             $res->assertStatus(200);
-            foreach ($res->viewData('equipments') as $item) {
+            $items = $res->viewData('equipments');
+            $this->assertCount(6, $items);
+            foreach ($items as $item) {
+                $this->assertNotContains($item->code, $removedCodes);
                 $this->assertTrue($item->hasRealImage(), "Expected real image on page {$page} for {$item->name_en} ({$item->image})");
             }
         }
 
-        // Last page (page 7 with 41 items at 6/page) must contain only placeholder-template items
-        $resLast = $this->actingAs($student)->get('/cari-alat?page=7');
-        $resLast->assertStatus(200);
-        foreach ($resLast->viewData('equipments') as $item) {
-            $this->assertFalse($item->hasRealImage(), "Expected placeholder item on last page, got real image {$item->name_en}");
-        }
-
-        // Direct search still finds placeholder items cleanly
+        // Direct search for removed items returns empty state cleanly without error
         $searchRes = $this->actingAs($student)->get('/cari-alat?q=Calorimeter');
         $searchRes->assertStatus(200);
-        $searchRes->assertSee('Calorimeter');
+        $searchRes->assertDontSee('PHY-1041');
     }
 
     public function test_sejarah_pinjam_renders_circular_credit_score_badge(): void
@@ -379,7 +376,7 @@ class PUBSystemTest extends TestCase
     public function test_fifty_equipments_seeded(): void
     {
         $count = Equipment::count();
-        $this->assertGreaterThanOrEqual(41, $count);
+        $this->assertEquals(30, $count);
 
         // Verify bilingual names format
         $micrometer = Equipment::where('code', 'PHY-1001')->first();

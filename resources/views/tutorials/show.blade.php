@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="w-full max-w-7xl mx-auto space-y-4 sm:space-y-5" 
+    <div class="w-full max-w-7xl lg:max-w-none lg:px-6 xl:px-8 mx-auto space-y-4 sm:space-y-5 pb-6" 
          x-data="{ 
              loanModalOpen: false, 
              activeTab: 'fungsi',
@@ -28,11 +28,11 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
-                <span>Kembali ke Cari Alat</span>
+                <span>{{ __('Kembali ke Cari Alat') }}</span>
             </a>
 
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                Sudut Ilmu
+                {{ __('Sudut Ilmu') }}
             </h1>
         </div>
 
@@ -49,7 +49,7 @@
                          tabindex="0"
                          @keydown.enter="openVideoModal()"
                          @keydown.space.prevent="openVideoModal()"
-                         title="Tonton Video Tutorial - {{ $equipment->name_en }}"
+                         title="{{ __('Tonton Video Tutorial') }} - {{ $equipment->name_en }}"
                          class="relative rounded-2xl overflow-hidden bg-slate-950 h-56 sm:h-64 w-full shrink-0 shadow-md group cursor-pointer select-none transition-all duration-300 hover:shadow-2xl ring-1 ring-slate-900/10 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]">
                         
                         <!-- Poster Imej Video Alatan -->
@@ -63,17 +63,17 @@
                         <!-- Kategori Lencana (Atas Kiri) -->
                         <span class="absolute top-3 left-3 z-20 px-3 py-1 bg-black/40 backdrop-blur-xl text-white text-xs font-bold rounded-lg shadow-md border border-white/15 flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B4A]"></span>
-                            <span>{{ $equipment->category->name ?? 'Pengukuran' }}</span>
+                            <span>{{ \App\Support\PubTranslator::category($equipment->category->name ?? 'Pengukuran') }}</span>
                         </span>
 
                         <!-- Status Ketersediaan Lencana (Atas Kanan) -->
                         @if($equipment && $equipment->canBeBorrowed())
                             <span class="absolute top-3 right-3 z-20 px-3 py-1 rounded-lg text-xs font-black shadow-md bg-emerald-500/85 text-white backdrop-blur-xl border border-white/20">
-                                Available
+                                {{ __('Available') }}
                             </span>
                         @else
                             <span class="absolute top-3 right-3 z-20 px-3 py-1 rounded-lg text-xs font-black shadow-md bg-rose-500/85 text-white backdrop-blur-xl border border-white/20">
-                                Not Available
+                                {{ __('Not Available') }}
                             </span>
                         @endif
 
@@ -94,7 +94,7 @@
                         <div class="absolute bottom-3 right-3 z-20">
                             <div class="px-3.5 py-1.5 rounded-full bg-black/40 group-hover:bg-black/55 backdrop-blur-xl border border-white/25 group-hover:border-white/45 text-white text-xs font-semibold shadow-xl shadow-black/35 flex items-center gap-2 transition-all duration-300 ring-1 ring-inset ring-white/10">
                                 <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                                <span>Tonton Video Tutorial</span>
+                                <span>{{ __('Tonton Video Tutorial') }}</span>
                                 <svg class="w-3.5 h-3.5 text-white/80 group-hover:text-white group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
                                 </svg>
@@ -105,13 +105,13 @@
                     <!-- Title & Descriptions -->
                     <div class="space-y-1.5">
                         <div class="text-xs font-extrabold uppercase tracking-wider text-[#FF6B4A]">
-                            {{ $equipment->category->name ?? 'Pengukuran' }}
+                            {{ \App\Support\PubTranslator::category($equipment->category->name ?? 'Pengukuran') }}
                         </div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
                             {{ $equipment->name_en ?? ($equipment->name ?? $tutorial->title) }}
                         </h2>
                         <div class="text-sm font-semibold text-slate-500">
-                            {{ $equipment->name_ms ?? ($equipment->malay_name ?? $tutorial->subtitle) }}
+                            {{ \App\Support\PubTranslator::equipmentSubtitle($equipment->name_ms ?? ($equipment->malay_name ?? $tutorial->subtitle), $equipment->name_en ?? null) }}
                         </div>
                         <p class="text-sm text-slate-600 leading-relaxed pt-1 line-clamp-2">
                             {{ $tutorial->description ?? $equipment->description }}
@@ -122,22 +122,22 @@
                 <!-- STOK & LOKASI SUMMARY BOX -->
                 <div class="p-4 bg-slate-50 rounded-2xl text-xs sm:text-sm space-y-2.5 border border-slate-100">
                     <div class="flex justify-between items-center text-slate-600">
-                        <span>ID Inventori:</span>
+                        <span>{{ __('ID Inventori:') }}</span>
                         <strong class="font-mono text-slate-900 font-bold">{{ $equipment->code ?? '-' }}</strong>
                     </div>
 
                     <!-- Nisbah Baki Stok / Total Kuantiti -->
                     <div class="flex justify-between items-center text-slate-600">
-                        <span>Nisbah Ketersediaan Stok:</span>
+                        <span>{{ __('Nisbah Ketersediaan Stok:') }}</span>
                         <span class="font-extrabold {{ ($equipment && $equipment->available_quantity > 0) ? 'text-emerald-700' : 'text-rose-600' }}">
-                            {{ $equipment->available_quantity ?? 0 }} / {{ $equipment->total_quantity ?? 0 }} unit
+                            {{ $equipment->available_quantity ?? 0 }} / {{ $equipment->total_quantity ?? 0 }} {{ __('unit') }}
                         </span>
                     </div>
 
                     @if($equipment && $equipment->active_borrowed_quantity > 0)
                         <div class="flex justify-between items-center text-slate-600 pt-2 border-t border-slate-200/60">
-                            <span>Sedang Dipinjam:</span>
-                            <span class="font-semibold text-amber-700">{{ $equipment->active_borrowed_quantity }} unit</span>
+                            <span>{{ __('Sedang Dipinjam:') }}</span>
+                            <span class="font-semibold text-amber-700">{{ $equipment->active_borrowed_quantity }} {{ __('unit') }}</span>
                         </div>
                     @endif
 
@@ -151,14 +151,14 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            <span>Lokasi Rak Simpanan:</span>
+                            <span>{{ __('Lokasi Rak Simpanan:') }}</span>
                         </span>
-                        <strong class="text-slate-900 font-bold">{{ $equipment->location ?? 'Makmal Fizik 1, Rak A' }}</strong>
+                        <strong class="text-slate-900 font-bold">{{ \App\Support\PubTranslator::location($equipment->location ?? 'Makmal Fizik 1, Rak A') }}</strong>
                     </div>
 
                     <div class="flex justify-between items-center text-slate-500 pt-2 border-t border-slate-200/60 text-xs">
-                        <span>Kesukaran Amali: <strong class="text-slate-800">{{ $tutorial->difficulty_level ?? 'Asas' }}</strong></span>
-                        <span>Masa Bacaan: <strong class="text-slate-800">{{ $tutorial->read_duration ?? '3 min' }}</strong></span>
+                        <span>{{ __('Kesukaran Amali:') }} <strong class="text-slate-800">{{ \App\Support\PubTranslator::term($tutorial->difficulty_level ?? 'Asas') }}</strong></span>
+                        <span>{{ __('Masa Bacaan:') }} <strong class="text-slate-800">{{ \App\Support\PubTranslator::readDuration($tutorial->read_duration ?? '3 min') }}</strong></span>
                     </div>
                 </div>
 
@@ -177,7 +177,7 @@
                                 @click="activeTab = 'fungsi'" 
                                 class="pb-3 border-b-2 transition-all relative whitespace-nowrap cursor-pointer uppercase tracking-wide"
                                 :class="activeTab === 'fungsi' ? 'border-[#6B1D2F] text-slate-900 font-extrabold' : 'border-transparent text-slate-400 hover:text-slate-600'">
-                            FUNGSI
+                            {{ __('FUNGSI') }}
                         </button>
                         
                         <!-- Tab 2: SPESIFIKASI -->
@@ -185,7 +185,7 @@
                                 @click="activeTab = 'spesifikasi'" 
                                 class="pb-3 border-b-2 transition-all relative whitespace-nowrap cursor-pointer uppercase tracking-wide"
                                 :class="activeTab === 'spesifikasi' ? 'border-[#6B1D2F] text-slate-900 font-extrabold' : 'border-transparent text-slate-400 hover:text-slate-600'">
-                            SPESIFIKASI
+                            {{ __('SPESIFIKASI') }}
                         </button>
 
                         <!-- Tab 3: PROSEDUR PENGGUNAAN & LANGKAH KESELAMATAN -->
@@ -193,7 +193,7 @@
                                 @click="activeTab = 'prosedur'" 
                                 class="pb-3 border-b-2 transition-all relative whitespace-nowrap cursor-pointer uppercase tracking-wide"
                                 :class="activeTab === 'prosedur' ? 'border-[#6B1D2F] text-slate-900 font-extrabold' : 'border-transparent text-slate-400 hover:text-slate-600'">
-                            PROSEDUR PENGGUNAAN & LANGKAH KESELAMATAN
+                            {{ __('PROSEDUR PENGGUNAAN & LANGKAH KESELAMATAN') }}
                         </button>
                     </div>
 
@@ -203,7 +203,7 @@
                         <!-- TAB 1: FUNGSI -->
                         <div x-show="activeTab === 'fungsi'" class="space-y-4 animate-in fade-in duration-150">
                             <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                                {{ $tutorial->title }}
+                                {{ \App\Support\PubTranslator::tutorialTitle($tutorial->title, $equipment->name_en ?? null) }}
                             </h3>
 
                             <!-- Senarai Poin Fungsi Utama dengan Ikon Semakan Hijau (p-3.5 sm:p-4) -->
@@ -218,7 +218,7 @@
                                             </div>
                                             <div class="space-y-0.5">
                                                 <div class="text-base font-bold text-slate-900">
-                                                    {{ $point['title'] ?? '' }}
+                                                    {{ \App\Support\PubTranslator::specLabel($point['title'] ?? '') }}
                                                 </div>
                                                 <div class="text-sm text-slate-600 leading-relaxed">
                                                     {{ $point['desc'] ?? '' }}
@@ -228,7 +228,7 @@
                                     @endforeach
                                 @else
                                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-sm text-slate-700 leading-relaxed">
-                                        Instrumen fizik ini direka khas untuk tujuan eksperimen dan amali pelajar Fakulti Sains & Matematik.
+                                        {{ __('Instrumen fizik ini direka khas untuk tujuan eksperimen dan amali pelajar Fakulti Sains & Matematik.') }}
                                     </div>
                                 @endif
 
@@ -241,10 +241,10 @@
                         <div x-show="activeTab === 'spesifikasi'" x-cloak class="space-y-4 animate-in fade-in duration-150">
                             <div>
                                 <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                                    Parameter & Kejituan Makmal
+                                    {{ __('Parameter & Kejituan Makmal') }}
                                 </h3>
                                 <p class="text-sm text-slate-500 mt-1 leading-relaxed">
-                                    Parameter teknikal, toleransi dan piawaian kalibrasi peralatan fizik ini.
+                                    {{ __('Parameter teknikal, toleransi dan piawaian kalibrasi peralatan fizik ini.') }}
                                 </p>
                             </div>
 
@@ -271,18 +271,18 @@
                                 @if(count($technicalSpecs) > 0)
                                     @foreach($technicalSpecs as $spec)
                                         <div class="grid grid-cols-1 sm:grid-cols-2 p-3.5 sm:p-4 bg-white hover:bg-slate-50/80 transition-colors gap-1 sm:gap-4">
-                                            <span class="font-semibold text-slate-600">{{ $spec['label'] ?? '' }}</span>
+                                            <span class="font-semibold text-slate-600">{{ \App\Support\PubTranslator::specLabel($spec['label'] ?? '') }}</span>
                                             <span class="text-slate-900 font-bold">{{ $spec['value'] ?? '' }}</span>
                                         </div>
                                     @endforeach
                                 @else
                                     <div class="grid grid-cols-1 sm:grid-cols-2 p-3.5 sm:p-4 bg-white hover:bg-slate-50/80 transition-colors gap-1 sm:gap-4">
-                                        <span class="font-semibold text-slate-600">Kejituan / Ketepatan</span>
-                                        <span class="text-slate-900 font-bold">±0.01 unit skala amali</span>
+                                        <span class="font-semibold text-slate-600">{{ __('Kejituan / Ketepatan') }}</span>
+                                        <span class="text-slate-900 font-bold">{{ __('±0.01 unit skala amali') }}</span>
                                     </div>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 p-3.5 sm:p-4 bg-white hover:bg-slate-50/80 transition-colors gap-1 sm:gap-4">
-                                        <span class="font-semibold text-slate-600">Piawaian Makmal</span>
-                                        <span class="text-slate-900 font-bold">Piawaian Makmal Fizik FSM UPSI</span>
+                                        <span class="font-semibold text-slate-600">{{ __('Piawaian Makmal') }}</span>
+                                        <span class="text-slate-900 font-bold">{{ __('Piawaian Makmal Fizik FSM UPSI') }}</span>
                                     </div>
                                 @endif
 
@@ -293,7 +293,7 @@
                             @if($equipment && $equipment->spec)
                                 <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-sm text-slate-800 leading-relaxed font-mono">
                                     <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 font-serif">
-                                        Spesifikasi Teknikal Radas
+                                        {{ __('Spesifikasi Teknikal Radas') }}
                                     </div>
                                     {{ $equipment->spec }}
                                 </div>
@@ -307,10 +307,10 @@
                         <div x-show="activeTab === 'prosedur'" x-cloak class="space-y-3 animate-in fade-in duration-150">
                             <div class="pb-2 border-b border-slate-100">
                                 <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                                    Langkah Amali Berurutan & Pencegahan Ralat
+                                    {{ __('Langkah Amali Berurutan & Pencegahan Ralat') }}
                                 </h3>
                                 <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                                    Ikuti tatacara pengendalian amali demi keselamatan diri serta mengelakkan ralat sukatan.
+                                    {{ __('Ikuti tatacara pengendalian amali demi keselamatan diri serta mengelakkan ralat sukatan.') }}
                                 </p>
                             </div>
 
@@ -337,7 +337,7 @@
                                 @if($equipment && $equipment->usage_instructions)
                                     <div class="py-2.5 px-3 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-700 leading-relaxed">
                                         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 font-serif">
-                                            Panduan Keselamatan Tambahan
+                                            {{ __('Panduan Keselamatan Tambahan') }}
                                         </div>
                                         {{ $equipment->usage_instructions }}
                                     </div>
@@ -355,14 +355,14 @@
                     <!-- Bahagian Kiri: Status, Baki Stok & Lokasi Simpanan Rak -->
                     <div class="flex flex-wrap items-center gap-2.5 sm:gap-4 text-center sm:text-left justify-center sm:justify-start">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Status:</span>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ __('Status:') }}</span>
                             @if($equipment && $equipment->canBeBorrowed())
                                 <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
-                                    Available
+                                    {{ __('Available') }}
                                 </span>
                             @else
                                 <span class="px-3 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
-                                    Not Available
+                                    {{ __('Not Available') }}
                                 </span>
                             @endif
 
@@ -373,14 +373,14 @@
                         <span class="text-slate-300 hidden sm:inline">•</span>
 
                         <div class="text-xs sm:text-sm font-bold text-slate-800">
-                            Baki: <span class="{{ ($equipment && $equipment->available_quantity > 0) ? 'text-emerald-700 font-extrabold' : 'text-rose-600 font-extrabold' }}">{{ $equipment->available_quantity ?? 0 }} / {{ $equipment->total_quantity ?? 0 }} unit</span>
+                            {{ __('Baki:') }} <span class="{{ ($equipment && $equipment->available_quantity > 0) ? 'text-emerald-700 font-extrabold' : 'text-rose-600 font-extrabold' }}">{{ $equipment->available_quantity ?? 0 }} / {{ $equipment->total_quantity ?? 0 }} {{ __('unit') }}</span>
                         </div>
 
                         <span class="text-slate-300 hidden sm:inline">•</span>
 
                         <!-- Jangka Pulang Terdekat (2 rekod pinjaman aktif disusun terawal) -->
                         <div class="flex items-center gap-1.5 text-xs">
-                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Jangka Pulang Terdekat:</span>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ __('Jangka Pulang Terdekat:') }}</span>
                             @php
                                 $returnsList = $upcomingReturns ?? ($equipment ? $equipment->upcoming_returns : collect());
                             @endphp
@@ -388,13 +388,13 @@
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     @foreach($returnsList as $index => $item)
                                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/90 shadow-2xs font-mono">
-                                            <span class="text-amber-600/80 font-serif font-semibold text-[10px]">Tarikh {{ $index + 1 }}:</span>
+                                            <span class="text-amber-600/80 font-serif font-semibold text-[10px]">{{ __('Tarikh') }} {{ $index + 1 }}:</span>
                                             <span>{{ $item->return_date ? $item->return_date->format('d/m/Y') : '-' }}</span>
                                         </span>
                                     @endforeach
                                 </div>
                             @else
-                                <span class="text-xs text-slate-400 font-medium">Tiada giliran menunggu</span>
+                                <span class="text-xs text-slate-400 font-medium">{{ __('Tiada giliran menunggu') }}</span>
                             @endif
 
 
@@ -408,7 +408,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            <span>Rak: <strong class="text-slate-800 font-semibold">{{ $equipment->location ?? 'Makmal Fizik 1, Rak A' }}</strong></span>
+                            <span>{{ __('Rak:') }} <strong class="text-slate-800 font-semibold">{{ \App\Support\PubTranslator::location($equipment->location ?? 'Makmal Fizik 1, Rak A') }}</strong></span>
                         </div>
                     </div>
 
@@ -421,13 +421,13 @@
                                 <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
                                 </svg>
-                                <span>Pinjam Sekarang</span>
+                                <span>{{ __('Pinjam Sekarang') }}</span>
                             </button>
                         @else
                             <button type="button" 
                                     disabled
                                     class="w-full sm:w-auto px-6 py-3 bg-slate-200 text-slate-400 text-xs sm:text-sm font-bold rounded-2xl cursor-not-allowed">
-                                Permohonan Disekat
+                                {{ __('Permohonan Disekat') }}
                             </button>
                         @endif
 
@@ -456,7 +456,7 @@
                 <div class="relative bg-white rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-100 z-10 animate-in fade-in zoom-in-95 duration-150">
                     <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
                         <div>
-                            <h3 class="font-bold text-slate-900 text-base">Permohonan Pinjaman Radas</h3>
+                            <h3 class="font-bold text-slate-900 text-base">{{ __('Permohonan Pinjaman Radas') }}</h3>
                             <p class="text-xs text-slate-500 mt-0.5">{{ $equipment->name_en }} ({{ $equipment->code }})</p>
                         </div>
                         <button @click="loanModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer">&times;</button>
@@ -502,7 +502,7 @@
 
                         <div class="p-3 bg-slate-50 rounded-xl text-xs flex items-center justify-between border border-slate-100">
                             <div>
-                                <span class="text-slate-400">Pemohon:</span>
+                                <span class="text-slate-400">{{ __('Pemohon:') }}</span>
                                 <strong class="text-slate-800 ml-1">{{ Auth::user()->name }}</strong>
                             </div>
                             <span class="text-slate-500 font-mono">{{ Auth::user()->username }}</span>
@@ -511,8 +511,8 @@
                         <!-- Quantity Selector -->
                         <div>
                             <div class="flex justify-between items-center mb-1">
-                                <label class="block text-xs font-semibold text-slate-700">Kuantiti Dipinjam *</label>
-                                <span class="text-[11px] text-slate-500">Baki sedia ada: <strong class="text-slate-800">{{ $equipment->available_quantity }} unit</strong></span>
+                                <label class="block text-xs font-semibold text-slate-700">{{ __('Kuantiti Dipinjam *') }}</label>
+                                <span class="text-[11px] text-slate-500">{{ __('Baki sedia ada:') }} <strong class="text-slate-800">{{ $equipment->available_quantity }} {{ __('unit') }}</strong></span>
                             </div>
                             <input type="number" 
                                    name="quantity" 
@@ -521,12 +521,12 @@
                                    max="{{ min(5, $equipment->available_quantity) }}" 
                                    required 
                                    class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20">
-                            <p class="text-[10px] text-slate-400 mt-1">Maksimum permohonan setiap sesi: {{ min(5, $equipment->available_quantity) }} unit.</p>
+                            <p class="text-[10px] text-slate-400 mt-1">{{ __('Maksimum permohonan setiap sesi:') }} {{ min(5, $equipment->available_quantity) }} {{ __('unit') }}.</p>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tarikh Ambil *</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">{{ __('Tarikh Ambil *') }}</label>
                                 <input type="date" 
                                        name="loan_date" 
                                        x-model="loanDate"
@@ -540,11 +540,11 @@
                                     <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                     </svg>
-                                    <span>Mula diambil hari ini atau tarikh pilihan.</span>
+                                    <span>{{ __('Mula diambil hari ini atau tarikh pilihan.') }}</span>
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tempoh Pinjaman *</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">{{ __('Tempoh Pinjaman *') }}</label>
                                 <div class="relative" @click.outside="durationDropdownOpen = false">
                                     <!-- Hidden input untuk submit borang tempoh pinjaman -->
                                     <input type="hidden" name="duration_days" :value="durationDays" value="3">
@@ -553,7 +553,7 @@
                                     <button type="button" 
                                             @click="durationDropdownOpen = !durationDropdownOpen" 
                                             class="w-full p-2.5 pr-9 bg-slate-50 hover:bg-slate-100/70 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] cursor-pointer transition-all shadow-2xs">
-                                        <span x-text="durationDays ? durationDays + ' Hari' : '-- Pilih Tempoh Pinjaman --'">3 Hari</span>
+                                        <span x-text="durationDays ? durationDays + ' ' + @js(__('Hari')) : @js(__('-- Pilih Tempoh Pinjaman --'))">3 {{ __('Hari') }}</span>
                                         <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
                                             <svg class="w-4 h-4 transition-transform duration-200" 
                                                  :class="durationDropdownOpen ? 'rotate-180 text-[#6B1D2F]' : ''" 
@@ -578,7 +578,7 @@
                                                     @click="selectDuration({{ $d }})" 
                                                     class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between"
                                                     :class="durationDays === {{ $d }} ? 'bg-[#6B1D2F] text-white font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-100'">
-                                                <span>{{ $d }} Hari</span>
+                                                <span>{{ $d }} {{ __('Hari') }}</span>
                                                 <template x-if="durationDays === {{ $d }}">
                                                     <svg class="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -594,7 +594,7 @@
 
                                 <!-- Paparan Automatik Tarikh Penghantaran (Auto-calculated Return Date) -->
                                 <div class="mt-2 bg-slate-50/80 border border-slate-200/90 rounded-xl p-2.5 flex items-center justify-between shadow-2xs">
-                                    <span class="text-xs font-medium text-slate-600">Tarikh Pemulangan:</span>
+                                    <span class="text-xs font-medium text-slate-600">{{ __('Tarikh Pemulangan:') }}</span>
                                     <span class="text-xs font-medium text-emerald-700 flex items-center gap-1.5">
                                         <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                                         <span x-text="returnDateFormatted">{{ date('d/m/Y', strtotime('+3 days')) }}</span>
@@ -604,16 +604,16 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tujuan Pinjaman</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">{{ __('Tujuan Pinjaman') }}</label>
                             <div class="relative">
                                 <select name="purpose" required class="w-full p-2.5 pr-9 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] appearance-none cursor-pointer transition-all">
-                                    <option value="" disabled selected>-- Pilih Tujuan Pinjaman --</option>
-                                    <option value="Eksperimen dalam makmal">Eksperimen dalam makmal</option>
-                                    <option value="Eksperimen diluar makmal (Nyatakan tempat di Catatan Tambahan)">Eksperimen diluar makmal (Nyatakan tempat di Catatan Tambahan)</option>
-                                    <option value="Projek Tahun Akhir (FYP)">Projek Tahun Akhir (FYP)</option>
-                                    <option value="Penyelidikan Pascasiswazah / Pensyarah">Penyelidikan Pascasiswazah / Pensyarah</option>
-                                    <option value="Latihan Mengajar / Demonstrasi Pengajaran">Latihan Mengajar / Demonstrasi Pengajaran</option>
-                                    <option value="Lain-lain (Nyatakan di Catatan Tambahan)">Lain-lain (Nyatakan di Catatan Tambahan)</option>
+                                    <option value="" disabled selected>{{ __('-- Pilih Tujuan Pinjaman --') }}</option>
+                                    <option value="Eksperimen dalam makmal">{{ __('Eksperimen dalam makmal') }}</option>
+                                    <option value="Eksperimen diluar makmal (Nyatakan tempat di Catatan Tambahan)">{{ __('Eksperimen diluar makmal (Nyatakan tempat di Catatan Tambahan)') }}</option>
+                                    <option value="Projek Tahun Akhir (FYP)">{{ __('Projek Tahun Akhir (FYP)') }}</option>
+                                    <option value="Penyelidikan Pascasiswazah / Pensyarah">{{ __('Penyelidikan Pascasiswazah / Pensyarah') }}</option>
+                                    <option value="Latihan Mengajar / Demonstrasi Pengajaran">{{ __('Latihan Mengajar / Demonstrasi Pengajaran') }}</option>
+                                    <option value="Lain-lain (Nyatakan di Catatan Tambahan)">{{ __('Lain-lain (Nyatakan di Catatan Tambahan)') }}</option>
                                 </select>
                                 <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -624,16 +624,16 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan (Pilihan)</label>
-                            <textarea name="notes" rows="2" placeholder="Sebarang keperluan aksesori atau kabel sambungan..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"></textarea>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">{{ __('Catatan Tambahan (Pilihan)') }}</label>
+                            <textarea name="notes" rows="2" placeholder="{{ __('Sebarang keperluan aksesori atau kabel sambungan...') }}" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"></textarea>
                         </div>
 
                         <div class="pt-2 flex items-center justify-end gap-3">
                             <button type="button" @click="loanModalOpen = false" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
-                                Batal
+                                {{ __('Batal') }}
                             </button>
                             <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#FF6B4A] hover:bg-[#FF5733] text-white text-xs font-bold shadow-md shadow-[#FF6B4A]/25 cursor-pointer">
-                                Hantar Permohonan
+                                {{ __('Hantar Permohonan') }}
                             </button>
                         </div>
                     </form>
@@ -675,8 +675,8 @@
                 <!-- Butang Tutup (X) Terapung di Penjuru Atas Kanan Video -->
                 <button type="button"
                         @click="closeVideoModal()"
-                        aria-label="Tutup video"
-                        title="Tutup (Esc)"
+                        aria-label="{{ __('Tutup video') }}"
+                        title="{{ __('Tutup (Esc)') }}"
                         class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-[#1B2A4A]/75 hover:bg-[#6B1D2F]/90 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/25 backdrop-blur-md shadow-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/>
@@ -691,7 +691,7 @@
                            playsinline 
                            class="w-full aspect-video object-contain bg-black">
                         <source src="{{ asset('videos/equipments/' . $equipment->slug . '.mp4') }}" type="video/mp4">
-                        Pelayar web anda tidak menyokong tag video HTML5.
+                        {{ __('Pelayar web anda tidak menyokong tag video HTML5.') }}
                     </video>
                 </div>
             </div>
