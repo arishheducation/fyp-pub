@@ -38,6 +38,12 @@ class TutorialVideoTest extends TestCase
         $response = $this->actingAs($student)->get("/sudut-ilmu/{$equipment->id}");
         $response->assertStatus(200);
 
+        // Clean header: Kembali ke Cari Alat + "Sudut Ilmu" only (subtitle removed)
+        $response->assertSee('Kembali ke Cari Alat');
+        $response->assertSee('Sudut Ilmu');
+        $response->assertDontSee('Sudut Ilmu & Perincian Instrumen');
+        $response->assertDontSee('Panduan terperinci fungsi amali, spesifikasi teknikal, dan langkah keselamatan penggunaan makmal.');
+
         // Assert interactive video poster card with iOS glassmorphism play trigger
         $response->assertSee('Tonton Video Tutorial');
         $response->assertSee('openVideoModal()');
@@ -60,6 +66,12 @@ class TutorialVideoTest extends TestCase
         $student = User::where('role', 'student')->first();
         $response = $this->actingAs($student)->get("/sudut-ilmu/{$equipment->id}");
         $response->assertStatus(200);
+
+        // Clean header: Kembali ke Cari Alat + "Sudut Ilmu" only (subtitle removed)
+        $response->assertSee('Kembali ke Cari Alat');
+        $response->assertSee('Sudut Ilmu');
+        $response->assertDontSee('Sudut Ilmu & Perincian Instrumen');
+        $response->assertDontSee('Panduan terperinci fungsi amali, spesifikasi teknikal, dan langkah keselamatan penggunaan makmal.');
 
         // Verify HTML5 video tag with local source
         $response->assertSee('<video x-ref="videoPlayer"', false);

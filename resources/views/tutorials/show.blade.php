@@ -30,14 +30,9 @@
                 <span>Kembali ke Cari Alat</span>
             </a>
 
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                    Sudut Ilmu & Perincian Instrumen
-                </h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Panduan terperinci fungsi amali, spesifikasi teknikal, dan langkah keselamatan penggunaan makmal.
-                </p>
-            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                Sudut Ilmu
+            </h1>
         </div>
 
         <!-- MAIN 2-COLUMN SECTION (EQUAL HEIGHT ALIGNMENT - SOLID PROPORTIONS) -->
