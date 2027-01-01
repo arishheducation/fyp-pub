@@ -77,7 +77,7 @@ class EquipmentController extends Controller
                 break;
         }
 
-        // Hadkan kepada 6 alatan per halaman supaya tepat 2 lajur x 3 baris pada desktop
+        // Hadkan kepada 6 alatan per halaman supaya tepat 3 lajur x 2 baris pada desktop
         $equipments = $query->paginate(6)->withQueryString();
         $categories = Category::withCount('equipments')->get();
         $totalCount = Equipment::count();

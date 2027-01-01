@@ -288,12 +288,12 @@ class PUBSystemTest extends TestCase
         $response->assertSee('Belajar &gt;', false);
         $response->assertDontSee('Pinjam / Butiran');
 
-        // Verify 6 items per page limit (2 cols x 3 rows on desktop), mobile full-card layout, horizontal category pills, and safe overlays
+        // Verify 6 items per page limit (3 cols x 2 rows on desktop), mobile full-card layout, horizontal category pills, and safe overlays
         $this->assertCount(6, $response->viewData('equipments'));
         $response->assertDontSee('Gelongsor:');
         $response->assertDontSee('type="range"', false);
         $response->assertSee('Navigasi Halaman');
-        $response->assertSee('grid-cols-1 md:grid-cols-2 lg:grid-cols-2', false);
+        $response->assertSee('grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5', false);
         $response->assertSee('lg:h-52 xl:h-56', false);
         $response->assertSee('lg:object-contain', false);
         $response->assertSee('flex-nowrap', false);

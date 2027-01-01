@@ -98,9 +98,9 @@
             </div>
         </div>
 
-        <!-- GRID KATALOG ALAT (1 lajur di telefon, 2 lajur x 3 baris di desktop; 6 alat/halaman) -->
+        <!-- GRID KATALOG ALAT (1 lajur di telefon, 2 di tablet, 3 lajur x 2 baris di desktop; 6 alat/halaman) -->
         @if($equipments->count() > 0)
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-5 lg:gap-6 my-1">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5 my-1">
                 @foreach($equipments as $equipment)
                     <article class="h-full flex flex-col justify-between rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden group">
                         <!-- Top Full-Width Equipment Image (Lebih Tinggi & Penuh tanpa Terpotong pada Desktop lg:/xl:) -->
