@@ -116,7 +116,7 @@ class PUBSystemTest extends TestCase
         // 4. Inventori
         $response = $this->actingAs($admin)->get('/admin/inventori');
         $response->assertStatus(200);
-        $response->assertSee('Pengurusan Inventori & Stok', false);
+        $response->assertSee('<title>Pengurusan Inventori &amp; Stok | PUB Makmal Fizik UPSI</title>', false);
         $response->assertSee('Tambah Alatan Baharu');
         $response->assertSee('Available');
     }

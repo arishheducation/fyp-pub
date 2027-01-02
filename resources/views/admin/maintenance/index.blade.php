@@ -40,7 +40,7 @@
         }
     </style>
 
-    <div x-data="maintenanceManager()" class="max-w-7xl mx-auto pb-12">
+    <div x-data="maintenanceManager()" class="w-full max-w-7xl lg:max-w-none mx-auto pb-12">
 
         <!-- BORANG INTERAKTIF JF/MB-10 (SEMAKAN PERALATAN MAKMAL) -->
         <form action="{{ route('admin.maintenance.update', $activeInspection) }}"
@@ -170,8 +170,8 @@
                                 <th colspan="{{ count($checkColumns) }}" class="border border-slate-900 px-2 py-1.5 uppercase tracking-wider bg-slate-200/80">
                                     SEMAKAN
                                 </th>
-                                <th rowspan="2" class="border border-slate-900 px-3 py-2 min-w-[170px]">CATATAN</th>
-                                <th rowspan="2" class="border border-slate-900 px-2 py-2 w-10"></th>
+                                <th rowspan="2" class="border border-slate-900 px-3 py-2 min-w-[200px] lg:min-w-[240px]">CATATAN</th>
+                                <th rowspan="2" class="border border-slate-900 px-2 py-2 w-11 whitespace-nowrap"></th>
                             </tr>
                             <tr class="bg-slate-50 text-slate-900 font-extrabold">
                                 @foreach($checkColumns as $col)

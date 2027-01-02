@@ -1,15 +1,10 @@
 <x-admin-layout>
-    <div class="space-y-2 sm:space-y-2.5" x-data="inventoryManager()">
+    <x-slot name="title">Pengurusan Inventori &amp; Stok</x-slot>
 
-        <!-- HEADER & ACTIONS -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">Pengurusan Inventori & Stok</h1>
-                <p class="text-xs text-slate-500 font-medium mt-0.5">
-                    Kawal ketersediaan alatan, nisbah stok aktif fizikal, dan lokasi rak makmal fizik.
-                </p>
-            </div>
+    <div class="mt-0 pt-2 space-y-2.5 sm:space-y-3" x-data="inventoryManager()">
 
+        <!-- ACTION BAR -->
+        <div class="flex items-center justify-end">
             <button @click="addModalOpen = true" 
                     type="button" 
                     class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#FF6B4A] hover:bg-[#FF5733] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer shrink-0">

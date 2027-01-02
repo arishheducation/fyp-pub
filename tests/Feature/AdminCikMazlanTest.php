@@ -186,8 +186,10 @@ class AdminCikMazlanTest extends TestCase
             $res = $this->actingAs($admin)->get(route('admin.settings.index'));
             $res->assertStatus(200);
             $res->assertSee('ADMIN CONSOLE');
-            $res->assertSee('PENTADBIR / ADMIN MODE');
-            $res->assertSee('Overview / Dashboard Admin');
+            $res->assertSee('PENTADBIR');
+            $res->assertDontSee('PENTADBIR / ADMIN MODE');
+            $res->assertSee('<span>Dashboard</span>', false);
+            $res->assertDontSee('Overview / Dashboard Admin');
             $res->assertSee('Pengesahan Pinjaman');
             $res->assertDontSee('Tetapan Pentadbir &amp; Profil', false);
             $res->assertDontSee('Bahasa Antara Muka');
@@ -230,14 +232,18 @@ class AdminCikMazlanTest extends TestCase
 
         $res = $this->actingAs($mazlan)->get(route('admin.loans.index'));
         $res->assertStatus(200);
-        $res->assertSee('Pengesahan Pinjaman & Pemulangan', false);
+        $res->assertSee('<title>Pengesahan Pinjaman &amp; Pemulangan | PUB Makmal Fizik UPSI</title>', false);
+        $res->assertDontSee('Semak permohonan pinjaman baharu dan sahkan pemulangan alatan fizikal di kaunter.');
+        $res->assertDontSee('<h1', false);
         $res->assertDontSee('Pinjaman Baharu');
         $res->assertDontSee('bg-amber-500 animate-pulse');
         $res->assertDontSee('bg-indigo-500 animate-pulse');
 
         $inventory = $this->actingAs($mazlan)->get(route('admin.inventory.index'));
         $inventory->assertStatus(200);
-        $inventory->assertSee('Pengurusan Inventori & Stok', false);
+        $inventory->assertSee('<title>Pengurusan Inventori &amp; Stok | PUB Makmal Fizik UPSI</title>', false);
+        $inventory->assertDontSee('Kawal ketersediaan alatan, nisbah stok aktif fizikal, dan lokasi rak makmal fizik.');
+        $inventory->assertDontSee('<h1', false);
         $inventory->assertDontSee('unit dipinjam');
         $inventory->assertDontSee('Instrumen Makmal');
         $inventory->assertDontSee('Jumlah Keseluruhan Inventori');
@@ -245,10 +251,68 @@ class AdminCikMazlanTest extends TestCase
         $inventory->assertDontSee('Status: Not Available');
         $inventory->assertSee('perPage: 10', false);
 
+        $students = $this->actingAs($mazlan)->get(route('admin.students.index'));
+        $students->assertStatus(200);
+        $students->assertSee('<title>Rekod Pelajar | PUB Makmal Fizik UPSI</title>', false);
+        $students->assertDontSee('Pantau sejarah peminjaman alatan merentas jabatan dan pematuhan skor kredit pelajar.');
+        $students->assertDontSee('<h1', false);
+
+        $qr = $this->actingAs($mazlan)->get(route('admin.qrcode.index'));
+        $qr->assertStatus(200);
+        $qr->assertSee('<title>Pusat Kod QR (QR Code Generator) | PUB Makmal Fizik UPSI</title>', false);
+        $qr->assertDontSee('<h1', false);
+
         // Direct /admin, /admin/tetapan, /admin/selenggaraan & fallback never return 404
         $this->actingAs($mazlan)->get('/admin')->assertRedirect(route('admin.dashboard'));
         $this->actingAs($mazlan)->get('/admin/tetapan')->assertStatus(200);
         $this->actingAs($mazlan)->get('/admin/selenggaraan')->assertStatus(200);
         $this->actingAs($mazlan)->get('/admin/laluan-tidak-wujud')->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_admin_pengesahan_sejarah_kelulusan_tab_and_locales(): void
+    {
+        $admin = User::where('username', 'cikmazlan')->firstOrFail();
+        $student = User::where('role', 'student')->firstOrFail();
+        $equipment = \App\Models\Equipment::firstOrFail();
+
+        $approvedLoan = \App\Models\Loan::create([
+            'user_id' => $student->id,
+            'equipment_id' => $equipment->id,
+            'quantity' => 1,
+            'status' => 'Approved',
+            'loan_date' => now()->subDays(2),
+            'return_date' => now()->addDays(2),
+            'approved_by' => $admin->id,
+            'purpose' => 'Ujian Makmal',
+        ]);
+
+        $rejectedLoan = \App\Models\Loan::create([
+            'user_id' => $student->id,
+            'equipment_id' => $equipment->id,
+            'quantity' => 2,
+            'status' => 'Rejected',
+            'loan_date' => now()->subDay(),
+            'return_date' => now()->addDays(3),
+            'approved_by' => $admin->id,
+            'rejection_reason' => 'Stok ditempah khas untuk peperiksaan amali.',
+            'purpose' => 'Eksperimen Optik',
+        ]);
+
+        $res = $this->actingAs($admin)->get(route('admin.loans.index', ['tab' => 'history']));
+        $res->assertStatus(200);
+        $res->assertSee("adminLoanManager('history')", false);
+        $res->assertSee('Sejarah Kelulusan');
+        $res->assertSee('REQ-' . str_pad($approvedLoan->id + 3040, 4, '0', STR_PAD_LEFT));
+        $res->assertSee('REQ-' . str_pad($rejectedLoan->id + 3040, 4, '0', STR_PAD_LEFT));
+        $res->assertSee('Diluluskan');
+        $res->assertSee('Ditolak');
+        $res->assertSee('Stok ditempah khas untuk peperiksaan amali.');
+        $res->assertSee($admin->name);
+
+        // Verify Uzbek locale support on history tab
+        $resUz = $this->actingAs($admin)->withSession(['locale' => 'uz'])->get(route('admin.loans.index', ['tab' => 'history']));
+        $resUz->assertStatus(200);
+        $resUz->assertSee('Tasdiqlash tarixi');
+        $resUz->assertSee('Rad etish sababi');
     }
 }

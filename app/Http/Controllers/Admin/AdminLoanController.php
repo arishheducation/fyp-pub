@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 class AdminLoanController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $pendingLoans = Loan::with(['user', 'equipment.category'])
             ->where('status', 'Pending')
@@ -26,10 +26,35 @@ class AdminLoanController extends Controller
             ->latest('updated_at')
             ->get();
 
+        $historyLoans = Loan::with(['user', 'equipment.category', 'approver'])
+            ->whereIn('status', ['Approved', 'approved', 'Rejected', 'rejected', 'Returned', 'returned'])
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->get();
+
         $pendingCount = $pendingLoans->count();
         $pendingReturnCount = $pendingReturns->count();
+        $historyCount = $historyLoans->count();
 
-        return view('admin.loans.index', compact('pendingLoans', 'pendingReturns', 'pendingCount', 'pendingReturnCount'));
+        $approvedHistoryCount = $historyLoans->filter(fn (Loan $loan) => strtolower((string) $loan->status) === 'approved')->count();
+        $rejectedHistoryCount = $historyLoans->filter(fn (Loan $loan) => strtolower((string) $loan->status) === 'rejected')->count();
+        $returnedHistoryCount = $historyLoans->filter(fn (Loan $loan) => strtolower((string) $loan->status) === 'returned')->count();
+
+        $requestedTab = (string) $request->query('tab', 'loans');
+        $activeTab = in_array($requestedTab, ['loans', 'returns', 'history'], true) ? $requestedTab : 'loans';
+
+        return view('admin.loans.index', compact(
+            'pendingLoans',
+            'pendingReturns',
+            'historyLoans',
+            'pendingCount',
+            'pendingReturnCount',
+            'historyCount',
+            'approvedHistoryCount',
+            'rejectedHistoryCount',
+            'returnedHistoryCount',
+            'activeTab'
+        ));
     }
 
     public function approve(int $id): RedirectResponse

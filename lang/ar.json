@@ -42,6 +42,21 @@
     "Tutup": "إغلاق",
     "Pengesahan Pinjaman": "الموافقة على الإعارة",
     "Senarai Inventori": "قائمة المخزون",
-    "Sejarah & Rekod Pelajar": "سجلات الطلاب وتاريخهم"
+    "Rekod Pelajar": "سجلات الطلاب",
+    "PENTADBIR": "المسؤول",
+    "Permohonan Pinjaman": "طلبات الاستعارة",
+    "Pengesahan Pemulangan Fizikal": "التحقق من الإرجاع الفعلي",
+    "Sejarah Kelulusan": "سجل الموافقات",
+    "Semua": "الكل",
+    "Diluluskan": "تمت الموافقة",
+    "Ditolak": "مرفوض",
+    "Dipulangkan": "تم الإرجاع",
+    "Sebab Penolakan": "سبب الرفض",
+    "Tarikh Keputusan": "تاريخ القرار",
+    "Diproses Oleh": "تمت المعالجة بواسطة",
+    "Tiada Sejarah Kelulusan": "لا يوجد سجل موافقات",
+    "Tiada rekod pinjaman yang telah diproses setakat ini.": "لا توجد سجلات استعارة تمت معالجتها حتى الآن.",
+    "Tiada rekod bagi penapis yang dipilih.": "لا توجد سجلات تطابق التصفية المحددة.",
+    "Peralatan": "الأجهزة",
+    "Kuantiti": "الكمية"
 }
-

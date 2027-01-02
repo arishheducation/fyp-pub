@@ -204,6 +204,19 @@ body {
     transform-origin: center center;
 }
 
+.pub-liquid-pill--lg {
+    height: 3rem;
+}
+
+.pub-liquid-pill--lg .pub-liquid-pill-body {
+    border-radius: 1rem;
+}
+
+.pub-liquid-pill--lg .pub-liquid-accent {
+    right: 0.375rem;
+    height: 1.75rem;
+}
+
 /* Sorotan rim atas kaca yang halus */
 .pub-liquid-pill-body::before {
     content: '';

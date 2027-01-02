@@ -42,6 +42,21 @@
     "Tutup": "Закрыть",
     "Pengesahan Pinjaman": "Подтверждение выдачи",
     "Senarai Inventori": "Список инвентаря",
-    "Sejarah & Rekod Pelajar": "История и карточки студентов"
+    "Rekod Pelajar": "Карточки студентов",
+    "PENTADBIR": "АДМИНИСТРАТОР",
+    "Permohonan Pinjaman": "Заявки на выдачу",
+    "Pengesahan Pemulangan Fizikal": "Подтверждение возврата",
+    "Sejarah Kelulusan": "История решений",
+    "Semua": "Все",
+    "Diluluskan": "Одобрено",
+    "Ditolak": "Отклонено",
+    "Dipulangkan": "Возвращено",
+    "Sebab Penolakan": "Причина отказа",
+    "Tarikh Keputusan": "Дата решения",
+    "Diproses Oleh": "Обработано",
+    "Tiada Sejarah Kelulusan": "История решений пуста",
+    "Tiada rekod pinjaman yang telah diproses setakat ini.": "Обработанных заявок пока нет.",
+    "Tiada rekod bagi penapis yang dipilih.": "По выбранному фильтру записей нет.",
+    "Peralatan": "Оборудование",
+    "Kuantiti": "Количество"
 }
-

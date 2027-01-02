@@ -2,6 +2,7 @@
 set -eu
 
 # Enforce safe production defaults when not explicitly provided
+export PORT="${PORT:-80}"
 export APP_ENV="${APP_ENV:-production}"
 export APP_DEBUG="${APP_DEBUG:-false}"
 export APP_STORAGE="${APP_STORAGE:-/tmp/storage}"
@@ -10,9 +11,26 @@ export APP_CONFIG_CACHE="${APP_CONFIG_CACHE:-/tmp/bootstrap/cache/config.php}"
 export APP_ROUTES_CACHE="${APP_ROUTES_CACHE:-/tmp/bootstrap/cache/routes.php}"
 export APP_EVENTS_CACHE="${APP_EVENTS_CACHE:-/tmp/bootstrap/cache/events.php}"
 
-# Map DATABASE_URL -> DB_URL if only DATABASE_URL is provided (e.g. Railway MySQL)
+# Auto-configure APP_URL from Railway public domain if APP_URL is not explicitly set
+if [ -z "${APP_URL:-}" ] && [ -n "${RAILWAY_PUBLIC_DOMAIN:-}" ]; then
+    export APP_URL="https://${RAILWAY_PUBLIC_DOMAIN}"
+fi
+
+# Support Railway MySQL auto-injected variables (MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD, MYSQL_URL)
+if [ -z "${DB_HOST:-}" ] && [ -n "${MYSQLHOST:-}" ]; then
+    export DB_CONNECTION="${DB_CONNECTION:-mysql}"
+    export DB_HOST="${MYSQLHOST}"
+    export DB_PORT="${DB_PORT:-${MYSQLPORT:-3306}}"
+    export DB_DATABASE="${DB_DATABASE:-${MYSQLDATABASE:-railway}}"
+    export DB_USERNAME="${DB_USERNAME:-${MYSQLUSER:-root}}"
+    export DB_PASSWORD="${DB_PASSWORD:-${MYSQLPASSWORD:-}}"
+fi
+
+# Map DATABASE_URL or MYSQL_URL -> DB_URL if only URL is provided (e.g. Railway MySQL)
 if [ -z "${DB_URL:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
     export DB_URL="${DATABASE_URL}"
+elif [ -z "${DB_URL:-}" ] && [ -n "${MYSQL_URL:-}" ]; then
+    export DB_URL="${MYSQL_URL}"
 fi
 
 # Never fall back to temporary SQLite when external MySQL/DB credentials are configured
@@ -67,9 +85,9 @@ else
     fi
 fi
 
-# Non-secret check to surface missing APP_KEY cleanly in Vercel Runtime Logs
+# Non-secret check to surface missing APP_KEY cleanly in Railway/Vercel Runtime Logs
 if [ -z "${APP_KEY:-}" ]; then
-    echo "[PUB Startup] ERROR: APP_KEY is not set. Add APP_KEY in Vercel Project Settings -> Environment Variables and redeploy." >&2
+    echo "[PUB Startup] ERROR: APP_KEY is not set. Add APP_KEY in Railway/Vercel Environment Variables and redeploy." >&2
 fi
 
 exec frankenphp run --config /etc/caddy/Caddyfile

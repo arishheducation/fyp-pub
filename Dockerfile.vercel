@@ -31,11 +31,13 @@ RUN mkdir -p /app/storage/framework/cache/data \
     && chmod +x /app/docker/entrypoint.sh \
     && chmod -R 777 /app/storage /app/bootstrap/cache
 
-# Configure FrankenPHP / Caddy to listen on HTTP port 80 (Vercel terminates TLS at edge)
-RUN printf '{\n\tauto_https off\n\tfrankenphp\n\torder php_server before file_server\n}\n\n:80 {\n\troot * /app/public\n\tencode zstd br gzip\n\tphp_server\n}\n' > /etc/caddy/Caddyfile
+# Configure FrankenPHP / Caddy to listen on {$PORT:80} (Railway injects PORT; Vercel uses 80)
+# Plus CDN/browser Cache-Control headers for static assets to prevent repeated origin transfer
+RUN printf '{\n\tauto_https off\n\tfrankenphp\n\torder php_server before file_server\n}\n\n:{$PORT:80} {\n\troot * /app/public\n\tencode zstd br gzip\n\n\t@build path /build/*\n\theader @build Cache-Control "public, max-age=31536000, immutable"\n\theader @build CDN-Cache-Control "public, max-age=31536000, immutable"\n\n\t@fonts path /fonts/* /favicon.ico /favicon.png\n\theader @fonts Cache-Control "public, max-age=2592000"\n\theader @fonts CDN-Cache-Control "public, max-age=2592000"\n\n\t@media path /images/* /videos/*\n\theader @media Cache-Control "public, max-age=86400, stale-while-revalidate=604800"\n\theader @media CDN-Cache-Control "public, s-maxage=604800, stale-while-revalidate=2592000"\n\n\tphp_server\n}\n' > /etc/caddy/Caddyfile
 
-# Production Laravel defaults (APP_KEY and DB_* MUST be configured via Vercel Project Environment Variables)
-ENV APP_NAME="PUB - Pinjam Untuk Belajar" \
+# Production Laravel defaults (APP_KEY and DB_* MUST be configured via Railway/Vercel Environment Variables)
+ENV PORT=80 \
+    APP_NAME="PUB - Pinjam Untuk Belajar" \
     APP_ENV=production \
     APP_DEBUG=false \
     APP_LOCALE=ms \

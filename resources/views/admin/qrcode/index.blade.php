@@ -1,17 +1,13 @@
 <x-admin-layout>
     <x-slot name="title">Pusat Kod QR (QR Code Generator)</x-slot>
 
-    <div class="space-y-5 pb-12" x-data="qrcodeCenter()">
-        <!-- TAJUK RINGKAS & BUTANG CETAK SEMUA -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Pusat Kod QR (QR Code Generator)
-            </h1>
-
+    <div class="mt-0 pt-2 space-y-5 w-full max-w-7xl lg:max-w-none mx-auto pb-12" x-data="qrcodeCenter()">
+        <!-- BUTANG CETAK SEMUA (MOBILE < lg SAHAJA — DESKTOP DIPINDAHKAN KE BAWAH BUTANG TAPIS) -->
+        <div class="flex lg:hidden items-center justify-end">
             <div class="flex flex-wrap items-center gap-3 shrink-0">
                 <a href="{{ route('admin.qrcode.print', request()->query()) }}" 
                    target="_blank"
-                   class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#6B1D2F] hover:bg-[#521624] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+                   class="w-fit shrink-0 inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#6B1D2F] hover:bg-[#521624] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                     </svg>
@@ -21,7 +17,7 @@
         </div>
 
         <!-- SEARCH & CATEGORY FILTER -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
             <form method="GET" action="{{ route('admin.qrcode.index') }}" class="flex flex-col md:flex-row gap-3">
                 <!-- Search Box -->
                 <div class="relative flex-1">
@@ -64,19 +60,30 @@
                 </div>
             </form>
 
-            <!-- Quick Filter Chips -->
-            <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 text-xs">
-                <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Kategori Pantas:</span>
-                <a href="{{ route('admin.qrcode.index') }}" 
-                   class="px-2.5 py-1 rounded-lg text-xs font-semibold {{ empty($categoryId) || $categoryId === 'all' ? 'bg-[#1B2A4A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                    Semua
-                </a>
-                @foreach($categories as $cat)
-                    <a href="{{ route('admin.qrcode.index', ['category_id' => $cat->id, 'q' => $search]) }}" 
-                       class="px-2.5 py-1 rounded-lg text-xs font-semibold {{ (string)$categoryId === (string)$cat->id ? 'bg-[#6B1D2F] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                        {{ $cat->name_ms }} ({{ $cat->equipments_count }})
+            <!-- Quick Filter Chips (Kiri) & Butang Cetak Semua Kod QR (Kanan pada Desktop lg:) -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pt-3 border-t border-slate-100">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Kategori Pantas:</span>
+                    <a href="{{ route('admin.qrcode.index') }}" 
+                       class="px-2.5 py-1 rounded-lg text-xs font-semibold {{ empty($categoryId) || $categoryId === 'all' ? 'bg-[#1B2A4A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                        Semua
                     </a>
-                @endforeach
+                    @foreach($categories as $cat)
+                        <a href="{{ route('admin.qrcode.index', ['category_id' => $cat->id, 'q' => $search]) }}" 
+                           class="px-2.5 py-1 rounded-lg text-xs font-semibold {{ (string)$categoryId === (string)$cat->id ? 'bg-[#6B1D2F] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                            {{ $cat->name_ms }} ({{ $cat->equipments_count }})
+                        </a>
+                    @endforeach
+                </div>
+
+                <a href="{{ route('admin.qrcode.print', request()->query()) }}" 
+                   target="_blank"
+                   class="hidden lg:inline-flex w-fit shrink-0 items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#6B1D2F] hover:bg-[#521624] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    <span>Cetak Semua Kod QR (Lembaran A4)</span>
+                </a>
             </div>
         </div>
 

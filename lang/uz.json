@@ -4,17 +4,15 @@
     "PINJAM UNTUK BELAJAR": "OʻQISH UCHUN IJARA",
     "Konsol Pentadbir": "Administrator paneli",
     "Admin": "Admin",
-    "PENTADBIR / ADMIN MODE": "ADMINISTRATOR REJIMI",
+    "PENTADBIR": "ADMINISTRATOR",
     "Pengurusan Makmal": "Laboratoriya boshqaruvi",
-    "Overview / Dashboard Admin": "Umumiy koʻrinish / Admin paneli",
     "Pengesahan Pinjaman": "Ijaralarni tasdiqlash",
     "Senarai Inventori": "Inventar roʻyxati",
-    "Sejarah & Rekod Pelajar": "Talabalar tarixi va yozuvlari",
+    "Rekod Pelajar": "Talabalar yozuvlari",
     "Pusat Kod QR": "QR kodlar markazi",
     "Selenggaraan Alat": "Jihozlarga texnik xizmat",
     "Sesi pentadbir selamat": "Xavfsiz administrator sessiyasi",
     "Aktiviti direkodkan untuk audit": "Faoliyat audit uchun qayd etiladi",
-
     "Menu Utama": "Asosiy menyu",
     "Dashboard": "Boshqaruv paneli",
     "Cari Alat": "Jihoz qidirish",
@@ -24,7 +22,6 @@
     "Sejarah Pinjam": "Ijara tarixi",
     "Tetapan": "Sozlamalar",
     "Profile": "Profil",
-
     "Perlukan bantuan?": "Yordam kerakmi?",
     "Hubungi staf makmal untuk sokongan teknikal & pertanyaan.": "Texnik yordam va savollar uchun laboratoriya xodimlari bilan bogʻlaning.",
     "Hubungi Kami": "Biz bilan bogʻlanish",
@@ -50,7 +47,6 @@
     "Isnin – Jumaat: 8:00 Pagi – 5:00 Petang": "Dushanba – Juma: 08:00 – 17:00",
     "Sabtu & Ahad: Tutup (Kecuali Tempahan Khas)": "Shanba va Yakshanba: Yopiq (maxsus buyurtmalardan tashqari)",
     "Tutup": "Yopish",
-
     "Selamat datang": "Xush kelibsiz",
     "Fakulti Sains dan Matematik (FSM) menawarkan program yang mengintegrasikan sains, matematik, pendidikan, penyelidikan, dan teknologi baharu secara lancar bagi melahirkan graduan dan pendidik yang bersedia menghadapi masa depan dengan daya ingin tahu intelektual, kecemerlangan analitik, serta minat mendalam terhadap pembelajaran sepanjang hayat.": "Fan va matematika fakulteti (FSM) ilm-fan, matematika, taʼlim, tadqiqot va zamonaviy texnologiyalarni uygʻunlashtirgan dasturlarni taklif etib, tahliliy fikrlaydigan, intellektual izlanuvchan va umrbod taʼlimga intiluvchi bitiruvchi hamda pedagoglarni tayyorlaydi.",
     "Melalui pengajaran inovatif, kolaborasi antara disiplin, penerokaan saintifik, dan penglibatan dunia sebenar, FSM memperkasa pelajar untuk menterjemahkan ilmu kepada penyelesaian bermakna, memajukan pembangunan lestari, serta memberikan sumbangan berpanjangan kepada pendidikan, industri, dan masyarakat sambil membentuk masa depan melalui kecemerlangan dalam sains, teknologi, dan inovasi.": "Innovatsion oʻqitish, fanlararo hamkorlik, ilmiy izlanish va amaliy tajriba orqali FSM talabalarga bilimlarni samarali yechimlarga aylantirish, barqaror rivojlanishni qoʻllab-quvvatlash hamda taʼlim, sanoat va jamiyatga munosib hissa qoʻshish imkonini beradi.",
@@ -82,7 +78,6 @@
     "Telah disahkan makmal": "Laboratoriya tomonidan tasdiqlangan",
     "Sila pulangkan segera": "Iltimos, zudlik bilan qaytaring",
     "Tiada rekod lewat": "Kechikkan yozuvlar yoʻq",
-
     "Cari nama alat, kod PHY, atau lokasi...": "Jihoz nomi, PHY kodi yoki joylashuvini qidiring...",
     "Cari": "Qidirish",
     "Tapis": "Filtr",
@@ -112,7 +107,6 @@
     "Semua Kategori": "Barcha toifalar",
     "Terapkan Tapis": "Filtrni qoʻllash",
     "Set Semula": "Tiklash",
-
     "Kembali ke Cari Alat": "Jihoz qidirishga qaytish",
     "Tonton Video Tutorial": "Video qoʻllanmani tomosha qilish",
     "Nisbah Ketersediaan Stok:": "Zaxira mavjudligi:",
@@ -168,7 +162,6 @@
     "Tutup video": "Videoni yopish",
     "Tutup (Esc)": "Yopish (Esc)",
     "Pelayar web anda tidak menyokong tag video HTML5.": "Veb-brauzeringiz HTML5 video tegini qoʻllab-quvvatlamaydi.",
-
     "Imbas dan belajar dengan pantas": "Tezda skanerlang va oʻrganing",
     "Arahkan kamera peranti ke Kod QR pada kotak komponen untuk menyemak inventori atau menonton tutorial.": "Inventarni tekshirish yoki qoʻllanmani koʻrish uchun qurilma kamerasini jihoz qutisidagi QR kodga qarating.",
     "Kamera sedia": "Kamera tayyor",
@@ -187,7 +180,6 @@
     "Tip Imbasan": "Skanerlash maslahati",
     "Pastikan pencahayaan mencukupi dan kod QR tidak terlindung atau tercalar.": "Yorugʻlik yetarli ekanligiga va QR kod toʻsilmagan yoki tirnalmaganligiga ishonch hosil qiling.",
     "Kod QR tidak dapat dikesan dalam gambar ini. Sila cuba gambar lain atau gunakan ID manual.": "Ushbu rasmda QR kod aniqlanmadi. Boshqa rasmni sinab koʻring yoki ID ni qoʻlda kiriting.",
-
     "Isi Borang — Temu Janji Makmal": "Ariza toʻldirish — Laboratoriya uchrashuvi",
     "Nama Penuh": "Toʻliq ism",
     "Nombor Matrik / ID": "Talaba ID / Matrik raqami",
@@ -226,7 +218,6 @@
     "Elakkan memilih slot temu janji pada waktu rehat. Tiada urusan pengambilan atau penggunaan makmal sepanjang tempoh ini.": "Tanaffus vaqtida uchrashuv belgilamang. Bu davrda jihoz berish yoki laboratoriyadan foydalanish amalga oshirilmaydi.",
     "Peringatan:": "Eslatma:",
     "Sila hadir tepat pada masa slot yang diluluskan dan patuhi semua peraturan keselamatan Makmal Fizik FSM UPSI.": "Tasdiqlangan vaqtga oʻz vaqtida keling va FSM UPSI fizika laboratoriyasining barcha xavfsizlik qoidalariga rioya qiling.",
-
     "Pembayaran Berjaya Disahkan": "Toʻlov muvaffaqiyatli tasdiqlandi",
     "Status Kedisiplinan Pelajar": "Talaba intizom holati",
     "Akaun Makmal Berdisiplin Penuh": "Toʻliq intizomli laboratoriya hisobi",
@@ -295,7 +286,6 @@
     "Disahkan!": "Tasdiqlandi!",
     "Ralat semasa memproses pembayaran.": "Toʻlovni qayta ishlashda xatolik yuz berdi.",
     "Ralat sistem atau sambungan rangkaian. Sila cuba lagi.": "Tizim yoki tarmoq xatoligi. Iltimos, qayta urinib koʻring.",
-
     "Tetapan Sistem & Profil": "Tizim va profil sozlamalari",
     "Uruskan maklumat peribadi, pilihan bahasa antara muka, dan keselamatan akaun makmal anda.": "Shaxsiy maʼlumotlar, interfeys tili va laboratoriya hisobi xavfsizligini boshqaring.",
     "Pilihan Bahasa Antara Muka": "Interfeys tili",
@@ -329,7 +319,6 @@
     "Kemas Kini Kata Laluan": "Parolni yangilash",
     "Sila pilih fail imej sahaja (PNG, JPG, JPEG, WEBP).": "Iltimos, faqat rasm faylini tanlang (PNG, JPG, JPEG, WEBP).",
     "Saiz imej melebihi had 3MB. Sila pilih fail yang lebih kecil.": "Rasm hajmi 3MB dan oshib ketdi. Kichikroq fayl tanlang.",
-
     "Pilihan bahasa antara muka berjaya dikemas kini.": "Interfeys tili muvaffaqiyatli yangilandi.",
     "Fail yang dimuat naik mestilah fail imej.": "Yuklangan fayl rasm boʻlishi kerak.",
     "Format imej yang disokong adalah JPEG, PNG, JPG atau WEBP.": "Qoʻllab-quvvatlanadigan rasm formatlari: JPEG, PNG, JPG yoki WEBP.",
@@ -341,7 +330,6 @@
     "Pengesahan kata laluan baharu tidak sepadan.": "Yangi parol tasdigʻi mos kelmadi.",
     "Kata laluan semasa yang dimasukkan adalah salah.": "Kiritilgan joriy parol notoʻgʻri.",
     "Kata laluan akaun anda telah berjaya dikemas kini. Sila gunakan kata laluan baharu ini pada log masuk seterusnya.": "Hisobingiz paroli muvaffaqiyatli yangilandi. Keyingi kirishda ushbu yangi paroldan foydalaning.",
-
     "Sila pilih jenis permohonan makmal fizik.": "Iltimos, fizika laboratoriyasi ariza turini tanlang.",
     "Pilihan makmal fizik tidak sah.": "Tanlangan fizika laboratoriyasi turi yaroqsiz.",
     "Sila pilih alatan makmal yang ingin dipinjam.": "Iltimos, ijaraga olinadigan laboratoriya jihozini tanlang.",
@@ -354,5 +342,17 @@
     "Sila pilih masa tamat.": "Iltimos, tugash vaqtini tanlang.",
     "Masa tamat mestilah selepas masa mula.": "Tugash vaqti boshlanish vaqtidan keyin boʻlishi kerak.",
     "Sila nyatakan tujuan atau aktiviti penggunaan makmal.": "Iltimos, laboratoriyadan foydalanish maqsadini kiriting.",
-    "Sila huraikan tujuan penggunaan sekurang-kurangnya 5 aksara.": "Iltimos, foydalanish maqsadini kamida 5 ta belgi bilan tavsiflang."
+    "Sila huraikan tujuan penggunaan sekurang-kurangnya 5 aksara.": "Iltimos, foydalanish maqsadini kamida 5 ta belgi bilan tavsiflang.",
+    "Permohonan Pinjaman": "Ijara arizalari",
+    "Pengesahan Pemulangan Fizikal": "Qaytarishni tasdiqlash",
+    "Sejarah Kelulusan": "Tasdiqlash tarixi",
+    "Semua": "Barchasi",
+    "Sebab Penolakan": "Rad etish sababi",
+    "Tarikh Keputusan": "Qaror sanasi",
+    "Diproses Oleh": "Koʻrib chiqqan",
+    "Tiada Sejarah Kelulusan": "Tasdiqlash tarixi yoʻq",
+    "Tiada rekod pinjaman yang telah diproses setakat ini.": "Hozircha koʻrib chiqilgan ijara yozuvlari mavjud emas.",
+    "Tiada rekod bagi penapis yang dipilih.": "Tanlangan filtr boʻyicha yozuvlar topilmadi.",
+    "Peralatan": "Jihoz",
+    "Kuantiti": "Miqdor"
 }

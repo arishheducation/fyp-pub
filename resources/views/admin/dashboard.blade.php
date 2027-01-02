@@ -1,5 +1,5 @@
 <x-admin-layout>
-    <div x-data="adminDashboard()" class="flex flex-col space-y-6 max-w-7xl mx-auto w-full pb-10">
+    <div x-data="adminDashboard()" class="flex flex-col space-y-6 w-full max-w-7xl lg:max-w-none mx-auto pb-10">
 
         <!-- BANNER SAPAAN (LATAR BELAKANG BANGUNAN UPSI & TARIKH DI SEBELAH KANAN) -->
         <div class="relative overflow-hidden rounded-2xl text-white px-6 py-6 sm:px-8 sm:py-7 shadow-sm border border-slate-900/15 shrink-0 bg-[#1B2A4A]">
@@ -9,7 +9,7 @@
             <div class="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/55 to-slate-950/45 pointer-events-none"></div>
 
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
-                <div class="space-y-2 max-w-3xl">
+                <div class="space-y-2 max-w-3xl lg:max-w-4xl">
                     <h1 class="leading-tight">
                         <span class="block font-greeting-script text-5xl lg:text-[56px] font-bold text-white tracking-[0.06em] leading-tight drop-shadow-xs">Selamat datang,</span>
                         <span class="block font-serif text-3xl lg:text-[42px] font-bold text-white tracking-[0.05em] leading-tight mt-1 drop-shadow-xs">{{ auth()->user()->name }}</span>

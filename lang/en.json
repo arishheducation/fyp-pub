@@ -42,6 +42,21 @@
     "Tutup": "Close",
     "Pengesahan Pinjaman": "Loan Approvals",
     "Senarai Inventori": "Inventory List",
-    "Sejarah & Rekod Pelajar": "Student Records & History"
+    "Rekod Pelajar": "Student Records",
+    "PENTADBIR": "ADMINISTRATOR",
+    "Permohonan Pinjaman": "Loan Applications",
+    "Pengesahan Pemulangan Fizikal": "Physical Return Verification",
+    "Sejarah Kelulusan": "Approval History",
+    "Semua": "All",
+    "Diluluskan": "Approved",
+    "Ditolak": "Rejected",
+    "Dipulangkan": "Returned",
+    "Sebab Penolakan": "Rejection Reason",
+    "Tarikh Keputusan": "Decision Date",
+    "Diproses Oleh": "Processed By",
+    "Tiada Sejarah Kelulusan": "No Approval History",
+    "Tiada rekod pinjaman yang telah diproses setakat ini.": "No processed loan records yet.",
+    "Tiada rekod bagi penapis yang dipilih.": "No records match the selected filter.",
+    "Peralatan": "Equipment",
+    "Kuantiti": "Quantity"
 }
-

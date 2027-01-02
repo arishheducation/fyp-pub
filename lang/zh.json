@@ -42,6 +42,21 @@
     "Tutup": "关闭",
     "Pengesahan Pinjaman": "借还审批",
     "Senarai Inventori": "库存清单",
-    "Sejarah & Rekod Pelajar": "学生记录与历史"
+    "Rekod Pelajar": "学生记录",
+    "PENTADBIR": "管理员",
+    "Permohonan Pinjaman": "借用申请",
+    "Pengesahan Pemulangan Fizikal": "实物归还核验",
+    "Sejarah Kelulusan": "审批历史",
+    "Semua": "全部",
+    "Diluluskan": "已批准",
+    "Ditolak": "已拒绝",
+    "Dipulangkan": "已归还",
+    "Sebab Penolakan": "拒绝原因",
+    "Tarikh Keputusan": "审批日期",
+    "Diproses Oleh": "处理人",
+    "Tiada Sejarah Kelulusan": "暂无审批历史",
+    "Tiada rekod pinjaman yang telah diproses setakat ini.": "目前尚无已处理的借用记录。",
+    "Tiada rekod bagi penapis yang dipilih.": "所选筛选条件下没有记录。",
+    "Peralatan": "仪器设备",
+    "Kuantiti": "数量"
 }
-

@@ -36,7 +36,7 @@
                     </div>
                 </a>
 
-                <!-- PENTADBIR / ADMIN MODE BADGE (matches screenshot 1 & 2) -->
+                <!-- PENTADBIR BADGE -->
                 <div class="mt-6 bg-[#24365D] rounded-2xl p-3.5 border border-white/10 flex items-center gap-3">
                     <div class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-slate-200 shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,102 +44,147 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="text-[10px] font-bold text-slate-300 uppercase tracking-widest leading-none">{{ __('PENTADBIR / ADMIN MODE') }}</div>
+                        <div class="text-[10px] font-bold text-slate-300 uppercase tracking-widest leading-none">{{ __('PENTADBIR') }}</div>
                         <div class="text-sm font-bold text-white mt-1 leading-tight">{{ Auth::user()->name }}</div>
                     </div>
                 </div>
 
                 <!-- Navigation Section -->
+                @php
+                    $adminActiveNavKey = match (true) {
+                        request()->routeIs('admin.dashboard') || request()->is('admin/dashboard') => 'dashboard',
+                        request()->routeIs('admin.loans.*') || request()->is('admin/pengesahan*') => 'pengesahan-pinjaman',
+                        request()->routeIs('admin.inventory.*') || request()->is('admin/inventori*') => 'senarai-inventori',
+                        request()->routeIs('admin.students.*') || request()->is('admin/rekod-pelajar*') => 'sejarah-pelajar',
+                        request()->routeIs('admin.qrcode.*') || request()->is('admin/pusat-qr*') => 'pusat-qr',
+                        request()->routeIs('admin.maintenance.*') || request()->is('admin/selenggaraan*') => 'selenggaraan-alat',
+                        request()->routeIs('admin.settings.*') || request()->is('admin/tetapan*') => 'profile',
+                        default => '',
+                    };
+                    $currentRouteName = \Illuminate\Support\Facades\Route::currentRouteName() ?? '';
+                @endphp
                 <div class="mt-8">
                     <div class="text-xs font-bold text-slate-300 uppercase tracking-wider px-3 mb-3.5">
                         {{ __('Pengurusan Makmal') }}
                     </div>
-                    <nav class="space-y-2">
-                        <!-- 1. Overview / Dashboard Admin -->
-                        <a href="{{ route('admin.dashboard') }}" 
-                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('admin.dashboard') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <nav id="pubAdminDesktopNav"
+                         data-pub-liquid-nav="admin-desktop"
+                         data-active-key="{{ $adminActiveNavKey }}"
+                         data-route-name="{{ $currentRouteName }}"
+                         class="relative flex flex-col gap-2">
+
+                        <!-- Floating Liquid Glass Active Indicator (Kongsi modul sama dengan sidebar pelajar) -->
+                        <div data-liquid-pill
+                             aria-hidden="true"
+                             class="pub-liquid-pill pub-liquid-pill--lg">
+                            <div class="pub-liquid-pill-body">
+                                <span class="pub-liquid-accent"></span>
+                            </div>
+                        </div>
+
+                        <!-- 1. Dashboard -->
+                        <a href="{{ route('admin.dashboard') }}"
+                           data-nav-key="dashboard"
+                           @if($adminActiveNavKey === 'dashboard') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-12 flex items-center gap-3.5 px-4 rounded-2xl text-base {{ $adminActiveNavKey === 'dashboard' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                             </svg>
-                            <span class="truncate">{{ __('Overview / Dashboard Admin') }}</span>
-                            @if(request()->routeIs('admin.dashboard'))
-                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            <span>{{ __('Dashboard') }}</span>
+                            @if($adminActiveNavKey === 'dashboard')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- 2. Pengesahan Pinjaman -->
-                        <a href="{{ route('admin.loans.index') }}" 
-                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.loans.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('admin.loans.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('admin.loans.index') }}"
+                           data-nav-key="pengesahan-pinjaman"
+                           @if($adminActiveNavKey === 'pengesahan-pinjaman') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-12 flex items-center gap-3.5 px-4 rounded-2xl text-base {{ $adminActiveNavKey === 'pengesahan-pinjaman' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             <span>{{ __('Pengesahan Pinjaman') }}</span>
-                            @if(request()->routeIs('admin.loans.*'))
-                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @if($adminActiveNavKey === 'pengesahan-pinjaman')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- 3. Senarai Inventori -->
-                        <a href="{{ route('admin.inventory.index') }}" 
-                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('admin.inventory.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('admin.inventory.index') }}"
+                           data-nav-key="senarai-inventori"
+                           @if($adminActiveNavKey === 'senarai-inventori') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-12 flex items-center gap-3.5 px-4 rounded-2xl text-base {{ $adminActiveNavKey === 'senarai-inventori' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                             </svg>
                             <span>{{ __('Senarai Inventori') }}</span>
-                            @if(request()->routeIs('admin.inventory.*'))
-                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @if($adminActiveNavKey === 'senarai-inventori')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
-                        <!-- 4. Sejarah & Rekod Pelajar -->
-                        <a href="{{ route('admin.students.index') }}" 
-                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.students.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('admin.students.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <!-- 4. Rekod Pelajar -->
+                        <a href="{{ route('admin.students.index') }}"
+                           data-nav-key="sejarah-pelajar"
+                           @if($adminActiveNavKey === 'sejarah-pelajar') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-12 flex items-center gap-3.5 px-4 rounded-2xl text-base {{ $adminActiveNavKey === 'sejarah-pelajar' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <span>{{ __('Sejarah & Rekod Pelajar') }}</span>
-                            @if(request()->routeIs('admin.students.*'))
-                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            <span>{{ __('Rekod Pelajar') }}</span>
+                            @if($adminActiveNavKey === 'sejarah-pelajar')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- 5. Pusat Kod QR -->
-                        <a href="{{ route('admin.qrcode.index') }}" 
-                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.qrcode.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('admin.qrcode.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('admin.qrcode.index') }}"
+                           data-nav-key="pusat-qr"
+                           @if($adminActiveNavKey === 'pusat-qr') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-12 flex items-center gap-3.5 px-4 rounded-2xl text-base {{ $adminActiveNavKey === 'pusat-qr' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                             </svg>
                             <span>{{ __('Pusat Kod QR') }}</span>
-                            @if(request()->routeIs('admin.qrcode.*'))
-                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @if($adminActiveNavKey === 'pusat-qr')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- 5B. Selenggaraan Alat (JF/MB-10) -->
-                        <a href="{{ route('admin.maintenance.index') }}" 
-                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.maintenance.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('admin.maintenance.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('admin.maintenance.index') }}"
+                           data-nav-key="selenggaraan-alat"
+                           @if($adminActiveNavKey === 'selenggaraan-alat') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-12 flex items-center gap-3.5 px-4 rounded-2xl text-base {{ $adminActiveNavKey === 'selenggaraan-alat' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                             </svg>
                             <span>{{ __('Selenggaraan Alat') }}</span>
-                            @if(request()->routeIs('admin.maintenance.*'))
-                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @if($adminActiveNavKey === 'selenggaraan-alat')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
 
                         <!-- 6. Profile -->
-                        <a href="{{ route('admin.settings.index') }}" 
-                           class="relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-base font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-white text-slate-900 shadow-md font-bold' : 'text-slate-100 hover:bg-white/10 hover:text-white' }}">
-                            <svg class="w-5 h-5 {{ request()->routeIs('admin.settings.*') ? 'text-[#6B1D2F]' : 'text-slate-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('admin.settings.index') }}"
+                           data-nav-key="profile"
+                           @if($adminActiveNavKey === 'profile') aria-current="page" @endif
+                           class="pub-nav-glass-item group h-12 flex items-center gap-3.5 px-4 rounded-2xl text-base {{ $adminActiveNavKey === 'profile' ? 'pub-nav-ssr-active is-active' : '' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                             <span>{{ __('Profile') }}</span>
-                            @if(request()->routeIs('admin.settings.*'))
-                                <span class="absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full"></span>
+                            @if($adminActiveNavKey === 'profile')
+                                <span class="pub-nav-ssr-accent absolute right-1.5 w-1.5 h-7 bg-[#FF6B4A] rounded-full pointer-events-none"></span>
                             @endif
                         </a>
                     </nav>
+                    @include('partials.liquid-nav-script')
+                    <script>
+                        window.pubAdminDesktopLiquidNav = window.initPubLiquidNav(document.getElementById('pubAdminDesktopNav'), 'admin-desktop');
+                    </script>
                 </div>
             </div>
 
@@ -262,7 +307,7 @@
             @endif
 
             <!-- SCROLLABLE CONTENT (SENIOR-FRIENDLY ACCESSIBLE TYPOGRAPHY) -->
-            <main class="flex-1 {{ request()->routeIs('admin.dashboard') ? 'overflow-y-auto px-4 sm:px-8 py-4 sm:py-5 flex flex-col' : (request()->routeIs('admin.inventory.*') ? 'overflow-y-auto px-4 sm:px-8 py-1.5 sm:py-2 flex flex-col' : 'overflow-y-auto px-6 sm:px-10 py-7') }}">
+            <main class="flex-1 w-full max-w-none overflow-y-auto {{ request()->routeIs('admin.inventory.*') ? 'px-4 sm:px-8 lg:px-5 xl:px-6 py-1.5 sm:py-2 flex flex-col' : (request()->routeIs('admin.dashboard') ? 'px-4 sm:px-8 lg:px-5 xl:px-6 py-4 sm:py-5 flex flex-col' : 'px-4 sm:px-8 lg:px-5 xl:px-6 py-5 lg:py-6') }}">
                 {{ $slot }}
             </main>
         </div>
@@ -286,14 +331,29 @@
                     <button @click="mobileMenuOpen = false" class="text-slate-300 hover:text-white">&times;</button>
                 </div>
 
-                <nav class="mt-8 space-y-2.5">
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Overview / Dashboard Admin') }}</a>
-                    <a href="{{ route('admin.loans.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.loans.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Pengesahan Pinjaman') }}</a>
-                    <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.inventory.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Senarai Inventori') }}</a>
-                    <a href="{{ route('admin.students.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.students.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Sejarah & Rekod Pelajar') }}</a>
-                    <a href="{{ route('admin.qrcode.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.qrcode.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Pusat Kod QR') }}</a>
-                    <a href="{{ route('admin.maintenance.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.maintenance.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Selenggaraan Alat') }}</a>
-                    <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold {{ request()->routeIs('admin.settings.*') ? 'bg-white text-slate-900' : 'text-slate-100' }}">{{ __('Profile') }}</a>
+                <nav id="pubAdminMobileNav"
+                     data-pub-liquid-nav="admin-mobile"
+                     data-active-key="{{ $adminActiveNavKey }}"
+                     data-route-name="{{ $currentRouteName }}"
+                     class="relative mt-8 flex flex-col gap-2.5"
+                     x-init="$watch('mobileMenuOpen', (open) => { if (open) { $nextTick(() => { window.pubAdminMobileLiquidNav = window.initPubLiquidNav(document.getElementById('pubAdminMobileNav'), 'admin-mobile'); }); } })">
+
+                    <!-- Floating Liquid Glass Indicator (Admin Mobile Drawer) -->
+                    <div data-liquid-pill
+                         aria-hidden="true"
+                         class="pub-liquid-pill pub-liquid-pill--lg">
+                        <div class="pub-liquid-pill-body">
+                            <span class="pub-liquid-accent"></span>
+                        </div>
+                    </div>
+
+                    <a href="{{ route('admin.dashboard') }}" data-nav-key="dashboard" @if($adminActiveNavKey === 'dashboard') aria-current="page" @endif @click="window.pubAdminMobileLiquidNav && window.pubAdminMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-12 flex items-center gap-3 px-4 rounded-xl text-base {{ $adminActiveNavKey === 'dashboard' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Dashboard') }}</a>
+                    <a href="{{ route('admin.loans.index') }}" data-nav-key="pengesahan-pinjaman" @if($adminActiveNavKey === 'pengesahan-pinjaman') aria-current="page" @endif @click="window.pubAdminMobileLiquidNav && window.pubAdminMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-12 flex items-center gap-3 px-4 rounded-xl text-base {{ $adminActiveNavKey === 'pengesahan-pinjaman' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Pengesahan Pinjaman') }}</a>
+                    <a href="{{ route('admin.inventory.index') }}" data-nav-key="senarai-inventori" @if($adminActiveNavKey === 'senarai-inventori') aria-current="page" @endif @click="window.pubAdminMobileLiquidNav && window.pubAdminMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-12 flex items-center gap-3 px-4 rounded-xl text-base {{ $adminActiveNavKey === 'senarai-inventori' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Senarai Inventori') }}</a>
+                    <a href="{{ route('admin.students.index') }}" data-nav-key="sejarah-pelajar" @if($adminActiveNavKey === 'sejarah-pelajar') aria-current="page" @endif @click="window.pubAdminMobileLiquidNav && window.pubAdminMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-12 flex items-center gap-3 px-4 rounded-xl text-base {{ $adminActiveNavKey === 'sejarah-pelajar' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Rekod Pelajar') }}</a>
+                    <a href="{{ route('admin.qrcode.index') }}" data-nav-key="pusat-qr" @if($adminActiveNavKey === 'pusat-qr') aria-current="page" @endif @click="window.pubAdminMobileLiquidNav && window.pubAdminMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-12 flex items-center gap-3 px-4 rounded-xl text-base {{ $adminActiveNavKey === 'pusat-qr' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Pusat Kod QR') }}</a>
+                    <a href="{{ route('admin.maintenance.index') }}" data-nav-key="selenggaraan-alat" @if($adminActiveNavKey === 'selenggaraan-alat') aria-current="page" @endif @click="window.pubAdminMobileLiquidNav && window.pubAdminMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-12 flex items-center gap-3 px-4 rounded-xl text-base {{ $adminActiveNavKey === 'selenggaraan-alat' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Selenggaraan Alat') }}</a>
+                    <a href="{{ route('admin.settings.index') }}" data-nav-key="profile" @if($adminActiveNavKey === 'profile') aria-current="page" @endif @click="window.pubAdminMobileLiquidNav && window.pubAdminMobileLiquidNav.save(); mobileMenuOpen = false" class="pub-nav-glass-item h-12 flex items-center gap-3 px-4 rounded-xl text-base {{ $adminActiveNavKey === 'profile' ? 'pub-nav-ssr-active is-active' : '' }}">{{ __('Profile') }}</a>
                 </nav>
             </div>
 

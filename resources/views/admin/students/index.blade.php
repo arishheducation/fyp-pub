@@ -1,21 +1,7 @@
 <x-admin-layout>
-    <div class="space-y-8 max-w-7xl mx-auto" x-data="{ penaltyModalOpen: false, selectedStudent: null }">
-        
-        <!-- HEADER -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <div class="text-xs font-extrabold uppercase tracking-widest text-[#FF6B4A] mb-1">
-                    PENTADBIR / ADMIN MODE
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    Sejarah & Rekod Pelajar
-                </h1>
-                <p class="text-base text-slate-600 mt-1 font-medium">
-                    Pantau sejarah peminjaman alatan merentas jabatan dan pematuhan skor kredit pelajar.
-                </p>
-            </div>
-        </div>
+    <x-slot name="title">{{ __('Rekod Pelajar') }}</x-slot>
 
+    <div class="mt-0 pt-2 space-y-6 lg:space-y-7 w-full max-w-7xl lg:max-w-none mx-auto pb-8" x-data="{ penaltyModalOpen: false, selectedStudent: null }">
         <!-- SEARCH BAR -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs">
             <form action="{{ route('admin.students.index') }}" method="GET" class="relative">
@@ -50,7 +36,7 @@
                 <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-xs hover:shadow-md transition-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                     
                     <!-- Left: Profile & Department -->
-                    <div class="flex items-start gap-5 flex-1">
+                    <div class="flex items-start gap-5 flex-1 min-w-0">
                         <!-- Initials circle -->
                         <div class="w-14 h-14 rounded-2xl bg-[#1B2A4A] text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
                             {{ $student->initials }}
